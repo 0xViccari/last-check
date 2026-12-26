@@ -66,10 +66,10 @@ It looks at https, headers, the login cookie, CORS, internal files that open (`.
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.4.0
+- uses: 0xViccari/security-test@v1.5.0
 ```
 
-**Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--lang=en`. Exits with `1` when something blocks.
+**Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the git history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--diario[=file]` (`--log`) appends one line per run (each item's count and level, **never the detail**) so you can track progress — keep the file out of Git · `--lang=en`. Exits with `1` when something blocks.
 
 ## What it does not do
 
