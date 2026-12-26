@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { achavel } from "./lib/achavel.mjs";
+import { aparencia } from "./lib/aparencia.mjs";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
 import { dependencias } from "./lib/dependencias.mjs";
 import { injecoes } from "./lib/injecoes.mjs";
@@ -59,6 +60,7 @@ if (!soSite) {
   regras(proj, cfg, rel);
   injecoes(proj, cfg, rel);
   achavel(proj, cfg, rel, quem);
+  aparencia(proj, cfg, rel, quem);
   privacidade(proj, cfg, rel, quem);
   provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
 }
