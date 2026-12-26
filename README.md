@@ -63,7 +63,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1
+- uses: 0xViccari/security-test@v1.0.1
 ```
 
 **Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico · `--json=arquivo` grava o resultado · `--lang=en` em inglês. Sai com `1` quando algo trava.
