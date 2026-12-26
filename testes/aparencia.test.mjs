@@ -56,6 +56,16 @@ test("famílias de fonte: conta Google (css2 com vários family) e @font-face, i
   assert.equal(familiasDeFonte('@font-face{font-family:"Minha Fonte"}').size, 1);
 });
 
+test("fontes: ignora as faces de fallback que Next/Nuxt geram para a mesma fonte", () => {
+  const s = '@font-face{font-family:"Inter"} @font-face{font-family:"Inter Fallback"} @font-face{font-family:"Roboto Mono"} @font-face{font-family:"Roboto Mono Fallback"}';
+  assert.deepEqual([...familiasDeFonte(s)].sort(), ["inter", "roboto mono"]);
+});
+
+test("fontes: ignora captura-lixo sem letra (barra de aspas escapada)", () => {
+  assert.equal(familiasDeFonte("@font-face{font-family:\\}").size, 0);
+  assert.deepEqual([...familiasDeFonte('@font-face{font-family:"Inter"}@font-face{font-family:\\"X\\"}')], ["inter"]);
+});
+
 test("no ar: home sem viewport, sem ícone e com muitas fontes avisa", () => {
   opcoes.en = false;
   const rel = new Relatorio();
