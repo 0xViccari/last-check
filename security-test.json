@@ -1,0 +1,4 @@
+{
+  "nome": "security-test",
+  "aceitos": { "tls:lib/regras.mjs": "é o texto da própria regra, não uma conexão" }
+}

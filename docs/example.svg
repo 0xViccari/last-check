@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 744" width="840" height="744" role="img" aria-label="The tool's output on a shop with deliberate flaws">
+<style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;animation:a .25s both}@keyframes a{from{opacity:0}}@media(prefers-reduced-motion:reduce){text{animation:none}}</style>
+<rect width="840" height="744" rx="10" fill="#0d1117"/><circle cx="26" cy="22" r="6" fill="#ff5f57"/><circle cx="46" cy="22" r="6" fill="#febc2e"/><circle cx="66" cy="22" r="6" fill="#28c840"/>
+<text x="24" y="64" fill="#fff" style="animation-delay:0.00s">$ npx github:0xViccari/security-test --lang=en</text>
+
+<text x="24" y="106" fill="#9aa4b2" style="animation-delay:0.88s">0xViccari Security Test</text>
+<text x="24" y="127" fill="#fff" font-weight="700" style="animation-delay:0.97s">minha-loja: ready to ship?</text>
+<text x="24" y="148" fill="#9aa4b2" style="animation-delay:1.06s">Found here: Next.js, Supabase, payments</text>
+
+<text x="24" y="190" fill="#fff" font-weight="700" style="animation-delay:1.24s">Secrets</text>
+<text x="24" y="211" fill="#ff7b72" style="animation-delay:1.33s">  ✕ No key in the git history: Stripe in app/pagar.ts (132c001)</text>
+<text x="24" y="232" fill="#9aa4b2" style="animation-delay:1.42s">      Rotate the key in the provider's dashboard NOW, then read it from the environment.</text>
+<text x="24" y="253" fill="#9aa4b2" style="animation-delay:1.51s">      Deleting the line is not enough: git remembers.</text>
+
+<text x="24" y="295" fill="#fff" font-weight="700" style="animation-delay:1.69s">Dependencies</text>
+<text x="24" y="316" fill="#ff7b72" style="animation-delay:1.78s">  ✕ No package with a serious hole (package-lock.json): domutils 3.2.2 → 4.1.0 · serious: 1,</text>
+<text x="24" y="337" fill="#9aa4b2" style="animation-delay:1.87s">      minor: 0, packages checked: 1</text>
+<text x="24" y="358" fill="#9aa4b2" style="animation-delay:1.96s">      Upgrade to the version after the arrow and run your tests.</text>
+
+<text x="24" y="400" fill="#fff" font-weight="700" style="animation-delay:2.14s">Database</text>
+<text x="24" y="421" fill="#ff7b72" style="animation-delay:2.23s">  ✕ Every Supabase table has RLS on: pedidos</text>
+<text x="24" y="442" fill="#9aa4b2" style="animation-delay:2.32s">      `alter table NAME enable row level security;` plus a policy that checks `auth.uid()`.</text>
+
+<text x="24" y="484" fill="#fff" font-weight="700" style="animation-delay:2.50s">Your business rules</text>
+<text x="24" y="505" fill="#7ee787" style="animation-delay:2.59s">  ✓ People only see what is theirs: testes/dono.test.js</text>
+<text x="24" y="526" fill="#ff7b72" style="animation-delay:2.68s">  ✕ A payment event counts once, and only if genuine: the test is skipped in</text>
+<text x="24" y="547" fill="#9aa4b2" style="animation-delay:2.77s">      testes/pagar.test.js</text>
+<text x="24" y="568" fill="#9aa4b2" style="animation-delay:2.86s">      Bring the test back. If the rule changed, write the new one and update</text>
+<text x="24" y="589" fill="#9aa4b2" style="animation-delay:2.95s">      security-test.json.</text>
+<text x="24" y="610" fill="#f2cc60" style="animation-delay:3.04s">  ! The price comes from the server: no test proves this</text>
+<text x="24" y="631" fill="#9aa4b2" style="animation-delay:3.13s">      An amount sent by the browser is ignored. A pending payment unlocks nothing. Write the</text>
+<text x="24" y="652" fill="#9aa4b2" style="animation-delay:3.22s">      test and point to it in security-test.json.</text>
+
+<text x="24" y="694" fill="#ff7b72" font-weight="700" style="animation-delay:3.40s">Not yet. Blocking: 4. Warnings: 1. Fine: 12.</text>
+<text x="24" y="715" fill="#9aa4b2" style="animation-delay:3.49s">Passing means these things were checked, not that you are secure.</text>
+</svg>

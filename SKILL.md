@@ -1,0 +1,37 @@
+---
+name: security-test
+description: Usar antes de publicar qualquer site, aplicativo ou sistema, e ao mexer em login, pagamento, permissão, envio de arquivo ou IA. Roda a conferência e exige um teste que prove cada regra do negócio. Use before shipping any site, app or system, and when touching login, payments, permissions, uploads or AI.
+license: MIT
+---
+
+# Vai pro ar?
+
+## 1. Rodar
+
+```
+npx github:0xViccari/security-test                      # o projeto, antes de publicar
+npx github:0xViccari/security-test https://o-site.com   # o site da própria pessoa, depois de publicar
+```
+
+Primeira vez no projeto: `npx github:0xViccari/security-test iniciar`, e preencha `security-test.json` com ela.
+**✕ trava**: não publique; corrija e rode de novo. **! avisa**: corrija agora se for rápido; senão, diga à pessoa o que ficou.
+
+## 2. Regra sem teste
+
+Quando aparecer "nenhum teste prova isto":
+
+1. Leia o código que cumpre a regra. Se não existe, é defeito: conte à pessoa antes de tudo.
+2. Escreva o teste do jeito que um atacante agiria: duas contas, o mesmo aviso duas vezes, o preço trocado no navegador.
+3. Quebre a regra de propósito e veja o teste falhar. Teste que nunca falhou não prova nada. Desfaça.
+4. Aponte `arquivo`, `trecho` e `comando` em `security-test.json` e rode com `--provar`.
+
+Nunca aponte para um teste que não prova a regra só para passar. Se não se aplica, use `naoSeAplica` com o motivo.
+
+## 3. Chave que vazou
+
+Trocar primeiro, limpar depois. Apagar do código não resolve: o git guarda. Diga à pessoa em qual painel trocar; nunca repita o valor na conversa,
+no log ou no commit. Só depois da troca, registre em `aceitos` com a data.
+
+## 4. Entregar
+
+Diga o que foi provado, com qual teste, e o que ficou aberto. "Passou na conferência" não é "está seguro".

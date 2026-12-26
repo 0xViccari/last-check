@@ -1,0 +1,33 @@
+name: 0xViccari Security Test
+description: "Vai pro ar? Secrets, dependencies, per-stack mistakes, live site and a test for every business rule. No dependencies."
+author: 0xViccari
+branding:
+  icon: shield
+  color: orange
+inputs:
+  site:
+    description: "Endereço do site no ar (opcional) / Live site address (optional)"
+    default: ""
+  pasta:
+    description: "Pasta do projeto / Project folder"
+    default: "."
+  provar:
+    description: "true roda os testes apontados em security-test.json / true runs the tests listed there"
+    default: "false"
+  lang:
+    description: "pt | en"
+    default: "pt"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+        PASTA: ${{ inputs.pasta }}
+        PROVAR: ${{ inputs.provar }}
+        SECURITY_TEST_LANG: ${{ inputs.lang }}
+      run: |
+        extra=()
+        if [ "$PROVAR" = "true" ]; then extra+=(--provar); fi
+        node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" "${extra[@]}"
+        if [ -n "$SITE" ]; then node "$GITHUB_ACTION_PATH/security-test.mjs" "$SITE"; fi
