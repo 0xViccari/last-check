@@ -1,6 +1,6 @@
 {
   "name": "0xviccari-security-test",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A última conferência antes de publicar: segredos, dependências, descuidos por tipo de projeto, site no ar e o teste que prova cada regra do negócio. Sem dependência.",
   "type": "module",
   "bin": { "security-test": "security-test.mjs" },

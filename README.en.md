@@ -41,6 +41,7 @@ The keys are in Portuguese: `provas` proofs, `dono` owner, `arquivo` file, `trec
 | **Browser extensions** | Access to every site, `unsafe-eval` |
 | **Server** | Django and Flask debug, certificate checks turned off (Node, Python, Go, PHP, Ruby), `phpinfo()`, keys baked into Docker images, Docker databases open to the internet |
 | **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands |
+| **Injection** | Outside data (`req.body`, `req.query`, `process.argv`, `$_GET`...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
 | **Business rules** | Nine ready-made rules, each with what the test must prove: data owner, admin, login attempts, payment events, price, coupons, uploads, AI, personal data |
 
 And the live site, from the outside:
@@ -60,10 +61,10 @@ It looks at https, headers, the login cookie, CORS, internal files that open (`.
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.0.1
+- uses: 0xViccari/security-test@v1.1.0
 ```
 
-**Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the history · `--json=file` saves the result · `--lang=en`. Exits with `1` when something blocks.
+**Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--lang=en`. Exits with `1` when something blocks.
 
 ## What it does not do
 
