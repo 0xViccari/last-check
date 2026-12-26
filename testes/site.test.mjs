@@ -43,6 +43,10 @@ test("quando a proteção contra robô responde no lugar do site, diz que não c
   assert.equal(r.nivel("interno"), undefined, "não diz que está certo o que não chegou a ver");
   assert.equal(r.pedidos.filter((p) => /env|git|sql|php/.test(p)).length, 1, "barrou, para de insistir");
 });
+test("arquivo que a hospedagem nega para todos está fechado, e a conferência continua", async () => {
+  const nega = () => [403, { "x-vercel-mitigated": "deny" }, "<html>"], r = await no({ "/": () => [200, BONS, ""], "/.env": nega });
+  assert.equal(r.nivel("interno"), "ok"); assert.equal(r.nivel("barrado"), undefined); assert.ok(r.pedidos.some((p) => /backup\.sql/.test(p)));
+});
 test("tela de entrar aberta no endereço privado é aceita", async () => assert.equal((await no({ "/": () => [200, BONS, ""], "/admin": () => [200, {}, '<input type="password">'] }, { privadas: ["/admin"] })).nivel("privada:/admin"), "ok"));
 
 test("arquivo de infra com segredo trava; painel aberto avisa", async () => {
