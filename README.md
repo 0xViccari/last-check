@@ -6,7 +6,7 @@
 npx github:0xViccari/security-test
 ```
 
-[English](README.en.md) · Sem dependência · Sem conta · Sem IA · O seu código não sai do computador
+[English](README.en.md) · [Página com exemplos](https://www.viccari.com.br/security-test) · Sem dependência · Sem conta · Sem IA · O seu código não sai do computador
 
 ![Resultado numa loja feita com defeitos de propósito](docs/exemplo.svg)
 
