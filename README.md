@@ -40,6 +40,7 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 | **Extensão de navegador** | Permissão para todos os sites, `unsafe-eval` |
 | **Servidor** | Django e Flask em depuração, certificado sem conferência (Node, Python, Go, PHP, Ruby), `phpinfo()`, chave dentro da imagem Docker, banco do Docker aberto na internet |
 | **GitHub Actions** | Código de estranho rodando com as suas chaves, título de issue virando comando |
+| **Injeção** | Dado que vem de fora (`req.body`, `req.query`, `process.argv`, `$_GET`...) caindo direto em consulta ao banco, comando do sistema, caminho de arquivo, endereço de busca (SSRF), `eval` ou HTML (XSS) |
 | **Regras do negócio** | Nove regras prontas, cada uma com o que o teste tem de provar: dono do dado, administrador, tentativas de senha, aviso de pagamento, preço, cupom e comissão, arquivo enviado, IA, dados da pessoa |
 
 E o site já no ar, visto de fora:
@@ -63,10 +64,10 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.0.1
+- uses: 0xViccari/security-test@v1.1.0
 ```
 
-**Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico · `--json=arquivo` grava o resultado · `--lang=en` em inglês. Sai com `1` quando algo trava.
+**Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico · `--json=arquivo` grava o resultado · `--html=arquivo` gera um relatório para abrir e salvar como PDF · `--lang=en` em inglês. Sai com `1` quando algo trava.
 
 **Achado que você já resolveu:** ponha em `aceitos`, com o motivo. Sem motivo escrito, ninguém lembra por quê.
 

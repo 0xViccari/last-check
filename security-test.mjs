@@ -6,13 +6,15 @@
  *   npx github:0xViccari/security-test https://seusite.com  confere um site no ar
  *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
- * Opções: --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --lang=pt|en
+ * Opções: --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
 import { dependencias } from "./lib/dependencias.mjs";
+import { injecoes } from "./lib/injecoes.mjs";
+import { relatorioHtml } from "./lib/relatorio-html.mjs";
 import { modelo, provas } from "./lib/provas.mjs";
 import { regras, tipos } from "./lib/regras.mjs";
 import { segredos } from "./lib/segredos.mjs";
@@ -53,6 +55,7 @@ if (!soSite) {
   await segredos(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history") });
   await dependencias(proj, cfg, rel, { semRede: tem("offline", "sem-rede") });
   regras(proj, cfg, rel);
+  injecoes(proj, cfg, rel);
   provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
 }
 const locais = enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
@@ -70,4 +73,9 @@ const [trava, avisa, ok] = ["trava", "avisa", "ok"].map(rel.conta);
 diz(`\n${tinta(trava ? "1;31" : "1;32", trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."))} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), trava, avisa, ok, itens: rel.itens }, null, 1));
+if (valor("html", "relatorio", "report")) {
+  const arq = path.resolve(valor("html", "relatorio", "report"));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok }));
+  diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
+}
 process.exitCode = trava ? 1 : 0;
