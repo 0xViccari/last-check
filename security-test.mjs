@@ -11,9 +11,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { achavel } from "./lib/achavel.mjs";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
 import { dependencias } from "./lib/dependencias.mjs";
 import { injecoes } from "./lib/injecoes.mjs";
+import { privacidade } from "./lib/privacidade.mjs";
 import { relatorioHtml } from "./lib/relatorio-html.mjs";
 import { modelo, provas } from "./lib/provas.mjs";
 import { regras, tipos } from "./lib/regras.mjs";
@@ -56,6 +58,8 @@ if (!soSite) {
   await dependencias(proj, cfg, rel, { semRede: tem("offline", "sem-rede") });
   regras(proj, cfg, rel);
   injecoes(proj, cfg, rel);
+  achavel(proj, cfg, rel, quem);
+  privacidade(proj, cfg, rel, quem);
   provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
 }
 const locais = enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
