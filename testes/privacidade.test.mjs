@@ -77,3 +77,12 @@ test("e-mail sozinho na URL não é cobrado (comum e legítimo)", () => {
   });
   assert.equal(r.nivel("lgpd:dado"), "ok");
 });
+
+test("a palavra numa mensagem não é dado; o valor dentro do log é", () => {
+  const nivel = (linha, f = "srv.js") => roda({ "pagina.html": "<html><body><form><input name=x></form></body></html>", [f]: linha }).nivel("lgpd:dado");
+  for (const l of ["console.log('Dados completos (nome, CPF válido, e-mail).');", 'console.error("link de senha não enviado:", e.message);', 'const u = "https://mapa.com/v1?api_key=" + CHAVE;'])
+    assert.equal(nivel(l), "ok", l);
+  for (const l of ["console.log(`novo cliente ${cliente.cpf}`);", 'console.log("cpf: " + doc);', "console.log(senha);"])
+    assert.equal(nivel(l), "avisa", l);
+  assert.equal(nivel('print(f"cliente {cpf}")', "srv.py"), "avisa");
+});

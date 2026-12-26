@@ -11,6 +11,7 @@ license: MIT
 ```
 npx github:0xViccari/security-test                      # o projeto, antes de publicar
 npx github:0xViccari/security-test https://o-site.com   # o site da própria pessoa, depois de publicar
+npx github:0xViccari/security-test https://github.com/dono/projeto   # um repositório pelo link, antes de instalar ou usar
 ```
 
 Primeira vez no projeto: `npx github:0xViccari/security-test iniciar`, e preencha `security-test.json` com ela.

@@ -56,6 +56,14 @@ npx github:0xViccari/security-test https://seusite.com
 
 Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco, `/actuator/env`), painel ou medidor interno aberto (`/server-status`, `/metrics`) e chaves dentro do código que o navegador baixa — e também se o site é achável (robots, sitemap, llms.txt, meta tags), os sinais legais (identificação, política, aviso de rastreador) e a aparência no celular (viewport, fontes, favicon). Site no ar não ouve "vai pro ar?": a pergunta vira "o que dá pra melhorar?". Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
 
+E um repositório pelo link, seu ou de outra pessoa, antes de você usar ou instalar:
+
+```
+npx github:0xViccari/security-test https://github.com/dono/projeto
+```
+
+Baixa numa pasta temporária, lê, mostra o resultado e apaga. O código baixado **nunca é executado**, e a configuração que vier nele não vale: ela poderia mandar calar um achado. Funciona com GitHub, GitLab e Bitbucket.
+
 ## No dia a dia
 
 **Com Claude Code, Codex ou Cursor.** O [SKILL.md](SKILL.md) ensina o assistente a rodar antes de publicar e a escrever o teste que falta, em vez de só marcar a lista:
@@ -69,7 +77,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.5.1
+- uses: 0xViccari/security-test@v1.6.0
 ```
 
 **Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico do git · `--json=arquivo` grava o resultado · `--html=arquivo` gera um relatório para abrir e salvar como PDF · `--diario[=arquivo]` acrescenta uma linha por rodada (contagem e nível de cada item, **sem o detalhe**) para acompanhar a evolução — deixe o arquivo fora do Git · `--lang=en` em inglês. Sai com `1` quando algo trava.
