@@ -86,3 +86,15 @@ test("a palavra numa mensagem não é dado; o valor dentro do log é", () => {
     assert.equal(nivel(l), "avisa", l);
   assert.equal(nivel('print(f"cliente {cpf}")', "srv.py"), "avisa");
 });
+
+test("rota de política e termos montada pelo código conta; dizer se guardou não mostra o segredo", () => {
+  const r = roda({ "src/Rodape.tsx": 'export const R = () => <form><a href={link("termos")}>{ui.t}</a><a href={link("privacidade")}>{ui.p}</a></form>;', "srv.js": "console.log(`Chave: ${guarda('X', secret) ? \"ok\" : \"FALHOU\"}`);" });
+  assert.equal(r.nivel("lgpd:politica"), "ok");
+  assert.notEqual(r.nivel("legal:termos"), "avisa");
+  assert.equal(r.nivel("lgpd:dado"), "ok");
+});
+
+test("a palavra solta não vale como página de política", () => {
+  const r = roda({ "src/App.tsx": 'const filtro = { "termos": ["a"], "privacy": "public" }; export const A = () => <form><input name="email" /></form>;' });
+  assert.equal(r.nivel("lgpd:politica"), "avisa");
+});

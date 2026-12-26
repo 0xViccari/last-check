@@ -74,7 +74,7 @@ It downloads to a temporary folder, reads, shows the result and deletes it. Down
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.6.0
+- uses: 0xViccari/security-test@v1.6.1
 ```
 
 **Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the git history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--diario[=file]` (`--log`) appends one line per run (each item's count and level, **never the detail**) so you can track progress — keep the file out of Git · `--lang=en`. Exits with `1` when something blocks.

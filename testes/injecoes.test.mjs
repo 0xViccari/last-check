@@ -69,3 +69,18 @@ test("arquivo gigante ou linha gigante não trava a conferência", () => {
   const r = roda({ "g.js": `db.query(\`\${req.query.x}\`);\n${"a".repeat(300000)}\n${"x = y + ".repeat(60000)}z` });
   assert.ok(r.ids.includes("inj:g.js:1"));
 });
+
+test("o corpo que vai junto não é o destino; o endereço e o caminho são", () => {
+  const acha = (linha) => { const p = projeto({ "a.js": linha }); try { return p.roda("--sem-historico").itens.some((i) => i.id.startsWith("inj:")); } finally { p.fim(); } };
+  for (const l of [
+    'r = await env.MOTOR.fetch(new Request(`${motor}/api/vale`, { method: "POST", body: request.body }));',
+    "fs.writeFileSync(destino, JSON.stringify(req.body, null, 2));",
+    'await fetch(`${URL}/ligar${process.argv.includes("--ia") ? "?ia" : ""}`);',
+  ]) assert.equal(acha(l), false, l);
+  for (const l of [
+    "await fetch(req.query.url);",
+    "await fetch(BASE); await fetch(req.query.url);",
+    "await fetch(new Request(`https://${req.query.host}/a`, { method: 'POST' }));",
+    "fs.readFileSync('./dados/' + req.params.nome, 'utf8');",
+  ]) assert.equal(acha(l), true, l);
+});
