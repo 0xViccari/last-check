@@ -41,7 +41,11 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 | **Servidor** | Django e Flask em depuração, certificado sem conferência (Node, Python, Go, PHP, Ruby), `phpinfo()`, chave dentro da imagem Docker, banco do Docker aberto na internet |
 | **GitHub Actions** | Código de estranho rodando com as suas chaves, título de issue virando comando |
 | **Injeção** | Dado que vem de fora (`req.body`, `req.query`, `process.argv`, `$_GET`...) caindo direto em consulta ao banco, comando do sistema, caminho de arquivo, endereço de busca (SSRF), `eval` ou HTML (XSS) |
+| **Achável (busca e IA)** | robots.txt, sitemap.xml, **llms.txt** (para o ChatGPT e o Claude resumirem seu site certo — poucos têm), título e descrição por página, Open Graph, dados estruturados (JSON-LD), um só H1 e idioma declarado |
+| **Privacidade (sinais de LGPD)** | Página de política, aviso antes de rastrear (Google Analytics, Meta Pixel, Hotjar...), dado pessoal escapando pela URL ou pelo log |
 | **Regras do negócio** | Nove regras prontas, cada uma com o que o teste tem de provar: dono do dado, administrador, tentativas de senha, aviso de pagamento, preço, cupom e comissão, arquivo enviado, IA, dados da pessoa |
+
+Segredo, dependência e as regras de segurança **travam** a publicação. Achável e Privacidade só **avisam**: são o que falta para o site ser encontrado e estar em ordem, não vazamento.
 
 E o site já no ar, visto de fora:
 
@@ -49,7 +53,7 @@ E o site já no ar, visto de fora:
 npx github:0xViccari/security-test https://seusite.com
 ```
 
-Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco) e chaves dentro do código que o navegador baixa. Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
+Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco) e chaves dentro do código que o navegador baixa — e também, no ar, se o site é achável (robots, sitemap, llms.txt, meta tags) e os sinais de privacidade (política, aviso de rastreador). Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
 
 ## No dia a dia
 
@@ -64,7 +68,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.1.0
+- uses: 0xViccari/security-test@v1.2.0
 ```
 
 **Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico · `--json=arquivo` grava o resultado · `--html=arquivo` gera um relatório para abrir e salvar como PDF · `--lang=en` em inglês. Sai com `1` quando algo trava.
