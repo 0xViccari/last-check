@@ -43,9 +43,10 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 | **Injeção** | Dado que vem de fora (`req.body`, `req.query`, `process.argv`, `$_GET`...) caindo direto em consulta ao banco, comando do sistema, caminho de arquivo, endereço de busca (SSRF), `eval` ou HTML (XSS) |
 | **Achável (busca e IA)** | robots.txt, sitemap.xml, **llms.txt** (para o ChatGPT e o Claude resumirem seu site certo — poucos têm), título e descrição por página, Open Graph, dados estruturados (JSON-LD), um só H1 e idioma declarado |
 | **Legal (identificação e LGPD)** | Quem responde pelo site (CNPJ/razão/endereço/contato) e o CNPJ que o CDC exige de loja, termos de uso, página de política, aviso antes de rastrear (Google Analytics, Meta Pixel, Hotjar...), dado pessoal escapando pela URL ou pelo log |
+| **Aparência (visual e celular)** | Ajuste ao celular (meta viewport), quantas fontes a página manda o navegador baixar (uma ou duas é o ideal) e ícone na aba (favicon). Não julga bom gosto — isso é olho, não programa |
 | **Regras do negócio** | Nove regras prontas, cada uma com o que o teste tem de provar: dono do dado, administrador, tentativas de senha, aviso de pagamento, preço, cupom e comissão, arquivo enviado, IA, dados da pessoa |
 
-Segredo, dependência e as regras de segurança **travam** a publicação. Achável e Legal só **avisam**: são o que falta para o site ser encontrado e estar em ordem, não vazamento.
+Segredo, dependência e as regras de segurança **travam** a publicação. Achável, Legal e Aparência só **avisam**: são o que falta para o site ser encontrado, estar em ordem e abrir bem no celular, não vazamento.
 
 E o site já no ar, visto de fora:
 
@@ -53,7 +54,7 @@ E o site já no ar, visto de fora:
 npx github:0xViccari/security-test https://seusite.com
 ```
 
-Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco, `/actuator/env`), painel ou medidor interno aberto (`/server-status`, `/metrics`) e chaves dentro do código que o navegador baixa — e também se o site é achável (robots, sitemap, llms.txt, meta tags) e os sinais legais (identificação, política, aviso de rastreador). Site no ar não ouve "vai pro ar?": a pergunta vira "o que dá pra melhorar?". Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
+Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco, `/actuator/env`), painel ou medidor interno aberto (`/server-status`, `/metrics`) e chaves dentro do código que o navegador baixa — e também se o site é achável (robots, sitemap, llms.txt, meta tags), os sinais legais (identificação, política, aviso de rastreador) e a aparência no celular (viewport, fontes, favicon). Site no ar não ouve "vai pro ar?": a pergunta vira "o que dá pra melhorar?". Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
 
 ## No dia a dia
 
@@ -68,7 +69,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.3.0
+- uses: 0xViccari/security-test@v1.4.0
 ```
 
 **Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico · `--json=arquivo` grava o resultado · `--html=arquivo` gera um relatório para abrir e salvar como PDF · `--lang=en` em inglês. Sai com `1` quando algo trava.
