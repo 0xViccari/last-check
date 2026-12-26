@@ -45,6 +45,18 @@ test("quando a proteção contra robô responde no lugar do site, diz que não c
 });
 test("tela de entrar aberta no endereço privado é aceita", async () => assert.equal((await no({ "/": () => [200, BONS, ""], "/admin": () => [200, {}, '<input type="password">'] }, { privadas: ["/admin"] })).nivel("privada:/admin"), "ok"));
 
+test("arquivo de infra com segredo trava; painel aberto avisa", async () => {
+  const r = await no({
+    "/": () => [200, BONS, ""],
+    "/actuator/env": () => [200, { "content-type": "application/json" }, '{"activeProfiles":["prod"],"propertySources":[{"name":"env"}]}'],
+    "/server-status": () => [200, {}, "<h1>Apache Server Status</h1>Server uptime: 3 days"],
+  });
+  assert.equal(r.nivel("interno"), "trava");
+  assert.match(r.item("interno").detalhe, /actuator\/env/);
+  assert.equal(r.nivel("exposicao"), "avisa");
+  assert.match(r.item("exposicao").detalhe, /server-status/);
+});
+
 test("arquivo enorme ou feito para travar não prende a conferência", () => {
   const ruins = [`      - run: |\n${"          echo a   b   c\n".repeat(20000)}`, `${" ".repeat(50000)}run:`, "create table ".repeat(20000), "-----BEGIN PRIVATE KEY-----".repeat(5000), "postgres://" + "a".repeat(100000), "eyJ".repeat(50000), "//".repeat(80000), "/*".repeat(60000), "<!--".repeat(40000), "allow read ".repeat(20000), '"permissions": ['.repeat(5000) + '"manifest_version"', "sk-" + "a-".repeat(50000), "create policy a on b for all using ".repeat(4000)];
   const nomes = [".github/workflows/a.yml", "supabase/migrations/1.sql", "a.js", "AndroidManifest.xml", "firestore.rules", "manifest.json", "Dockerfile", "a.py", "package.json", "docker-compose.yml", "Info.plist", "pubspec.yaml", "settings.py"];

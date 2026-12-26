@@ -48,7 +48,7 @@ if (ordem) {
   process.exit(0);
 }
 
-diz(`\n${tinta("2", "0xViccari Security Test")}\n${tinta("1", `${nome}: ${t("vai pro ar?", "ready to ship?")}`)}`);
+diz(`\n${tinta("2", "0xViccari Security Test")}\n${tinta("1", `${nome}: ${soSite ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
 if (!soSite) {
   const proj = new Projeto(raiz);
   if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto.", "This folder is empty. Run it inside your project."), 2);
@@ -74,12 +74,15 @@ for (const g of grupos) {
   }
 }
 const [trava, avisa, ok] = ["trava", "avisa", "ok"].map(rel.conta);
-diz(`\n${tinta(trava ? "1;31" : "1;32", trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."))} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
+const vereda = soSite
+  ? (trava ? t("Tem o que resolver.", "Needs fixing.") : avisa ? t("Quase lá.", "Almost there.") : t("Está em ordem.", "All good."))
+  : (trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."));
+diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), trava, avisa, ok, itens: rel.itens }, null, 1));
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok }));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: soSite }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
 process.exitCode = trava ? 1 : 0;

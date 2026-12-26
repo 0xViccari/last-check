@@ -43,10 +43,10 @@ The keys are in Portuguese: `provas` proofs, `dono` owner, `arquivo` file, `trec
 | **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands |
 | **Injection** | Outside data (`req.body`, `req.query`, `process.argv`, `$_GET`...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
 | **Discoverable (search & AI)** | robots.txt, sitemap.xml, **llms.txt** (so ChatGPT and Claude summarize your site right — few have it), title and description per page, Open Graph, structured data (JSON-LD), a single H1 and the declared language |
-| **Privacy (LGPD signals)** | A privacy policy page, a notice before tracking (Google Analytics, Meta Pixel, Hotjar...), personal data leaking through the URL or the log |
+| **Legal (identity & privacy)** | Who is responsible (company id, name, address, contact) and the company id a store must display, terms of use, a privacy policy page, a notice before tracking (Google Analytics, Meta Pixel, Hotjar...), personal data leaking through the URL or the log |
 | **Business rules** | Nine ready-made rules, each with what the test must prove: data owner, admin, login attempts, payment events, price, coupons, uploads, AI, personal data |
 
-Secrets, dependencies and the security rules **block** shipping. Discoverable and Privacy only **warn**: they are what is missing for the site to be found and in order, not a leak.
+Secrets, dependencies and the security rules **block** shipping. Discoverable and Legal only **warn**: they are what is missing for the site to be found and in order, not a leak.
 
 And the live site, from the outside:
 
@@ -54,7 +54,7 @@ And the live site, from the outside:
 npx github:0xViccari/security-test https://yoursite.com
 ```
 
-It looks at https, headers, the login cookie, CORS, internal files that open (`.env`, `.git`, database dumps) and keys inside the code browsers download — and, live, whether the site is discoverable (robots, sitemap, llms.txt, meta tags) and its privacy signals (policy, tracker notice). Plain GET visits only: it never attacks and never submits a form. Use it on your own sites.
+It looks at https, headers, the login cookie, CORS, internal files that open (`.env`, `.git`, database dumps, `/actuator/env`), an open internal panel or metrics (`/server-status`, `/metrics`) and keys inside the code browsers download — and whether the site is discoverable (robots, sitemap, llms.txt, meta tags) and its legal signals (identity, policy, tracker notice). A live site is not asked "ready to ship?" — the question becomes "what to improve?". Plain GET visits only: it never attacks and never submits a form. Use it on your own sites.
 
 ## Every day
 
@@ -65,7 +65,7 @@ It looks at https, headers, the login cookie, CORS, internal files that open (`.
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.2.0
+- uses: 0xViccari/security-test@v1.3.0
 ```
 
 **Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--lang=en`. Exits with `1` when something blocks.

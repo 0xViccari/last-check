@@ -54,6 +54,22 @@ test("dado pessoal na URL ou no log vira aviso", () => {
   assert.equal(r2.nivel("lgpd:dado"), "avisa");
 });
 
+test("loja sem CNPJ à vista avisa a identificação (CDC)", () => {
+  const r = roda({ "loja.html": "<html><body><button>adicionar ao carrinho</button></body></html>" }, { pagamento: true });
+  assert.equal(r.nivel("legal:id"), "avisa");
+  assert.match(r.item("legal:id").detalhe, /CNPJ/);
+  assert.equal(r.nivel("legal:termos"), "avisa");
+});
+
+test("site com CNPJ, endereço, contato, política e termos: legal ok", () => {
+  const r = roda({
+    "index.html": '<html><body>CNPJ 12.345.678/0001-90 · Rua X, CEP 88000-000 · <a href="mailto:a@b.com">contato</a> · <a href="/privacidade">Privacidade</a> · <a href="/termos">Termos</a><form><input name=nome></form></body></html>',
+  });
+  assert.equal(r.nivel("legal:id"), "ok");
+  assert.equal(r.nivel("legal:termos"), "ok");
+  assert.equal(r.nivel("lgpd:politica"), "ok");
+});
+
 test("e-mail sozinho na URL não é cobrado (comum e legítimo)", () => {
   const r = roda({
     "pagina.html": "<html><body><form><input name=x></form></body></html>",
