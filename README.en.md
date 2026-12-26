@@ -57,6 +57,14 @@ npx github:0xViccari/security-test https://yoursite.com
 
 It looks at https, headers, the login cookie, CORS, internal files that open (`.env`, `.git`, database dumps, `/actuator/env`), an open internal panel or metrics (`/server-status`, `/metrics`) and keys inside the code browsers download — and whether the site is discoverable (robots, sitemap, llms.txt, meta tags), its legal signals (identity, policy, tracker notice) and its appearance on mobile (viewport, fonts, favicon). A live site is not asked "ready to ship?" — the question becomes "what to improve?". Plain GET visits only: it never attacks and never submits a form. Use it on your own sites.
 
+And a repository by its link, yours or someone else's, before you use or install it:
+
+```
+npx github:0xViccari/security-test https://github.com/owner/project
+```
+
+It downloads to a temporary folder, reads, shows the result and deletes it. Downloaded code is **never executed**, and any config inside it is ignored: it could silence a finding. Works with GitHub, GitLab and Bitbucket.
+
 ## Every day
 
 **With Claude Code, Codex or Cursor.** [SKILL.md](SKILL.md) teaches the assistant to run it before shipping and to write the missing test instead of ticking a box: `npx skills add 0xViccari/security-test`
@@ -66,7 +74,7 @@ It looks at https, headers, the login cookie, CORS, internal files that open (`.
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.5.1
+- uses: 0xViccari/security-test@v1.6.0
 ```
 
 **Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the git history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--diario[=file]` (`--log`) appends one line per run (each item's count and level, **never the detail**) so you can track progress — keep the file out of Git · `--lang=en`. Exits with `1` when something blocks.

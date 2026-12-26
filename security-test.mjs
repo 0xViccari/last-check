@@ -4,6 +4,7 @@
  *
  *   npx github:0xViccari/security-test                     confere o projeto desta pasta
  *   npx github:0xViccari/security-test https://seusite.com  confere um site no ar
+ *   npx github:0xViccari/security-test https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
  *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
  * Opções: --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
@@ -20,6 +21,7 @@ import { privacidade } from "./lib/privacidade.mjs";
 import { relatorioHtml } from "./lib/relatorio-html.mjs";
 import { modelo, provas } from "./lib/provas.mjs";
 import { regras, tipos } from "./lib/regras.mjs";
+import { baixa, doRepositorio } from "./lib/repo.mjs";
 import { segredos } from "./lib/segredos.mjs";
 import { site } from "./lib/site.mjs";
 
@@ -34,13 +36,29 @@ const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filte
 const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem);
 if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://. Help: --help`), 2);
 
-const raiz = path.resolve(valor("pasta", "dir") ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
+const repo = enderecos.map(doRepositorio).find(Boolean);
+let baixado;
+if (repo) {
+  if (enderecos.length > 1 || ordem) fim(t("Um repositório por vez, sem outro endereço junto.", "One repository at a time, with no other address."), 2);
+  if (tem("provar", "prove")) fim(t("--provar executa código, e código baixado nunca é executado aqui. Clone você e rode na pasta.", "--prove runs code, and downloaded code is never run here. Clone it yourself and run inside the folder."), 2);
+  if (tem("offline", "sem-rede")) fim(t("Repositório pelo link precisa da internet.", "Checking a repository by link needs the internet."), 2);
+  console.log(t(`\nBaixando ${repo.nome}...`, `\nDownloading ${repo.nome}...`));
+  baixado = baixa(repo.origem, { semHistorico: tem("sem-historico", "no-history") });
+  if (baixado.erro) fim({
+    tempo: t("Passou de 3 minutos. Tente com --sem-historico.", "It took over 3 minutes. Try --no-history."),
+    git: t("Não achei o git neste computador.", "git was not found on this computer."),
+    baixar: t("Não consegui baixar. Confira o link; se for privado, entre no git deste computador.", "Could not download it. Check the link; if it is private, sign in to git on this computer."),
+  }[baixado.erro], 2);
+  process.on("exit", baixado.apaga);
+  for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(130));
+}
+const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
-let cfg = {};
-if (fs.existsSync(arqCfg)) try { cfg = JSON.parse(fs.readFileSync(arqCfg, "utf8")); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
+let cfg = repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
+if (!repo && fs.existsSync(arqCfg)) try { cfg = JSON.parse(fs.readFileSync(arqCfg, "utf8")); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
 
 const cor = process.stdout.isTTY && !process.env.NO_COLOR, tinta = (c, s) => (cor ? `\u001b[${c}m${s}\u001b[0m` : s), diz = (s) => console.log(s), rel = new Relatorio();
-const soSite = enderecos.length > 0 || tem("so=site", "only=site"), nome = cfg.nome || (soSite && enderecos[0] ? new URL(enderecos[0]).host : path.basename(raiz));
+const soSite = (!repo && enderecos.length > 0) || tem("so=site", "only=site"), nome = cfg.nome || (soSite && enderecos[0] ? new URL(enderecos[0]).host : path.basename(raiz)), deFora = soSite || !!repo;
 
 if (ordem) {
   if (fs.existsSync(arqCfg)) fim(t(`${path.basename(arqCfg)} já existe.`, `${path.basename(arqCfg)} already exists.`));
@@ -50,7 +68,7 @@ if (ordem) {
   process.exit(0);
 }
 
-diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${soSite ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
+diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
 if (!soSite) {
   const proj = new Projeto(raiz);
   if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto.", "This folder is empty. Run it inside your project."), 2);
@@ -63,9 +81,9 @@ if (!soSite) {
   achavel(proj, cfg, rel, quem);
   aparencia(proj, cfg, rel, quem);
   privacidade(proj, cfg, rel, quem);
-  provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
+  if (!repo) provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
 }
-const locais = enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
+const locais = repo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
 
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
@@ -77,7 +95,7 @@ for (const g of grupos) {
   }
 }
 const [trava, avisa, ok] = ["trava", "avisa", "ok"].map(rel.conta);
-const vereda = soSite
+const vereda = deFora
   ? (trava ? t("Tem o que resolver.", "Needs fixing.") : avisa ? t("Quase lá.", "Almost there.") : t("Está em ordem.", "All good."))
   : (trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."));
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
@@ -86,13 +104,13 @@ if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify(
 if (tem("diario", "log") || valor("diario", "log")) {
   // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
-  const linha = { quando: new Date().toISOString(), nome, modo: soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
+  const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
   fs.appendFileSync(alvo, `${JSON.stringify(linha)}\n`);
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
 }
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: soSite }));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
 process.exitCode = trava ? 1 : 0;
