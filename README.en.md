@@ -60,7 +60,7 @@ It looks at https, headers, the login cookie, CORS, internal files that open (`.
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1
+- uses: 0xViccari/security-test@v1.0.1
 ```
 
 **Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the history · `--json=file` saves the result · `--lang=en`. Exits with `1` when something blocks.

@@ -36,6 +36,13 @@ test("site que responde a mesma página para tudo não é acusado de abrir o .en
   const pag = () => [200, BONS, "<!doctype html><html>APP_ENV=x</html>"];
   assert.equal((await no(Object.fromEntries(["/", "/.env", "/.git/config", "/backup.sql"].map((p) => [p, pag])))).nivel("interno"), "ok");
 });
+test("quando a proteção contra robô responde no lugar do site, diz que não conferiu", async () => {
+  const muro = () => [403, { "x-vercel-mitigated": "challenge" }, "<html>"];
+  const r = await no({ "/": () => [200, BONS, ""], "/.env": muro, "/admin": muro }, { privadas: ["/admin"] });
+  assert.equal(r.nivel("barrado"), "avisa"); assert.equal(r.nivel("privada:/admin"), undefined, "403 da proteção não prova que a página está fechada");
+  assert.equal(r.nivel("interno"), undefined, "não diz que está certo o que não chegou a ver");
+  assert.equal(r.pedidos.filter((p) => /env|git|sql|php/.test(p)).length, 1, "barrou, para de insistir");
+});
 test("tela de entrar aberta no endereço privado é aceita", async () => assert.equal((await no({ "/": () => [200, BONS, ""], "/admin": () => [200, {}, '<input type="password">'] }, { privadas: ["/admin"] })).nivel("privada:/admin"), "ok"));
 
 test("arquivo enorme ou feito para travar não prende a conferência", () => {
