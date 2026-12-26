@@ -69,7 +69,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.5.0
+- uses: 0xViccari/security-test@v1.5.1
 ```
 
 **Opções:** `--provar` roda os testes apontados · `--offline` não usa a internet · `--sem-historico` pula o histórico do git · `--json=arquivo` grava o resultado · `--html=arquivo` gera um relatório para abrir e salvar como PDF · `--diario[=arquivo]` acrescenta uma linha por rodada (contagem e nível de cada item, **sem o detalhe**) para acompanhar a evolução — deixe o arquivo fora do Git · `--lang=en` em inglês. Sai com `1` quando algo trava.
