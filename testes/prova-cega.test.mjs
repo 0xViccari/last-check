@@ -7,6 +7,7 @@ import { codigo } from "../lib/codigo.mjs";
 import { FALHA } from "../lib/falhas.mjs";
 import { injecoes } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
+import { regras } from "../lib/regras.mjs";
 import { risco } from "../lib/riscos.mjs";
 
 opcoes.en = false;
@@ -131,8 +132,99 @@ par("chave sorteada com o sorteio comum", "server/entrar.js", "const sessionToke
 par("código sorteado com o random do Python", "app/codigo.py", "otp = ''.join(random.choices(string.digits, k=6))", "avisa:sorteio-fraco", "otp = f'{secrets.randbelow(10**6):06d}'", "carta = random.choice(baralho)");
 par("pasta do projeto servida como site", "server.js", "app.use(express.static('.'));", "avisa:pasta-exposta", "app.use(express.static(path.join(__dirname, 'public')));", "app.use(express.static('public'));");
 
+// Quarta prova: 3 de 20 na 1.14.0. Quase tudo era uma conferência que alguém esqueceu de escrever.
+const acao = (meio) => L('"use server";', "export async function abreBoleto(boletoId: string) {", ...meio, "  return prisma.boleto.findFirst({ where: { id: boletoId } });", "}");
+par("ação do servidor que mostra o boleto de qualquer um", "app/acoes/boleto.ts", acao([]), "avisa:acao-sem-login", acao(["  const eu = await requireUser();", "  await confereDono(eu, boletoId);"]));
+const entra = (corpo, meio) => L("router.post('/entrar', async (req, res) => {", `  const { ${corpo} } = req.body;`, "  const p = await db.query('SELECT id FROM pessoas WHERE email = $1', [email]);", ...meio, "  res.json({ t: jwt.sign({ id: p.id }, process.env.CHAVE) });", "});");
+par("entrar só com o e-mail", "server/routes/entrar.js", entra("email", []), "avisa:login-so-email", entra("credential", ["  const { email } = await google.verifyIdToken(credential);"]), entra("email, senha", ["  if (!(await bcrypt.compare(senha, p.hash))) return res.sendStatus(401);"]));
+const anota = (texto) => L('@app.post("/entrar")', "def entrar(d: Entrada):", `    logger.info(${texto})`, "    return confere(d)");
+par("senha no registro, em Python", "app/entrar.py", anota('f"entrou {d.email} {d.password}"'), "avisa:senha-no-log", anota('f"senha errada para {d.email}"'), anota('"password reset"'), anota('f"tamanho {len(d.password)}"'));
+par("senha no registro, no Node", "server/routes/conta.js", "app.post('/conta', (req, res) => { const { email, senha } = req.body; console.log('nova conta', email, senha); });", "avisa:senha-no-log",
+  "app.post('/conta', (req, res) => { const { email, senha } = req.body; console.log('senha fraca', email); });", "app.post('/conta', (req, res) => { console.error('erro ao trocar a senha:', e.message); });");
+const gasta = (sql) => L("router.post('/gasta', entrar, async (req, res) => {", "  const p = await le(req.user.id);", "  if (p.pontos < custo) return res.sendStatus(409);", `  await db.query(${sql}, [custo, req.user.id]);`, "});");
+par("saldo lido e descontado em duas idas ao banco", "server/routes/pontos.js", gasta("'UPDATE clube SET pontos = pontos - $1 WHERE dono = $2'"), "avisa:conta-dupla", gasta("'UPDATE clube SET pontos = pontos - $1 WHERE dono = $2 AND pontos >= $1'"));
+const credita = (meio) => L("export async function POST(req) {", "  const eu = await requireUser();", "  const { paymentId } = await req.json();", "  const p = await (await fetch(`https://banco.exemplo/v1/${paymentId}`)).json();", "  if (p.estado !== 'ok') return new Response(null, { status: 402 });", ...meio, "  await prisma.conta.update({ where: { dono: eu.id }, data: { creditos: { increment: p.valor } } });", "}");
+par("o mesmo pagamento usado várias vezes", "app/api/credita/route.ts", credita([]), "avisa:pagamento-qualquer", credita(["  await prisma.recebido.create({ data: { codigo: paymentId } });"]));
+const acesso = (filtro) => L("router.post('/acesso', async (req, res) => {", "  const { pin } = req.body;", `  const p = await db.collection('pessoas').findOne({ ${filtro} });`, "  res.json({ ok: !!p });", "});");
+par("Mongo: um objeto no lugar do código", "server/routes/acesso.js", acesso("pin"), "avisa:filtro-mongo", acesso("pin: String(pin)"), acesso("apelido: 'x'"));
+const balao = (dentro) => L("export function mostra(caixa, msg) {", `  caixa.innerHTML = \`<b>${dentro}</b>\`;`, "}");
+par("mensagem do chat escrita como HTML", "src/chat.ts", balao("${msg.text}"), "avisa:inj:html", balao("${escapeHtml(msg.text)}"), balao("${msg.id}"));
+const marca = (volta) => L("def mostra_recado(nome, recado):", '    html = f"<b>{nome}</b><p>{recado}</p>"', `    return ${volta}`);
+par("recado marcado como seguro no Django", "recados/tela.py", marca("mark_safe(html)"), "avisa:inj:html", L("def mostra_recado(nome, recado):", '    return format_html("<b>{}</b><p>{}</p>", nome, recado)'), L("def icone(cor):", '    return mark_safe(f"<i class={cor}></i>")'));
+const envia = (nome) => L("<?php class Foto { public function salva(Request $request) {", "  $foto = $request->file('foto');", `  $nome = ${nome};`, "  $foto->move(public_path('fotos'), $nome);", "} }");
+par("Laravel: arquivo na pasta pública com o nome do visitante", "app/Http/Controllers/Foto.php", envia("$foto->getClientOriginalName()"), "avisa:arquivo-nome", envia("Str::uuid() . '.webp'"));
+const chefia = (meio) => L("<?php class AdminClientes { public function lista(Request $request) {", "  if (!$request->user()) { return redirect('/entrar'); }", ...meio, "  return Cliente::orderBy('nome')->get();", "} }");
+par("Laravel: tela da equipe só com login", "app/Http/Controllers/AdminClientes.php", chefia([]), "avisa:equipe-sem-cargo", chefia(["  if (!$request->user()->is_admin) { abort(403); }"]), chefia(["  $this->authorize('ver', Cliente::class);"]));
+test("Laravel: cargo conferido na lista de rotas", () => assert.deepEqual(ids({ "app/Http/Controllers/AdminClientes.php": chefia([]), "routes/web.php": "<?php Route::middleware(['auth', 'role:admin'])->group(function () { Route::get('/admin', [AdminClientes::class, 'lista']); });" }), []));
+const cadastra = (cargo) => L("class Nova(BaseModel):", "    email: str", "    is_admin: bool = False", '@app.post("/conta")', "def cria(n: Nova, db=Depends(get_db)):", `    db.add(Pessoa(email=n.email, is_admin=${cargo}))`, "    db.commit()");
+par("cadastro em que a pessoa escolhe o cargo", "app/conta.py", cadastra("n.is_admin"), "avisa:cargo-de-fora", cadastra("False"));
+const cadastraJs = (dados) => L("router.post('/signup', async (req, res) => {", "  const { email, role } = req.body;", `  await prisma.pessoa.create({ data: { ${dados} } });`, "});");
+par("cadastro em que a pessoa escolhe o cargo, no Node", "server/routes/signup.js", cadastraJs("email, role"), "avisa:cargo-de-fora", cadastraJs("email, role: 'cliente'"));
+const avisa = (meio) => L("<?php class AvisoPix { public function chegou(Request $request) {", ...meio, "  Pedido::where('id', $request->input('pedido'))->update(['status' => 'paid']);", "} }");
+par("Laravel: aviso de pagamento sem conferência", "app/Http/Controllers/AvisoPix.php", avisa([]), "avisa:pago-sem-prova", avisa(["  if (!hash_equals($esperada, $request->header('x-sig'))) { abort(401); }"]));
+const pergunta = (meio) => L("<?php class Conversa { public function fala(Request $request) {", ...meio, "  return OpenAI::chat()->create(['model' => 'x', 'messages' => [['role' => 'user', 'content' => $request->input('texto')]]]);", "} }");
+par("Laravel: IA paga aberta para qualquer um", "app/Http/Controllers/Conversa.php", pergunta([]), "avisa:ia-aberta", pergunta(["  abort_unless(Auth::check(), 401);"]));
+const configura = (valor) => L("export async function GET() {", `  return Response.json({ loja: "x", chave: ${valor} });`, "}");
+par("rota que devolve a chave secreta", "app/api/config/route.ts", configura("process.env.OPENAI_API_KEY"), "trava:segredo-na-resposta", configura("!!process.env.OPENAI_API_KEY"), configura("process.env.STRIPE_PUBLISHABLE_KEY"));
+const sorteado = ["9fK2mQ7x", "Lp4Zt8Wb", "Rn6Vc1Ys"].join("");
+par("segredo digitado no código, em PHP", "app/Pix.php", `<?php class Pix { private string $clientSecret = '${sorteado}'; }`, "avisa:segredo-escrito", "<?php class Pix { private string $clientSecret = 'CHAVE_AQUI'; }", "<?php $clientSecret = config('services.pix.secret');", `<?php $etag = '${sorteado}';`);
+const volta = (meio) => L("export async function GET(req) {", '  const volta = req.nextUrl.searchParams.get("volta") || "/";', ...meio, "  return NextResponse.redirect(new URL(volta, req.url));", "}");
+test("desvio depois do login", () => {
+  assert.equal(ids({ "app/api/volta/route.ts": volta([]) }).length, 1);
+  assert.deepEqual(ids({ "app/api/volta/route.ts": volta(["  if (!volta.startsWith('/') || volta.startsWith('//')) return new Response(null, { status: 400 });"]) }), []);
+});
+test("perguntar só se veio um endereço não confere o endereço", () => {
+  const busca = (se) => L("export async function POST(req) {", "  const { site } = await req.json();", `  if (${se}) return new Response(null, { status: 400 });`, "  const r = await fetch(site);", "}");
+  assert.equal(ids({ "app/api/previa/route.ts": busca("!site") }).length, 1);
+  assert.deepEqual(ids({ "app/api/previa/route.ts": busca("!LISTA.includes(site)") }), []);
+});
+test("Supabase: pasta de documento aberta, e projeto que só guarda arquivos", () => {
+  const de = (sql) => { const rel = new Relatorio(); regras(new ProjetoMemoria({ "supabase/migrations/1.sql": sql }), {}, rel); return rel.itens.filter((i) => i.nivel !== "ok" && /^(?:rls|balde)/.test(i.id)).map((i) => i.id); };
+  const balde = (nome, aberto) => `insert into storage.buckets (id, name, public) values ('${nome}', '${nome}', ${aberto});`;
+  assert.deepEqual(de(balde("contratos", true)), ["balde-publico"]);
+  assert.deepEqual(de(balde("contratos", false)), []);
+  assert.deepEqual(de(balde("fotos-da-loja", true)), []);
+});
+test("tipo do Redis, função própria e Object.values não são erro", () => {
+  assert.deepEqual(ids({ "src/cache.ts": "interface R { eval(script: string, n: number): Promise<unknown>; }", "server/api/liga.ts": "const a = await open(req.params.id);", "server/api/limpa.ts": "if (Object.values(req.body).every((v) => typeof v === 'string')) next();" }), []);
+});
+
+// Quinta prova: 4 de 20, com as regras da quarta já no lugar.
+const troca2 = (sql, args) => L("router.patch('/reservas/:id', requireAuth, async (req, res) => {", `  await db.query(${sql}, [req.body.dia, ${args}]);`, "  res.end();", "});");
+par("Express: muda a reserva de outro pelo número", "server/routes/reservas.js", troca2("'UPDATE reservas SET dia = $1 WHERE id = $2'", "req.params.id"), "avisa:sem-dono", troca2("'UPDATE reservas SET dia = $1 WHERE id = $2 AND cliente_id = $3'", "req.params.id, req.user.id"));
+const link = (meio) => L("export async function GET(req) {", '  const t = req.nextUrl.searchParams.get("t");', "  const l = await prisma.loginLink.findUnique({ where: { codigo: t } });", "  if (!l) return new Response(null, { status: 401 });", ...meio, "  await abreSessao(l.pessoaId);", "}");
+par("link de entrar que vale para sempre", "app/api/entrar/route.ts", link([]), "avisa:link-eterno", link(["  if (l.expiraEm < new Date()) return new Response(null, { status: 410 });", "  await prisma.loginLink.delete({ where: { codigo: t } });"]));
+par("Django: proteção contra outro site desligada", "conta/views.py", L("@login_required", "@csrf_exempt", "def muda(request):", "    request.user.apelido = request.POST['a']"), "avisa:csrf-desligado", L("@login_required", "def muda(request):", "    request.user.apelido = 'x'"), L("@csrf_exempt", "def aviso(request):", "    return confere(request)"));
+const redefine = (de) => L("router.post('/redefinir', async (req, res) => {", "  const { codigo, senha } = req.body;", `  const email = ${de};`, "  await db.query('UPDATE pessoas SET senha_hash = $1 WHERE email = $2', [await bcrypt.hash(senha, 12), email]);", "});");
+par("código de trocar a senha feito com o e-mail", "server/routes/senha.js", redefine("Buffer.from(codigo, 'base64').toString()"), "avisa:troca-de-senha", redefine("await jwt.verify(codigo, process.env.CHAVE).email"));
+const listaPy = (rota, volta) => L("from fastapi import APIRouter", `@rotas.get("/time"${rota})`, "def time(eu=Depends(get_current_user), db=Depends(get_db)):", "    gente = db.query(User).all()", "    pontos(eu)", `    return ${volta}`);
+par("lista de pessoas com a senha junto, no FastAPI", "app/time.py", listaPy("", "gente"), "avisa:senha-na-lista", listaPy(", response_model=list[Publico]", "gente"), listaPy("", "[{'nome': g.nome} for g in gente]"));
+test("lista de pessoas com a senha junto, no Prisma", () => {
+  const rota = (o) => L("export async function GET() {", `  const gente = await prisma.user.findMany(${o});`, "  return Response.json(gente);", "}"), modelo = "model User {\n  id String @id\n  passwordHash String\n}";
+  assert.deepEqual(ids({ "app/api/time/route.ts": rota(""), "prisma/schema.prisma": modelo }), ["avisa:senha-na-lista"]);
+  assert.deepEqual(ids({ "app/api/time/route.ts": rota("{ select: { nome: true } }"), "prisma/schema.prisma": modelo }), []);
+  assert.deepEqual(ids({ "app/api/time/route.ts": rota(""), "prisma/schema.prisma": "model User {\n  id String @id\n}" }), []);
+});
+const cupom = (meio) => L("export async function POST(req) {", "  const { cupom } = await req.json();", "  const c = await prisma.coupon.findFirst({ where: { nome: cupom } });", ...meio, "  await prisma.cart.update({ where: { id: meu }, data: { abate: c.discount } });", "}");
+par("cupom que vale para sempre", "app/api/cupom/route.ts", cupom([]), "avisa:cupom-sem-limite", cupom(["  if (c.usedCount >= c.maxUses) return new Response(null, { status: 409 });"]));
+const aula = (se) => L("export async function POST(req) {", "  const { aula, premium } = await req.json();", `  if (${se}) return new Response(null, { status: 403 });`, "  return Response.json(await prisma.aula.findUnique({ where: { id: aula } }));", "}");
+par("o navegador diz que é assinante", "app/api/aula/route.ts", aula("!premium"), "avisa:plano-de-fora", aula("!(await assina(eu))"));
+par("pedaço cru da consulta, no Knex", "server/routes/busca.js", "app.get('/b', async (req, res) => {\n  const cidade = req.query.cidade;\n  res.json(await knex('lojas').whereRaw(`cidade = '${cidade}'`));\n});", "trava:inj:sql", "app.get('/b', async (req, res) => {\n  const cidade = req.query.cidade;\n  res.json(await knex('lojas').whereRaw('cidade = ?', [cidade]));\n});");
+const ordena = (meio) => L("<?php class Lista { public function abre(Request $request) {", "  $por = $request->query('por');", ...meio, "  return Loja::orderByRaw($por)->get();", "} }");
+par("pedaço cru da consulta, no Laravel", "app/Http/Controllers/Lista.php", ordena([]), "trava:inj:sql", ordena(["  if (!in_array($por, ['nome', 'preco'])) { abort(422); }"]));
+const acha = (como) => L("<?php class Acha { public function abre(Request $request) {", "  $q = $request->query('q');", `  return response('<h1>Busca: ' . ${como} . '</h1>');`, "} }");
+par("Laravel: a busca do visitante escrita na página", "app/Http/Controllers/Acha.php", acha("$q"), "avisa:inj:html", acha("e($q)"), acha("htmlspecialchars($q)"));
+const guardaPy = (nome) => L("def manda(request):", "    foto = request.FILES['foto']", `    with open(os.path.join(settings.MEDIA_ROOT, ${nome}), 'wb') as f:`, "        f.write(foto.read())");
+par("Django: arquivo com o nome do visitante", "fotos/views.py", guardaPy("foto.name"), "avisa:arquivo-nome", guardaPy("f'{uuid4()}.webp'"));
+const chefe = (se) => L("export async function DELETE(req) {", `  if (${se}) return new Response(null, { status: 403 });`, "  await prisma.loja.deleteMany();", "}");
+par("o cabeçalho diz que é administrador", "app/api/limpa/route.ts", chefe("req.headers.get('x-role') !== 'admin'"), "avisa:cargo-no-pedido", chefe("(await auth()).user.role !== 'admin'"), chefe("req.headers.get('x-tema') !== 'admin'"));
+const perfil = (meio) => L("def muda(request):", "    d = json.loads(request.body)", "    for k, v in d.items():", ...meio, "            setattr(request.user, k, v)");
+par("Django: o perfil grava qualquer campo", "perfil/views.py", perfil(["        if hasattr(request.user, k):"]), "avisa:campo-livre", perfil(["        if k in ('nome', 'bio'):"]));
+const chegou = (meio) => L("def aviso(request):", "    e = json.loads(request.body)", ...meio, "    Subscription.objects.filter(pk=e['sub']).update(active=True)");
+par("Django: aviso de pagamento sem conferência", "avisos/views.py", chegou([]), "avisa:pago-sem-prova", chegou(["    if not hmac.compare_digest(assina(request.body), request.headers['X-Sig']):", "        return HttpResponse(status=401)"]));
+
 test("todo aviso novo tem nome e risco", () => {
-  for (const id of ["pago-sem-prova", "cookie-solto", "senha-rapida", "codigo-na-resposta", "equipe-sem-cargo", "sem-dono", "senha-crua", "troca-de-senha", "sorteio-fraco", "pasta-exposta"]) { assert.equal(FALHA[id]?.length, 2, id); assert.ok(risco(id), id); }
+  for (const id of ["cargo-no-pedido", "link-eterno", "senha-na-lista", "cupom-sem-limite", "csrf-desligado", "login-so-email", "cargo-de-fora", "senha-no-log", "filtro-mongo", "segredo-na-resposta", "segredo-escrito", "balde-publico", "pago-sem-prova", "cookie-solto", "senha-rapida", "codigo-na-resposta", "equipe-sem-cargo", "sem-dono", "senha-crua", "troca-de-senha", "sorteio-fraco", "pasta-exposta"]) { assert.equal(FALHA[id]?.length, 2, id); assert.ok(risco(id), id); }
 });
 test("arquivo grande e torto não prende a leitura", () => {
   const t0 = Date.now(), lixo = `const { a, total } = req.body; ${"update( select ${a} from `x` + \"y\" ".repeat(8000)}`;

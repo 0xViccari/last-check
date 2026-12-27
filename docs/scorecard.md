@@ -13,10 +13,12 @@ The hardest measure. In each round another AI wrote 20 common flaws and 20 corre
 | 1 | 1.13.0 | 4 of 20 | 0 |
 | 2 | 1.14.0, in progress | 7 of 20 | 0 |
 | 3 | 1.14.0, in progress | 9 of 20 | 0 |
+| 4 | 1.14.0 | 3 of 20 | 1 |
+| 5 | 1.15.0, in progress | 4 of 20 | 0 |
 
-After each round I wrote rules for what got through. With them, 1.14.0 finds 58 of the 60. That number means nothing on its own, because the rules already know the cases: **on code it has never seen, expect more than half to get through.** The next round will tell whether it improved.
+All five together: 27 of 100 blind, with 1 false alarm on 100 correct files. After each round I wrote rules for what got through, and today 1.15.0 finds 95 of the 100. That second number means nothing on its own, because the rules already know the cases. And the first did not go up, because each round asks for flaws of another kind. **On code it has never seen, expect most of them to get through.** "Nothing to fix" means the known mistakes are not there, not that the system is safe.
 
-What still gets through on purpose: a link made from an address someone registered (`href={link.url}`), because almost every site has one and most are fine; and a 4-digit code with no attempt limit, because the limit usually lives in another file.
+What still gets through on purpose: a link made from an address someone registered (`href={link.url}`) and Markdown shown as a page, because almost every site has one and most are fine; a 4-digit code with no attempt limit, because the limit usually lives in another file; and `CHAVE_AQUI` ("key here"), which the other AI wrote in place of the key and is nobody's key.
 
 ## OWASP NodeGoat
 
@@ -71,7 +73,7 @@ Juice Shop has dozens of challenges. This table lists only the ones I checked by
 
 ## False alarms
 
-The code rules in 1.14.0 ran on 18 serious public projects, among them Cal.com, Supabase, Directus, Medusa, Saleor, BookStack, Monica, Koel, Open WebUI and Documenso. That is over 69,000 files in JavaScript, Python and PHP. I read every warning from the new rules in the code. Two kinds of mistake showed up and are fixed in this version. It still flags `eval` wherever it exists, even when it is there on purpose.
+The code rules in 1.14.0 ran on 18 serious public projects, over 69,000 files in JavaScript, Python and PHP. The ones in 1.15.0 ran on seven of them, with 56,000 files: Cal.com, Documenso, Formbricks, LibreChat, Monica, BookStack and Mealie. I read every warning in the code, and the mistakes that showed up are fixed. It still flags `eval` wherever it exists, even when it is there on purpose.
 
 ## What to take from this
 
