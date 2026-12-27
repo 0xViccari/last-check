@@ -1,14 +1,16 @@
 # 0xViccari Security Test
 
+**[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
+
 **Built it with AI? Test it before you ship.** It finds the leaked key, the open database and the price your customer can change. It tells you how to fix each one.
 
 ```
 npx github:0xViccari/security-test
 ```
 
-[Português](README.md) · Free · No account · No dependencies · AI only if you want it, and it is yours · [Run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
+Security only, no legal or search checks: add `--only=security`. Or [run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
 
-![Output on a shop with deliberate flaws](docs/example.svg)
+<picture><source media="(max-width: 600px)" srcset="docs/example-mobile.svg"><img alt="Output on a shop with deliberate flaws" src="docs/example.svg"></picture>
 
 No project at hand? `npx github:0xViccari/security-test demo` runs on a shop with deliberate flaws.
 
@@ -25,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.16.0
+- uses: 0xViccari/security-test@v1.17.0
   with: { lang: en }
 ```
 

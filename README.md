@@ -1,5 +1,7 @@
 # 0xViccari Security Test
 
+**[English](README.en.md)** · Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua
+
 **Fez com IA? Teste antes de publicar.** Ele acha a chave vazada, o banco aberto e o preço que o cliente consegue mudar. Diz o que um estranho faria com cada um e como arrumar.
 
 ### [Testar no navegador →](https://www.viccari.com.br/security-test)
@@ -10,9 +12,9 @@ Solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do seu aparelh
 npx github:0xViccari/security-test
 ```
 
-[English](README.en.md) · Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua
+Só segurança, sem lei nem busca: ponha `--so=seguranca` no fim.
 
-![Resultado numa loja feita com defeitos de propósito](docs/exemplo.svg)
+<picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Resultado numa loja feita com defeitos de propósito" src="docs/exemplo.svg"></picture>
 
 Sem projeto à mão? `npx github:0xViccari/security-test exemplo` roda numa loja com defeitos de propósito.
 
@@ -31,7 +33,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.16.0
+- uses: 0xViccari/security-test@v1.17.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:

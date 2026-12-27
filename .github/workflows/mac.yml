@@ -1,8 +1,7 @@
-# Separado porque a fila de Mac do GitHub às vezes não anda, e isso não é defeito do projeto.
+# Separado e só no pedido de mudança: a fila de Mac do GitHub às vezes não anda, e isso não é defeito do projeto.
 name: mac
 on:
-  push:
-    tags: ["v*.*.*"]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

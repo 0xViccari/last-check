@@ -8,7 +8,7 @@
 <text x="24" y="148" fill="#9aa4b2" style="animation-delay:1.06s">Found here: Next.js, Supabase, payments</text>
 
 <text x="24" y="190" fill="#fff" font-weight="700" style="animation-delay:1.24s">Secrets</text>
-<text x="24" y="211" fill="#ff7b72" style="animation-delay:1.33s">  ✕ Key kept in the git history: Stripe in app/pagar.ts (7c4728a)</text>
+<text x="24" y="211" fill="#ff7b72" style="animation-delay:1.33s">  ✕ Key kept in the git history: Stripe in app/pagar.ts (8027897)</text>
 <text x="24" y="232" fill="#9aa4b2" style="animation-delay:1.42s">      Deleting it from the file did not help: anyone with the project can go back and use</text>
 <text x="24" y="253" fill="#9aa4b2" style="animation-delay:1.51s">      the key.</text>
 <text x="24" y="274" fill="#9aa4b2" style="animation-delay:1.60s">      Rotate the key in the provider's dashboard NOW, then read it from the environment.</text>
@@ -39,7 +39,7 @@
 
 <text x="24" y="820" fill="#fff" font-weight="700" style="animation-delay:3.94s">Start here</text>
 <text x="24" y="841" fill="#fff" style="animation-delay:4.03s">  1. Rotate the key in the provider's dashboard NOW, then read it from the environment</text>
-<text x="24" y="862" fill="#9aa4b2" style="animation-delay:4.12s">      (Stripe in app/pagar.ts (7c4728a))</text>
+<text x="24" y="862" fill="#9aa4b2" style="animation-delay:4.12s">      (Stripe in app/pagar.ts (8027897))</text>
 <text x="24" y="883" fill="#fff" style="animation-delay:4.21s">  2. Upgrade to the version after the arrow and run your tests (domutils 3.2.2 → 4.1.0 ·</text>
 <text x="24" y="904" fill="#9aa4b2" style="animation-delay:4.30s">      serious: 1, minor: 0, packages checked: 1)</text>
 <text x="24" y="925" fill="#fff" style="animation-delay:4.39s">  3. `alter table NAME enable row level security;` plus a policy that checks `auth.uid()`</text>
