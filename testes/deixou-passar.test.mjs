@@ -74,6 +74,37 @@ const PARES = [
       `${FUNCAO("  update carteiras set saldo = saldo - p_valor where dono = p_de;")}revoke execute on function public.passa from public, anon, authenticated;`,
       FUNCAO("  insert into perfis(id) values (new.id); return new;", "", "trigger"),
       FUNCAO("  return (select count(*) from carteiras where dono = p_de);", "p_de uuid", "int")]],
+  // segunda rodada
+  ["cors-codigo", "trava", "server/index.js", "app.use(cors({ origin: (origin, cb) => cb(null, true), credentials: true }));",
+    ["app.use(cors({ origin: (origin, cb) => cb(null, LISTA.includes(origin)), credentials: true }));", "app.use('/*', cors({ origin: (o) => (LISTA.includes(o) ? o : null), credentials: true }));", "app.use('/*', cors({ origin: (o) => o }));"]],
+  ["cors-codigo", "trava", API, "const h = { 'Access-Control-Allow-Origin': req.headers.get('origin'), 'Access-Control-Allow-Credentials': 'true' };",
+    ["const h = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Credentials': 'true' };"]],
+  ["senha-sem-espera", "trava", "server/entrar.js", "const u = await acha(email);\nif (!u || !bcrypt.compare(senha, u.hash)) return nao();\nentra(u);",
+    ["const u = await acha(email);\nif (!u || !(await bcrypt.compare(senha, u.hash))) return nao();\nentra(u);", "const ok = await argon2.verify(u.hash, senha);\nif (!ok) return nao();", "const p = bcrypt.compare(senha, u.hash);\nconst ok = await p;\nif (!ok) return nao();",
+      "bcrypt.compare(senha, u.hash, (e, ok) => { if (!ok) return nao(); entra(u); });", "const confere = (a, b) => bcrypt.compare(a, b);\nif (!(await confere(senha, h))) return nao();"]],
+  ["pago-pela-url", "trava", "app/obrigado/page.tsx", "const q = useSearchParams(); const ok = q.get('x');\nconst pago = searchParams.get('success');\nif (pago === 'true') await supabase.from('perfis').update({ plano: 'pro', ativo: true }).eq('id', eu.id);",
+    ["const pago = searchParams.get('success');\nif (pago === 'true') setMensagem('Obrigado! Estamos confirmando o pagamento.');", "const pago = searchParams.get('status'); const id = searchParams.get('payment_id');\nif (pago === 'approved') { const p = await payment.get({ id }); if (p.status === 'approved') await db.pedido.update({ where: { id: p.external_reference }, data: { pago: true } }); }"]],
+  ["quantidade-negativa", "avisa", API, ROTA("const body = await req.json(); let soma = 0;\n  for (const i of body.itens) soma += precos[i.id].preco * i.qtd;\n  await mercadopago.payment.create({ transaction_amount: soma });"),
+    [ROTA("const body = await req.json(); let soma = 0;\n  for (const i of body.itens) { if (!(i.qtd > 0)) return nao(); soma += precos[i.id].preco * i.qtd; }\n  await mercadopago.payment.create({ transaction_amount: soma });")]],
+  ["conta-dupla", "avisa", "server/gerar.js", "app.post('/gerar', async (req, res) => {\n  const u = await db.user.findUnique({ where: { id: req.user.id } });\n  if (u.credits < 1) return res.status(402).end();\n  await gera();\n  await db.user.update({ where: { id: u.id }, data: { credits: u.credits - 1 } });\n})",
+    ["app.post('/gerar', async (req, res) => {\n  const r = await db.user.updateMany({ where: { id: req.user.id, credits: { gte: 1 } }, data: { credits: { decrement: 1 } } });\n  if (!r.count) return res.status(402).end();\n})", "app.get('/saldo', async (req, res) => {\n  if (u.credits < 1) return res.json({ aviso: 'acabou' });\n  res.json({ credits: u.credits });\n})"]],
+  ["entrar-como-outro", "avisa", API, ROTA("const { uid } = await req.json(); if (!(await logado(req))) return nao();\n  return Response.json({ t: await getAuth().createCustomToken(uid) });"),
+    [ROTA("const { uid } = await req.json(); const eu = await logado(req); if (eu.role !== 'suporte') return nao();\n  return Response.json({ t: await getAuth().createCustomToken(uid) });"), ROTA("const eu = await logado(req);\n  return Response.json({ t: await getAuth().createCustomToken(eu.uid) });")]],
+  ["link-do-host", "avisa", "server/senha.js", "app.post('/esqueci', async (req, res) => {\n  await transporter.sendMail({ to, html: `<a href=\"https://${req.headers.host}/trocar?token=${t}\">Trocar senha</a>` });\n})",
+    ["app.post('/esqueci', async (req, res) => {\n  await transporter.sendMail({ to, html: `<a href=\"${process.env.SITE_URL}/trocar?token=${t}\">Trocar senha</a>` });\n})", "const host = req.headers.host;\nif (!HOSTS.includes(host)) return nao();\nawait sendEmail(to, `https://${host}/trocar?token=${t}`);"]],
+  ["volta-sem-conferir", "avisa", "server/api/conecta.js", "export async function GET(req) {\n  const loja = searchParams.get('state');\n  const r = await troca({ grant_type: 'authorization_code', code });\n  await supabase.from('lojas').update({ conta: r.id }).eq('id', loja);\n}",
+    ["export async function GET(req) {\n  const state = searchParams.get('state');\n  if (state !== cookies().get('state')?.value) return nao();\n  const r = await troca({ grant_type: 'authorization_code', code });\n  await supabase.from('lojas').update({ conta: r.id }).eq('id', eu.loja);\n}"]],
+  ["arquivo-do-outro", "avisa", "app/api/docs/route.ts", ROTA("const { caminho } = await req.json(); const s = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY);\n  const { data } = await s.storage.from('contratos').download(caminho);"),
+    [ROTA("const { caminho } = await req.json(); const s = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY);\n  if (!caminho.startsWith(`${user.id}/`)) return nao();\n  const { data } = await s.storage.from('contratos').download(caminho);"),
+      ROTA("const { nome } = await req.json(); const s = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY);\n  const { data } = await s.storage.from('contratos').download(`${user.id}/${nome}`);")]],
+  ["envio-livre", "avisa", API, ROTA("const body = await req.json();\n  const c = new PutObjectCommand({ Bucket: B, Key: crypto.randomUUID(), ContentType: body.tipo });\n  return Response.json({ url: await getSignedUrl(s3, c) });"),
+    [ROTA("const { tipo } = await req.json(); if (!TIPOS.includes(tipo)) return nao();\n  const c = new PutObjectCommand({ Bucket: B, Key: crypto.randomUUID(), ContentType: tipo });\n  return Response.json({ url: await getSignedUrl(s3, c) });"), ROTA("const c = new PutObjectCommand({ Bucket: B, Key: k, ContentType: 'image/webp' });\n  return Response.json({ url: await getSignedUrl(s3, c) });")]],
+  ["filtro-livre", "avisa", "loja/views.py", "def lista(request):\n    return JsonResponse(list(Cliente.objects.filter(**request.GET.dict()).values()), safe=False)\n",
+    ["def lista(request):\n    filtros = {k: v for k, v in request.GET.items() if k in PERMITIDOS}\n    return JsonResponse(list(Cliente.objects.filter(**filtros).values()), safe=False)\n"]],
+  ["vm-de-fora", "avisa", API, "import { runInNewContext } from 'vm';\n" + ROTA("const { conta } = await req.json();\n  return Response.json({ r: runInNewContext(conta) });"),
+    ["import { runInNewContext } from 'vm';\n" + ROTA("const { a } = await req.json();\n  return Response.json({ r: runInNewContext('1 + 1') });")]],
+  ["shell-ligado", "avisa", API, ROTA("const { arquivo } = await req.json();\n  const p = spawn('ffmpeg', ['-i', arquivo, 'saida.mp4'], {\n    shell: true,\n  });"),
+    [ROTA("const { arquivo } = await req.json();\n  const p = spawn('ffmpeg', ['-i', arquivo, 'saida.mp4'], {\n    stdio: 'pipe',\n  });"), ROTA("const { arquivo } = await req.json();\n  const p = spawn('npm', ['run', 'monta'], {\n    shell: true,\n  });")]],
 ];
 for (const [id, nivel, arq, ruim, bons] of PARES) test(`${id}: acusa ${arq} e deixa passar o certo`, async () => {
   const i = await acha({ [arq]: ruim, "supabase/config.toml": "" }, id);
@@ -93,6 +124,12 @@ test("corpo lido com req.json() também é dado de fora", async () => {
   assert.ok(rel.itens.some((i) => i.id === "inj:app/api/x/route.ts:3"));
 });
 
+test("ordem vinda do endereço dentro de sql.raw", async () => {
+  const s = (o) => `const url = new URL(req.url);\nconst ordem = url.searchParams.get('ordem') || 'nome';\n${o}`;
+  assert.ok(await acha({ "server/lista.ts": s("await db.select().from(t).orderBy(sql.raw(`${ordem} asc`));") }, "inj:server/lista.ts:3"));
+  assert.equal(await acha({ "server/lista.ts": s("await db.select().from(t).orderBy(COLUNAS[ordem] ?? t.nome);") }, "inj:server/lista.ts:3"), undefined);
+});
+
 test("Husky instalado do jeito que o Husky ensina não é instalação escondida", async () => {
   const p = (c) => ({ "package.json": JSON.stringify({ scripts: { prepare: c } }) });
   assert.equal(await acha(p("node -e \"if(process.env.NODE_ENV!=='production'){require('child_process').execSync('husky',{stdio:'inherit'})}\""), "pacote-script"), undefined);
@@ -101,6 +138,7 @@ test("Husky instalado do jeito que o Husky ensina não é instalação escondida
 
 test("arquivo feito para travar não prende as regras novas", async () => {
   const pedacos = ["if (a) { res.status(401)", "if (sig ? ", "const { a", "const { userId } = await req.json(); ", "create policy a on b ", "create function f(a int) as $$ security definer ", "@app.get('/')\ndef a(b", "x = f\"\"\"{nome}", "checkout.sessions.create({ metadata: {", ".update({ a: b, ", "data: { ...", "\"use server\"\n/*"];
+  pedacos.push("cors({ origin: (o", "`https://${host}/a?token=", "if (a.credits < ", "const a = req.query.get('", "bcrypt.compare(", "spawn('a', [b, ", "PutObjectCommand({ a: ", "x = {k: v for k in request.GET");
   for (const p of pedacos) for (const arq of ["app/api/a.ts", "a.py", "supabase/migrations/a.sql"]) {
     const s = `${arq.endsWith(".py") ? "nome = request.args.get('n')\nrender_template_string(x)\n" : "const { userId, b } = await req.json(); new URL(x); fetch(y);\n"}${p.repeat(Math.ceil(200_000 / p.length))}`, a = performance.now();
     await acha({ [arq]: s }, "x"); const ms = performance.now() - a;
