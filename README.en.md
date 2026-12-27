@@ -33,18 +33,22 @@ The keys are in Portuguese: `provas` proofs, `dono` owner, `arquivo` file, `trec
 
 | Part | What it looks at |
 |---|---|
-| **Secrets** | Keys from 21 services in your files and in **the whole git history**; any `.env` that ever reached git; secrets in public variables (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificates and keystores |
+| **Secrets** | Keys from 27 services in your files and in **the whole git history**; any `.env` that ever reached git; secrets in public variables (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificates and keystores |
 | **Dependencies** | Known holes in npm, pnpm, Yarn, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET and Gradle, with the version that fixes them |
 | **Database** | Supabase tables without RLS, policies that let everyone write, Firebase rules left open or in test mode |
 | **Mobile** | Debuggable Android builds, plain http on Android and iOS, `.env` bundled in a Flutter app |
 | **Desktop** | Electron with Node access, no isolation or no web security; Tauri without a policy |
 | **Browser extensions** | Access to every site, `unsafe-eval` |
 | **Server** | Django and Flask debug, certificate checks turned off (Node, Python, Go, PHP, Ruby), `phpinfo()`, keys baked into Docker images, Docker databases open to the internet |
-| **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands |
-| **Injection** | Outside data (`req.body`, `req.query`, `process.argv`, `$_GET`...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
-| **Discoverable (search & AI)** | robots.txt, sitemap.xml, **llms.txt** (so ChatGPT and Claude summarize your site right — few have it), title and description per page, Open Graph, structured data (JSON-LD), a single H1 and the declared language |
-| **Legal (identity & privacy)** | Who is responsible (company id, name, address, contact) and the company id a store must display, terms of use, a privacy policy page, a notice before tracking (Google Analytics, Meta Pixel, Hotjar...), personal data leaking through the URL or the log |
-| **Appearance (visual & mobile)** | Fits the phone (viewport meta), how many fonts the page makes the browser download (one or two is ideal) and a tab icon (favicon). It does not judge taste — that is the eye, not a program |
+| **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands, workflows with too much power, third-party actions with no fixed version |
+| **Injection** | Outside data (`req.body`, `req.query`, `$_GET`...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
+| **Accounts & payments** | AI key shipped to the browser, AI output becoming a command, login tokens that can be forged (JWT), CORS lending your customer's login, Supabase session not verified on the server, unverified payment events, price coming from the browser, login cookie within reach of scripts |
+| **Install** | A project that downloads and runs something hidden during `npm install`. Useful before you use someone else's repository |
+| **Discoverable (search & AI)** | robots.txt, sitemap.xml, **llms.txt** (so ChatGPT and Claude summarize your site right — few have it), title and description per page, Open Graph, structured data (JSON-LD), a single H1 and the declared language, a forgotten `noindex`, a wrong canonical address, a title left over from the template, AI search crawlers blocked by accident |
+| **Legal (identity & privacy)** | Who is responsible (company id, name, address, contact) and the company id a store must display, terms of use, a privacy policy page, a notice before tracking (Google Analytics, Meta Pixel, Hotjar...), personal data leaking through the URL or the log. **Depending on what the site does** (Brazil): how to cancel a purchase or a subscription, full price next to installments, affiliate disclosure, raffle authorization, doctor's license number |
+| **Appearance (visual & mobile)** | Fits the phone (viewport meta), how many fonts the page makes the browser download (one or two is ideal) and a tab icon (favicon), draft text and links that go nowhere. It does not judge taste — that is the eye, not a program |
+| **Accessibility** | Blocked zoom, images with no description, fields and buttons with no name |
+| **Speed** | Images over 500 KB and, when live, pages sent uncompressed and too much code on the home page |
 | **Business rules** | Nine ready-made rules, each with what the test must prove: data owner, admin, login attempts, payment events, price, coupons, uploads, AI, personal data |
 
 Secrets, dependencies and the security rules **block** shipping. Discoverable, Legal and Appearance only **warn**: they are what is missing for the site to be found, in order and to open well on a phone, not a leak.
@@ -74,10 +78,12 @@ It downloads to a temporary folder, reads, shows the result and deletes it. Down
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.6.1
+- uses: 0xViccari/security-test@v1.7.0
 ```
 
-**Options:** `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the git history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--diario[=file]` (`--log`) appends one line per run (each item's count and level, **never the detail**) so you can track progress — keep the file out of Git · `--lang=en`. Exits with `1` when something blocks.
+**Fix it with your AI:** `--ai` writes the list of what is missing, in the right order, ready to paste into Claude, Cursor or Lovable. The `--html` report ends with the same list.
+
+**Options:** `--all` also lists what is fine · `--ai[=file]` list for your AI · `--prove` runs the tests you pointed at · `--offline` stays off the internet · `--no-history` skips the git history · `--json=file` saves the result · `--html=file` writes a report you open and save as PDF · `--diario[=file]` (`--log`) appends one line per run (each item's count and level, **never the detail**) so you can track progress — keep the file out of Git · `--lang=en`. Exits with `1` when something blocks.
 
 ## What it does not do
 

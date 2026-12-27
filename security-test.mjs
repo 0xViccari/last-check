@@ -7,7 +7,7 @@
  *   npx github:0xViccari/security-test https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
  *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
- * Opções: --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
+ * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
@@ -15,10 +15,12 @@ import path from "node:path";
 import { achavel } from "./lib/achavel.mjs";
 import { aparencia } from "./lib/aparencia.mjs";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
+import { codigo } from "./lib/codigo.mjs";
 import { dependencias } from "./lib/dependencias.mjs";
 import { injecoes } from "./lib/injecoes.mjs";
+import { pagina } from "./lib/pagina.mjs";
 import { privacidade } from "./lib/privacidade.mjs";
-import { relatorioHtml } from "./lib/relatorio-html.mjs";
+import { acao, paraIa, prioridades, relatorioHtml } from "./lib/relatorio-html.mjs";
 import { modelo, provas } from "./lib/provas.mjs";
 import { regras, tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
@@ -78,8 +80,10 @@ if (!soSite) {
   await dependencias(proj, cfg, rel, { semRede: tem("offline", "sem-rede") });
   regras(proj, cfg, rel);
   injecoes(proj, cfg, rel);
+  codigo(proj, cfg, rel);
   achavel(proj, cfg, rel, quem);
   aparencia(proj, cfg, rel, quem);
+  pagina(proj, cfg, rel);
   privacidade(proj, cfg, rel, quem);
   if (!repo) provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
 }
@@ -89,7 +93,11 @@ for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefin
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
 for (const g of grupos) {
   diz(`\n${tinta("1", g)}`);
-  for (const i of rel.itens.filter((x) => x.grupo === g)) {
+  const doGrupo = rel.itens.filter((x) => x.grupo === g), certos = doGrupo.filter((x) => x.nivel === "ok");
+  // O que está certo vira uma linha: quem lê precisa ver primeiro o que falta.
+  if (certos.length > 1 && !tem("tudo", "all")) diz(`  ${marca.ok} ${tinta("2", t(`${certos.length} conferidos e certos`, `${certos.length} checked and fine`))}`);
+  for (const i of doGrupo) {
+    if (i.nivel === "ok" && certos.length > 1 && !tem("tudo", "all")) continue;
     diz(`  ${marca[i.nivel]} ${i.item}${i.detalhe ? tinta(i.nivel === "ok" ? "2" : "0", `: ${i.detalhe}`) : ""}`);
     if (i.conserto) diz(tinta("2", `      ${i.conserto}`));
   }
@@ -99,6 +107,8 @@ const vereda = deFora
   ? (trava ? t("Tem o que resolver.", "Needs fixing.") : avisa ? t("Quase lá.", "Almost there.") : t("Está em ordem.", "All good."))
   : (trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."));
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
+const primeiro = prioridades(rel.itens);
+if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), trava, avisa, ok, itens: rel.itens }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
@@ -107,6 +117,10 @@ if (tem("diario", "log") || valor("diario", "log")) {
   const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
   fs.appendFileSync(alvo, `${JSON.stringify(linha)}\n`);
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
+}
+if (tem("ia", "ai") || valor("ia", "ai")) {
+  const texto = paraIa(nome, rel.itens), arq = valor("ia", "ai");
+  if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
