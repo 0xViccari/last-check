@@ -31,7 +31,8 @@ test("acha cada tipo de injeção, uma vez por linha", () => {
   for (const k of ["sql", "comando", "arquivo", "endereco", "html", "codigo"]) {
     assert.ok(r.ids.some((id) => id.startsWith(`inj:api.js`) && r.item(id)), k);
   }
-  assert.ok(r.itens.every((i) => i.nivel === "avisa"), "injeção é aviso, não trava: o teste é que prova");
+  // Consulta e comando com o pedido escrito dentro do texto são erro certo; nos outros a proteção pode estar em outro lugar.
+  assert.deepEqual(r.itens.filter((i) => i.nivel === "trava").map((i) => i.id), ["inj:api.js:2", "inj:api.js:3"]);
   assert.ok(r.itens.every((i) => i.detalhe.startsWith("api.js:")), "aponta arquivo e linha");
 });
 

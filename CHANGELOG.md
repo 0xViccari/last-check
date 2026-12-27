@@ -1,5 +1,16 @@
 # Versões
 
+## 1.13.0 (27/12/2026)
+
+**Testada contra projetos famosos feitos para ser invadidos.** Rodei no NodeGoat (OWASP), no Juice Shop (OWASP) e no nodejs-goof (Snyk), e corrigi o que passou. O que ela acha e o que ainda não acha está em [docs/placar.md](docs/placar.md).
+
+- **No GitHub, o achado aparece na linha do código**, dentro do PR, com o conserto.
+- Trava: senha conferida dentro da consulta ao banco; segredo do login escrito no código (Express, Flask, Django); consulta, comando e `eval` com o pedido do visitante escrito dentro do texto, que antes só avisavam.
+- Avisa: visitante que escolhe para onde o site manda a pessoa; `$where` do Mongo montado com texto; dado de fora que passa por duas variáveis antes de virar comando; `needle` e `superagent`.
+- **Corrigido: em arquivo salvo no Windows, o dado que passava por uma variável não era seguido.** Rode de novo se o seu projeto é de lá.
+- Corrigido: chave privada colada no código com `\r\n` ou quebrada em partes não era vista.
+- Alarmes falsos corrigidos: `sql\`...${x}\`` é a forma certa e não é mais acusada; recusa sem ponto e vírgula com o `return` na linha de baixo.
+
 ## 1.12.0 (27/12/2026)
 
 **Mais golpes contra a sua IA, e o conselho certo quando há um.**
