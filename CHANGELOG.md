@@ -1,5 +1,16 @@
 # Versões
 
+## 1.10.0 (27/12/2026)
+
+**Segunda rodada contra outra IA.** Mais 16 falhas, agora em Hono, SvelteKit, Nuxt, Laravel, Django, tRPC, Clerk, Asaas, Stripe Connect e servidor MCP. A 1.9.0 não via nenhuma; agora vê 14. As outras duas são de dono do dado e só se provam com teste. Nenhum dos 8 arquivos certos que parecem errados foi acusado.
+
+- Trava: senha conferida sem `await` (qualquer senha entra); pedido marcado como pago porque o endereço diz que foi; CORS que devolve a origem de quem pediu, com login.
+- Dinheiro: quantidade negativa no carrinho; saldo ou cupom gasto duas vezes por pedidos juntos.
+- Conta: login criado em nome de outra pessoa; link de entrar montado com o `host` do pedido; volta do OAuth sem conferir o `state`.
+- Arquivo: documento de outro cliente baixado com a chave de administrador; envio que aceita qualquer tipo.
+- Servidor: `filter(**pedido)` no Django; texto de estranho no `vm` do Node; `shell: true` com argumento de fora; ordem da lista dentro de `sql.raw`.
+- Rota em `app/api/docs/` era pulada como se fosse documentação. Agora é lida.
+
 ## 1.9.0 (27/12/2026)
 
 **O que a IA erra com cara de certo.** Pedimos a outra IA que escrevesse 16 falhas do jeito que código gerado costuma trazer. A ferramenta não via nenhuma; agora vê 15. A que falta, o dono do dado numa consulta com login, só se prova com teste, e já está entre as provas pedidas.

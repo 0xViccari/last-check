@@ -25,7 +25,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.9.0
+- uses: 0xViccari/security-test@v1.10.0
   with: { lang: en }
 ```
 
@@ -80,7 +80,7 @@ Here, every business rule points at the test that proves it. The test is gone, s
 | Part | What it looks at |
 |---|---|
 | **Keys it knows** | OpenAI, Anthropic, Gemini, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, webhook secrets, database passwords and private keys |
-| **What AI gets wrong while looking right** | A route that refuses and carries on, server actions with no sign-in, the customer id coming from the browser, the whole request saved to the database, plan or price picked by the browser, optional payment signature, open AI routes, AI-written SQL |
+| **What AI gets wrong while looking right** | A route that refuses and carries on, server actions with no sign-in, the customer id coming from the browser, the whole request saved to the database, plan or price picked by the browser, optional payment signature, open AI routes, AI-written SQL, passwords checked without `await`, orders marked paid from the address, negative quantities, balances spent twice, sign-in links built from the request `host` |
 | **Database** | Supabase without RLS, open policies, permissions people can edit, `security definer` functions that never check the caller; Firebase rules that are open or trust an unverified email |
 | **Packages** | npm, pnpm, Yarn, Bun, Deno, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET and Gradle |
 | **Mobile** | Debuggable Android builds, plain http on Android and iOS, `.env` bundled in a Flutter app |
