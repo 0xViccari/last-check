@@ -43,7 +43,7 @@ test("código seguro não vira alarme", () => {
       "execFile('git', ['log', '--oneline']);", // lista, sem shell",
       "fetch('https://api.interna/precos');", // endereço fixo
       "el.textContent = req.body.texto;", // texto, não HTML
-      "const base = path.normalize(fs.readFileSync(req.query.f));", // tem guarda de caminho
+      "const base = fs.readFileSync(path.join(PASTA, path.basename(req.query.f)));", // tem guarda de caminho
     ].join("\n"),
   });
   assert.deepEqual(r.ids, ["injecao"]);
