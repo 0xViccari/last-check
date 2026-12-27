@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança na ferramenta / Security hole in the tool
+    url: https://github.com/0xViccari/security-test/blob/main/SECURITY.md
+    about: Em particular, por favor. / Privately, please.

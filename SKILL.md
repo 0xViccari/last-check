@@ -4,7 +4,7 @@ description: Usar antes de publicar qualquer site, aplicativo ou sistema, e ao m
 license: MIT
 ---
 
-# Vai pro ar?
+# Conferir antes de publicar
 
 ## 1. Rodar
 

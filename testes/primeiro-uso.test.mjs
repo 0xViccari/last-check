@@ -170,3 +170,9 @@ test("projeto na memória: .gitignore, pasta de fora e .env nunca lido", () => {
   const p = new ProjetoMemoria({ ".env": "SEGREDO=1", "node_modules/a/i.js": "1", "a.js": "2" });
   assert.deepEqual(p.arquivos, [".env", "a.js"]); assert.equal(p.le(".env"), ""); assert.equal(p.texto("nada"), null);
 });
+
+test("caminho completo do Windows vale depois do espaço, e endereço de site não vira arquivo", () => {
+  assert.deepEqual(argumentos(["--html", "C:/Users/eu/r.html"]).args, ["--html=C:/Users/eu/r.html"]);
+  assert.deepEqual(argumentos(["--html", "D:\\r.html"]).args, ["--html=D:\\r.html"]);
+  assert.deepEqual(argumentos(["--html", "https://loja.example/a.html"]).args, ["--html=security-test.html", "https://loja.example/a.html"]);
+});

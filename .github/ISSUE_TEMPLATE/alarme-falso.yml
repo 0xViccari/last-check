@@ -1,0 +1,18 @@
+name: Alarme falso / False alarm
+description: Ele acusou algo que está certo. / It flagged something that is fine.
+labels: [alarme-falso]
+body:
+  - type: input
+    id: regra
+    attributes: { label: O que ele disse / What it said, placeholder: "Consulta ao banco montada juntando texto" }
+    validations: { required: true }
+  - type: textarea
+    id: trecho
+    attributes:
+      label: O trecho, sem chave nem dado de ninguém / The snippet, with no key and nobody's data
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: porque
+    attributes: { label: Por que está certo / Why it is fine }
+    validations: { required: true }

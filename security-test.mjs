@@ -22,6 +22,7 @@ import { acao, paraIa, prioridades, relatorioHtml } from "./lib/relatorio-html.m
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
+import { mudou, resumo } from "./lib/resumo.mjs";
 import { site } from "./lib/site.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
@@ -90,6 +91,7 @@ for (const g of grupos) {
   for (const i of doGrupo) {
     if (i.nivel === "ok" && certos.length > 1 && !tem("tudo", "all")) continue;
     diz(`  ${marca[i.nivel]} ${i.item}${i.detalhe ? tinta(i.nivel === "ok" ? "2" : "0", `: ${i.detalhe}`) : ""}`);
+    if (i.risco) diz(`      ${i.risco}`);
     if (i.conserto) diz(tinta("2", `      ${i.conserto}`));
   }
 }
@@ -106,7 +108,9 @@ if (tem("diario", "log") || valor("diario", "log")) {
   // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
   const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
+  const m = novo ? undefined : mudou(fs.readFileSync(alvo, "utf8"), linha);
   fs.appendFileSync(alvo, `${JSON.stringify(linha)}\n`);
+  if (m) diz(t(`Desde a última vez: ${m.resolvidos} resolvido${m.resolvidos === 1 ? "" : "s"}, ${m.novos} novo${m.novos === 1 ? "" : "s"}.`, `Since last time: ${m.resolvidos} fixed, ${m.novos} new.`));
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
 }
 if (tem("ia", "ai") || valor("ia", "ai")) {
@@ -118,4 +122,5 @@ if (valor("html", "relatorio", "report")) {
   fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
+if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: agrupa(rel.itens), trava, avisa, ok, vereda }));
 process.exitCode = trava ? 1 : 0;

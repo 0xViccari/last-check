@@ -1,0 +1,29 @@
+# Versões
+
+## 1.8.0 (27/12/2026)
+
+**Teste sem instalar nada.** O mesmo motor agora roda no navegador, em [viccari.com.br/security-test](https://www.viccari.com.br/security-test): solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do aparelho. A montagem está em `web/`.
+
+- `exemplo` mostra a ferramenta numa loja com defeitos de propósito, sem precisar de projeto.
+- Cada problema grave diz, em português simples, o que um estranho faria com ele, e avisa quando só a pessoa pode resolver.
+- O resultado dá nome ao problema ("Chave escrita no código"). Antes repetia a regra ("Nenhuma chave escrita nos arquivos") mesmo quando achava uma.
+- Injeção: segue o dado que passa por uma variável antes de chegar ao banco, ao sistema ou ao endereço.
+- `--so=seguranca` deixa de fora busca, lei e aparência.
+- `--resumo=arquivo` grava em Markdown; a Action usa isso para mostrar o resultado na página da execução.
+- `--diario` diz quantos pontos foram resolvidos e quantos apareceram desde a última vez.
+- Lê também `bun.lock` e `deno.lock`. Reconhece chave do Gemini.
+- `security-test.json` aceita os campos em inglês (`proofs`, `accepted`, `owner`...).
+- Opção digitada errada agora avisa e sugere a certa.
+- Menos alarme falso: `.gitignore` sem `.env` só trava quando existe um `.env`; Supabase sem os arquivos das tabelas diz "não conferi" em vez de "certo"; a lei do Brasil só vale para site do Brasil.
+
+## 1.7.1 (27/12/2026)
+
+- Argumento de ferramenta em servidor MCP que vira comando.
+
+## 1.7.0 (27/12/2026)
+
+- Contas e pagamento, leis por tipo de site, acessibilidade, velocidade e domínio.
+
+## 1.0.0 a 1.6.1 (26/12/2026)
+
+- Primeira versão, injeções, relatório em HTML, ser achado, LGPD, aparência, diário e conferência de repositório pelo link. Detalhe de cada uma em [Releases](https://github.com/0xViccari/security-test/releases).

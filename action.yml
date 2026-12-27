@@ -1,5 +1,5 @@
 name: 0xViccari Security Test
-description: "Vai pro ar? Secrets, dependencies, per-stack mistakes, live site and a test for every business rule. No dependencies."
+description: "The last check before you ship: secrets, open databases, injection, payments, privacy law and a test for every business rule. No dependencies."
 author: 0xViccari
 branding:
   icon: shield
@@ -27,7 +27,10 @@ runs:
         PROVAR: ${{ inputs.provar }}
         SECURITY_TEST_LANG: ${{ inputs.lang }}
       run: |
-        extra=()
-        if [ "$PROVAR" = "true" ]; then extra+=(--provar); fi
-        node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" "${extra[@]}"
-        if [ -n "$SITE" ]; then node "$GITHUB_ACTION_PATH/security-test.mjs" "$SITE"; fi
+        # As duas partes rodam sempre; o passo falha no fim se alguma travou. O resumo aparece na página da execução.
+        extra=(); codigo=0
+        if [ -n "$GITHUB_STEP_SUMMARY" ]; then extra+=("--resumo=$GITHUB_STEP_SUMMARY"); fi
+        prova=(); if [ "$PROVAR" = "true" ]; then prova+=(--provar); fi
+        node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" "${prova[@]}" "${extra[@]}" || codigo=$?
+        if [ -n "$SITE" ]; then node "$GITHUB_ACTION_PATH/security-test.mjs" "$SITE" "${extra[@]}" || codigo=$?; fi
+        exit $codigo

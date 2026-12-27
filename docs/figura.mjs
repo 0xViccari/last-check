@@ -16,10 +16,10 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 const p = projeto({ ...loja, "app/pagar.ts": `const chave = "${chave.stripe}"` });
 p.poe({ "app/pagar.ts": loja["app/pagar.ts"] }); p.grava("tirei a chave do código");
 
-for (const [lang, arq, cmd] of [["pt", "exemplo.svg", "npx github:0xViccari/security-test"], ["en", "example.svg", "npx github:0xViccari/security-test --lang=en"]]) {
-  const texto = p.roda(`--lang=${lang}`, "--com-rede").texto.trimEnd().split("\n");
+for (const [lang, arq, cmd] of [["pt", "exemplo.svg", "npx github:0xViccari/security-test --so=seguranca"], ["en", "example.svg", "npx github:0xViccari/security-test --only=security"]]) {
+  const texto = p.roda(`--lang=${lang}`, "--so=seguranca", "--com-rede").texto.trimEnd().split("\n");
   // Só o que acusa e o cabeçalho de cada grupo: a lista inteira não cabe numa imagem
-  const linhas = [`$ ${cmd}`, ...texto].filter((l) => !/^ {2}✓/.test(l) || l.includes("dono.test")).filter((l, i, t) => !(/^\S/.test(l) && t[i - 1] === "" && t[i + 1] === "")).filter((l, i, t) => l || t[i - 1]).flatMap((l) => { const r = []; for (let s = l; s.length;) { if (s.length <= 92) { r.push(s); break; } const c = s.lastIndexOf(" ", 92); r.push(s.slice(0, c)); s = `      ${s.slice(c + 1)}`; } return r.length ? r : [""]; });
+  const linhas = [`$ ${cmd}`, ...texto].filter((l) => !/^ {2}✓/.test(l) || l.includes("dono.test")).filter((l, i, t) => !(/^\S/.test(l) && !/^(Ainda não|Not yet)/.test(l) && t[i - 1] === "" && t[i + 1] === "")).filter((l, i, t) => l || t[i - 1]).flatMap((l) => { const r = []; for (let s = l; s.length;) { if (s.length <= 92) { r.push(s); break; } const c = s.lastIndexOf(" ", 92); r.push(s.slice(0, c)); s = `      ${s.slice(c + 1)}`; } return r.length ? r : [""]; });
   const cor = (l) => (l.startsWith("$") ? "#fff" : /^ {2}✕|^(Ainda não|Not yet)/.test(l) ? "#ff7b72" : /^ {2}!/.test(l) ? "#f2cc60" : /^ {2}✓/.test(l) ? "#7ee787" : /^ {6}|^(Achei|Found|Passar|Passing|0xViccari)/.test(l) ? "#9aa4b2" : "#fff");
   const A = 21, alto = 58 + linhas.length * A + 14;
   const corpo = linhas.map((l, i) => (l ? `<text x="24" y="${64 + i * A}" fill="${cor(l)}"${/^\S/.test(l) && !/^(Achei|Found|Passar|Passing|0xV|\$)/.test(l) ? ' font-weight="700"' : ""} style="animation-delay:${(i ? 0.7 + i * 0.09 : 0).toFixed(2)}s">${esc(l)}</text>` : "")).join("\n");
