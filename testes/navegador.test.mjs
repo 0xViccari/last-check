@@ -27,7 +27,7 @@ function zip(arquivos, { comentario = "", mente, cru, senha } = {}) {
 
 test("exemplo: três defeitos, e cada conserto tira um", async () => {
   const antes = await trabalha({ tipo: "exemplo", consertados: [] });
-  assert.equal(antes.trava, 2); assert.ok(antes.itens.some((i) => i.id.startsWith("inj:")));
+  assert.equal(antes.trava, 3); assert.ok(antes.itens.some((i) => i.id.startsWith("inj:")));
   assert.ok(!JSON.stringify(antes).includes(CHAVE), "a chave não sai no resultado, no relatório nem na lista para a IA");
   assert.equal((await trabalha({ tipo: "exemplo", consertados: ["chave", "banco", "busca"] })).trava, 0);
 });

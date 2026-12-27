@@ -14,6 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
+import { anotacoes } from "./lib/anotacoes.mjs";
 import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
 import { loja } from "./lib/exemplo.mjs";
@@ -72,9 +73,11 @@ if (ordem && !exemplo) {
 }
 
 diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
+let arquivos = [];
 if (!soSite) {
   const proj = exemplo ? new ProjetoMemoria(exemplo.textos) : new Projeto(raiz);
   if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/security-test exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/security-test demo"), 2);
+  arquivos = proj.arquivos;
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
   await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, soSeguranca: tem("so=seguranca", "only=security") });
@@ -122,4 +125,5 @@ if (valor("html", "relatorio", "report")) {
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
 if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, vereda }));
+if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, valor("pasta", "dir"))) diz(a);
 process.exitCode = trava ? 1 : 0;

@@ -31,6 +31,6 @@ runs:
         extra=(); codigo=0
         if [ -n "$GITHUB_STEP_SUMMARY" ]; then extra+=("--resumo=$GITHUB_STEP_SUMMARY"); fi
         prova=(); if [ "$PROVAR" = "true" ]; then prova+=(--provar); fi
-        node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" "${prova[@]}" "${extra[@]}" || codigo=$?
+        node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" --anotar "${prova[@]}" "${extra[@]}" || codigo=$?
         if [ -n "$SITE" ]; then node "$GITHUB_ACTION_PATH/security-test.mjs" "$SITE" "${extra[@]}" || codigo=$?; fi
         exit $codigo

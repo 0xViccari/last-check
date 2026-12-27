@@ -26,12 +26,12 @@ Sem projeto à mão? `npx github:0xViccari/security-test exemplo` roda numa loja
 
 Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-test`
 
-**GitHub.** Roda a cada mudança, barra a que trouxer erro que trava e mostra o resultado na página da execução:
+**GitHub.** Roda a cada mudança, barra a que trouxer erro que trava e mostra o conserto na linha do código:
 
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.12.0
+- uses: 0xViccari/security-test@v1.13.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -66,16 +66,20 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 
 ## O que ele confere
 
+Rodei em três projetos famosos, feitos para ser invadidos. [Veja o que ele achou e o que deixou passar](docs/placar.md).
+
 **Trava a publicação**
 
 - **Segredos:** 27 tipos de chave nos arquivos e em todo o histórico do git, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`).
 - **Banco:** tabela do Supabase sem RLS, política que deixa todos gravarem, Firebase em modo de teste.
-- **Injeção:** texto de um estranho virando consulta ao banco, comando, caminho de arquivo, endereço (SSRF) ou HTML (XSS), inclusive em servidor MCP.
-- **Contas e pagamento:** chave de IA indo para o navegador, login que aceita crachá falso, aviso de pagamento sem conferir, preço vindo do navegador.
+- **Injeção:** texto de um estranho escrito dentro de uma consulta ao banco, de um comando ou de um `eval`.
+- **Contas e pagamento:** chave de IA indo para o navegador, login que aceita crachá falso, senha guardada sem proteção, segredo do login escrito no código, quem não pode entrar e entra assim mesmo.
 - **Pacotes:** falha grave conhecida em nove linguagens, com a versão que corrige.
 
 **Avisa**
 
+- **Injeção que passa por uma variável:** consulta, comando, caminho de arquivo, endereço (SSRF), HTML (XSS) e desvio para outro site, inclusive em servidor MCP.
+- **Pagamento:** aviso de pagamento sem conferir, preço vindo do navegador.
 - **Lei:** CNPJ e contato à vista, política de privacidade, rastreador sem aviso, desistência em 7 dias, sorteio, link com comissão.
 - **Ser achado:** robots.txt, sitemap, llms.txt, título, descrição, `noindex` esquecido, robô de IA bloqueado sem querer.
 - **Celular, acesso e velocidade:** ajuste à tela, imagem sem descrição, botão sem nome, imagem pesada.

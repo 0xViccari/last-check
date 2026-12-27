@@ -20,12 +20,12 @@ No project at hand? `npx github:0xViccari/security-test demo` runs on a shop wit
 
 To make it a habit: `npx skills add 0xViccari/security-test`
 
-**GitHub.** Runs on every change, stops the ones that bring a blocking flaw, and shows the result on the run page:
+**GitHub.** Runs on every change, stops the ones that bring a blocking flaw, and shows the fix on the line of code:
 
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.12.0
+- uses: 0xViccari/security-test@v1.13.0
   with: { lang: en }
 ```
 
@@ -61,16 +61,20 @@ Here, every business rule points at the test that proves it. The test is gone, s
 
 ## What it checks
 
+I ran it on three well-known projects built to be broken into. [See what it found and what it missed](docs/scorecard.md).
+
 **Blocks shipping**
 
 - **Secrets:** 27 kinds of key in your files and in the whole git history, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`).
 - **Database:** Supabase tables without RLS, policies that let everyone write, Firebase in test mode.
-- **Injection:** outside text reaching a query, a command, a file path, an address (SSRF) or HTML (XSS), MCP servers included.
-- **Accounts and payments:** AI keys shipped to the browser, forgeable login tokens, unverified payment events, prices coming from the browser.
+- **Injection:** outside text written inside a database query, a command or an `eval`.
+- **Accounts and payments:** AI keys shipped to the browser, forgeable login tokens, passwords stored unprotected, sign-in secrets written in code, people refused who still get in.
 - **Packages:** known severe holes in nine languages, with the version that fixes them.
 
 **Warns**
 
+- **Injection through a variable:** query, command, file path, address (SSRF), HTML (XSS) and redirects to another site, MCP servers included.
+- **Payments:** unverified payment events, prices coming from the browser.
 - **Law:** who runs the site, privacy policy, trackers with no notice. Brazilian consumer rules apply only to Brazilian sites.
 - **Being found:** robots.txt, sitemap, llms.txt, title, description, a forgotten `noindex`, AI crawlers blocked by accident.
 - **Phone, access and speed:** screen fit, images with no description, buttons with no name, heavy images.
