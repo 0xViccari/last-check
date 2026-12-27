@@ -31,7 +31,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.8.2
+- uses: 0xViccari/security-test@v1.9.0
 ```
 
 **O projeto de outra pessoa, antes de instalar.** Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -85,6 +85,8 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 | Parte | O que olha |
 |---|---|
 | **Chaves reconhecidas** | OpenAI, Anthropic, Gemini, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, segredo de webhook, senha de banco e chave privada |
+| **O que a IA erra com cara de certo** | Rota que recusa e segue em frente, ação do servidor sem login, id do cliente vindo do navegador, pedido inteiro gravado no banco, plano ou preço escolhido pelo navegador, assinatura de pagamento opcional, rota de IA aberta, SQL escrito pela IA |
+| **Banco** | Supabase sem RLS, política aberta, permissão que a pessoa edita, função `security definer` sem conferir quem chamou; regra do Firebase aberta ou que confia em e-mail não confirmado |
 | **Pacotes** | npm, pnpm, Yarn, Bun, Deno, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET e Gradle |
 | **Celular** | Android em modo de depuração, conversa sem https no Android e no iPhone, `.env` dentro do app Flutter |
 | **Programa de computador** | Electron com acesso ao sistema, sem isolamento ou sem proteção; Tauri sem política |
