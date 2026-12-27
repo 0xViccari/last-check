@@ -18,7 +18,7 @@ import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
 import { loja } from "./lib/exemplo.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
-import { acao, paraIa, prioridades, relatorioHtml } from "./lib/relatorio-html.mjs";
+import { acao, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
@@ -97,9 +97,7 @@ for (const g of grupos) {
 }
 const linhas = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => linhas.filter((i) => i.nivel === n).length);
 const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok") }; // no JSON e no diário vai cada item, então a conta também é por item
-const vereda = deFora
-  ? (trava ? t("Tem o que resolver.", "Needs fixing.") : avisa ? t("Quase lá.", "Almost there.") : t("Está em ordem.", "All good."))
-  : (trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."));
+const vereda = veredito(rel.itens, deFora);
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }

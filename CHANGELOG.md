@@ -1,5 +1,14 @@
 # Versões
 
+## 1.12.0 (27/12/2026)
+
+**Mais golpes contra a sua IA, e o conselho certo quando há um.**
+
+- Trava: ordem para a IA dentro de um comentário que não aparece no GitHub; instrução que manda enviar algo para fora e não contar; gancho que leva a pasta de credenciais.
+- Avisa: servidor MCP que recebe a chave de outro serviço; extensão com nome que imita a original; devcontainer que manda dados ao abrir; skill que roda algo ao ser instalada.
+- Com ordem escondida, o terminal, o relatório e o resumo dizem "Não instale nem abra com a sua IA", e a lista para colar na IA não sai mais.
+- Alarmes falsos corrigidos: lista do que é perigoso numa skill de segurança, instaladores oficiais da Microsoft e a chave de exemplo da documentação do Standard Webhooks.
+
 ## 1.11.0 (27/12/2026)
 
 **Vai instalar uma skill? Teste antes.** A ferramenta agora lê o que a sua IA vai obedecer: skill, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, regra do Cursor, do Windsurf e do Copilot, ajustes do Claude Code e tarefa do VS Code. Em dezembro de 2026, milhares de skills falsas mandavam a IA rodar um programa que rouba senhas.
