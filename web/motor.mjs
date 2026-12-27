@@ -18,12 +18,16 @@ export async function trabalha(p, passo = () => {}, busca) {
   // Projeto dos outros não traz a própria absolvição: a configuração dele não vale.
   let cfg = e.cfg ?? {};
   if (!e.deFora && !e.cfg && e.textos["security-test.json"]) try { cfg = emPortugues(JSON.parse(e.textos["security-test.json"])); } catch { cfg = {}; }
+  // Aqui não dá para saber de quem é o zip. Golpe contra a IA não se perdoa sozinho, e o que o projeto manda ignorar fica à vista.
+  const perdao = cfg.aceitos && typeof cfg.aceitos === "object" && !Array.isArray(cfg.aceitos) ? cfg.aceitos : {};
+  cfg.aceitos = Object.fromEntries(Object.entries(perdao).filter(([k]) => !/^ia-/.test(k)));
+  const perdoados = Object.keys(cfg.aceitos).length + Object.keys(cfg.dependenciasAceitas ?? {}).length;
   const rel = new Relatorio(), nome = String(cfg.nome || e.nome).slice(0, 80);
   // Devolver a vez entre as partes deixa a barra andar.
   const quem = await confere(proj, cfg, rel, { semProvas: !!e.deFora, semRede: p.tipo === "exemplo" || !!p.semRede, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
   const itens = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => itens.filter((i) => i.nivel === n).length);
   return {
-    nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, golpe: golpe(rel.itens),
+    nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, perdoados, golpe: golpe(rel.itens),
     primeiro: prioridades(rel.itens).map((i) => ({ id: i.id, nivel: i.nivel, item: i.item, acao: acao(i), detalhe: i.detalhe })),
     itens: itens.map(({ grupo, id, item, nivel, detalhe, conserto, risco, voce }) => ({ grupo, id, item, nivel, detalhe, conserto, risco, voce })),
     ia: paraIa(nome, rel.itens), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!e.deFora }),

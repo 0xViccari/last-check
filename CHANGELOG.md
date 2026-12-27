@@ -1,5 +1,12 @@
 # Versões
 
+## 1.18.1 (27/12/2026)
+
+**Zip de estranho, no navegador.** Veio de uma pergunta: e se alguém subir um arquivo malicioso de propósito? O arquivo nunca sai do aparelho e nada dele é executado. Atacando a leitura, dois pontos cederam e foram fechados
+
+- Um zip de 6 KB que mentia o próprio tamanho abria 174 MB e passava do teto de 80. Só pesava na aba de quem abriu. Agora cada arquivo abre no máximo o que declarou.
+- Uma skill de golpe podia trazer um `security-test.json` que perdoava o próprio golpe. No navegador, golpe contra a IA não aceita perdão, e a página conta quantos pontos o projeto manda ignorar.
+
 ## 1.18.0 (27/12/2026)
 
 **`--mapa`: a entrada que a IA abriu aparece pelo nome.** Ele lista cada endereço e ação do sistema, com o que viu conferindo quem chama. O arquivo fica no Git, e a rodada comum avisa quando uma entrada nova abre ou quando uma perde a conferência que tinha.
