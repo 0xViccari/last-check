@@ -5,7 +5,7 @@ import { agrupa, confere } from "../lib/confere.mjs";
 import { DEFEITOS, loja } from "../lib/exemplo.mjs";
 import { emPortugues } from "../lib/argumentos.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
-import { acao, paraIa, prioridades, relatorioHtml } from "../lib/relatorio-html.mjs";
+import { acao, golpe, paraIa, prioridades, relatorioHtml } from "../lib/relatorio-html.mjs";
 import { daPastaSolta, doGitHub, doZip, Recusa } from "./entrada.mjs";
 
 export async function trabalha(p, passo = () => {}, busca) {
@@ -23,7 +23,7 @@ export async function trabalha(p, passo = () => {}, busca) {
   const quem = await confere(proj, cfg, rel, { semProvas: !!e.deFora, semRede: p.tipo === "exemplo" || !!p.semRede, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
   const itens = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => itens.filter((i) => i.nivel === n).length);
   return {
-    nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora,
+    nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, golpe: golpe(rel.itens),
     primeiro: prioridades(rel.itens).map((i) => ({ id: i.id, nivel: i.nivel, item: i.item, acao: acao(i), detalhe: i.detalhe })),
     itens: itens.map(({ grupo, id, item, nivel, detalhe, conserto, risco, voce }) => ({ grupo, id, item, nivel, detalhe, conserto, risco, voce })),
     ia: paraIa(nome, rel.itens), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!e.deFora }),

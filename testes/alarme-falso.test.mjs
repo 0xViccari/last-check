@@ -74,3 +74,9 @@ test("endereço de banco inventado para teste não é senha vazada; o de homolog
   assert.equal((await olha({ "a.ts": `criar("${url("db.test.co")}")` })).de("segredo-arquivos").nivel, "ok");
   for (const h of ["db.test.minhaloja.com.br", "db.test.com.br", "test.minhaloja.com"]) assert.equal((await olha({ "a.ts": `criar("${url(h)}")` })).de("segredo-arquivos").nivel, "trava", h);
 });
+
+test("a chave de exemplo da documentação do Standard Webhooks não é segredo; outra é", async () => {
+  const usa = (k) => ({ "a.ts": `const SECRET = "whsec_${k}";` });
+  assert.equal((await olha(usa("MfKQ9r8GKYqr" + "TwjUPD8ILPZIo2LaLaSw"))).de("segredo-arquivos").nivel, "ok");
+  assert.equal((await olha(usa("Qz7LmP2xV9kT" + "4bNc8RsWy3HfJd6GuE1a"))).de("segredo-arquivos").nivel, "trava");
+});

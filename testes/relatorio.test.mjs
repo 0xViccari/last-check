@@ -35,7 +35,7 @@ test("escapa o que veio do projeto e nunca injeta HTML", () => {
 
 test("em inglês muda os rótulos", () => {
   opcoes.en = true;
-  const h = relatorioHtml({ nome: "my-shop", itens: rel().itens, trava: 0, avisa: 0, ok: 3 });
+  const h = relatorioHtml({ nome: "my-shop", itens: rel().itens.filter((i) => i.nivel === "ok"), trava: 0, avisa: 0, ok: 3 });
   assert.match(h, /Ship it\./);
   assert.match(h, /Blocking/);
   opcoes.en = false;
