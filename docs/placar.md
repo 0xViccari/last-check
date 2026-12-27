@@ -13,10 +13,12 @@ A medida mais dura. Outra IA escreveu, em cada rodada, 20 falhas comuns e 20 arq
 | 1 | 1.13.0 | 4 de 20 | 0 |
 | 2 | 1.14.0, em preparo | 7 de 20 | 0 |
 | 3 | 1.14.0, em preparo | 9 de 20 | 0 |
+| 4 | 1.14.0 | 3 de 20 | 1 |
+| 5 | 1.15.0, em preparo | 4 de 20 | 0 |
 
-Depois de cada rodada, escrevi regras para o que passou. Com elas, a 1.14.0 acha 58 das 60. Esse número não mede nada sozinho, porque as regras já conhecem os casos: **num código que ela nunca viu, espere que passe mais da metade.** A próxima rodada diz se melhorou.
+Somando as cinco: 27 de 100 às cegas, com 1 alarme falso em 100 arquivos certos. Depois de cada rodada, escrevi regras para o que passou, e hoje a 1.15.0 acha 95 das 100. Esse segundo número não mede nada sozinho, porque as regras já conhecem os casos. E o primeiro não subiu, porque cada prova pede falhas de outro tipo. **Num código que ela nunca viu, espere que passe a maior parte.** Um "nada a corrigir" quer dizer que os erros conhecidos não estão lá, não que o sistema está seguro.
 
-O que ainda passa, de propósito: link feito com o endereço que a pessoa cadastrou (`href={link.url}`), porque quase todo site tem um e a maioria está certa; e código de 4 números sem limite de tentativas, porque o limite costuma morar em outro arquivo.
+O que ainda passa, de propósito: link feito com o endereço que a pessoa cadastrou (`href={link.url}`) e texto em Markdown mostrado como página, porque quase todo site tem um e a maioria está certa; código de 4 números sem limite de tentativas, porque o limite costuma morar em outro arquivo; e `CHAVE_AQUI`, que a outra IA pôs no lugar da chave e não é chave de ninguém.
 
 ## NodeGoat, da OWASP
 
@@ -71,7 +73,7 @@ O Juice Shop tem dezenas de desafios. Esta tabela traz só os que eu conferi len
 
 ## Alarme falso
 
-As regras de código da 1.14.0 rodaram em 18 projetos públicos sérios, entre eles Cal.com, Supabase, Directus, Medusa, Saleor, BookStack, Monica, Koel, Open WebUI e Documenso. São mais de 69 mil arquivos, em JavaScript, Python e PHP. Li cada aviso das regras novas no código. Dois tipos de engano apareceram e foram corrigidos nesta versão. Continua acusando `eval` onde ele existe, mesmo quando o uso é de propósito.
+As regras de código da 1.14.0 rodaram em 18 projetos públicos sérios, mais de 69 mil arquivos em JavaScript, Python e PHP. As da 1.15.0 rodaram em sete deles, com 56 mil arquivos: Cal.com, Documenso, Formbricks, LibreChat, Monica, BookStack e Mealie. Li cada aviso no código, e os enganos que apareceram foram corrigidos. Ela continua acusando `eval` onde ele existe, mesmo quando o uso é de propósito.
 
 ## O que tirar daqui
 

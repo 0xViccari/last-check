@@ -1,5 +1,17 @@
 # Versões
 
+## 1.15.0 (27/12/2026)
+
+**Mais duas provas às cegas, e os números ruins também estão no placar.** Com 40 falhas novas, a 1.14.0 achou 3 de 20 e deu um alarme falso; com as correções, a rodada seguinte achou 4 de 20, sem alarme falso. Cada prova traz falhas de outro tipo, então o número não sobe só porque a lista cresce. Está tudo em [docs/placar.md](docs/placar.md).
+
+- Trava: rota que devolve a chave secreta; `whereRaw`, `orderByRaw` e `DB::raw` com o texto do visitante.
+- Avisa, em contas: entrar só com o e-mail; link de entrar que vale para sempre; cadastro em que a pessoa escolhe o cargo; cargo lido do cabeçalho; código do Mongo que aceita um objeto; trocar a senha com o e-mail em base64; senha no registro do servidor; lista de pessoas com a senha cifrada junto; segredo digitado no código.
+- Avisa, em dinheiro: o mesmo Pix usado várias vezes; saldo lido e descontado em duas idas ao banco; cupom sem limite; `isPremium` vindo do navegador; aviso de pagamento sem conferência em Laravel e Django.
+- Avisa, em Laravel e Django: tela da equipe só com login, IA paga aberta, arquivo salvo com o nome do visitante, `@csrf_exempt` em rota de quem está logado, `mark_safe` com recado de visitante, perfil que grava qualquer campo.
+- Avisa, no Supabase: pasta de documento de cliente criada como pública.
+- **Corrigido: `if (!url)` só pergunta se veio um endereço.** Antes a ferramenta lia isso como conferência e deixava passar.
+- Alarmes falsos corrigidos: projeto que só guarda arquivos no Supabase; `eval` em declaração de tipo; função própria chamada `open`; `Object.values(req.body)`.
+
 ## 1.14.0 (27/12/2026)
 
 **Prova às cegas.** Outra IA escreveu 60 falhas comuns de sistema feito com IA e 60 arquivos certos, sem saber o que a ferramenta procura. A 1.13.0 achou 4 das 20 primeiras. Corrigi, e na rodada seguinte, com falhas novas, achou 7 de 20; na outra, 9 de 20. Alarme falso nos 60 certos: nenhum. Os números estão em [docs/placar.md](docs/placar.md), e esta versão já traz a correção do que passou na última.
