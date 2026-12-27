@@ -7,6 +7,8 @@
 - Lê Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django e Laravel.
 - Avisa, nunca trava: ler o código mostra o que está escrito, não prova que falta. Quem não pediu o mapa não vê nada novo.
 - Repositório baixado por link não passa por aqui: o mapa que viesse nele não vale nada.
+- Antes de sair, passou por 20 trechos de código comum feitos para enganar: middleware que só renova o cookie, lista de CORS com `authorization`, `req.user` só anotado no registro. Todos viraram teste.
+- **Consertado em todas as conferências:** o `/*` de `'/api/*'` era lido como começo de comentário e escondia o código até o próximo `*/`.
 
 ## 1.17.0 (27/12/2026)
 
