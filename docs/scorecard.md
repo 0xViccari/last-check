@@ -73,7 +73,7 @@ Juice Shop has dozens of challenges. This table lists only the ones I checked by
 
 ## False alarms
 
-The code rules in 1.14.0 ran on 18 serious public projects, over 69,000 files in JavaScript, Python and PHP. The ones in 1.15.0 ran on seven of them, with 56,000 files: Cal.com, Documenso, Formbricks, LibreChat, Monica, BookStack and Mealie. I read every warning in the code, and the mistakes that showed up are fixed. It still flags `eval` wherever it exists, even when it is there on purpose.
+The code rules in 1.14.0 ran on 18 serious public projects, over 69,000 files in JavaScript, Python and PHP. The ones in 1.15.0 ran on seven of them, with 54,000 files: Cal.com, Documenso, Formbricks, LibreChat, Monica, BookStack and Mealie. I read every warning in the code, and the mistakes that showed up are fixed. It still flags `eval` wherever it exists, even when it is there on purpose.
 
 ## What to take from this
 
