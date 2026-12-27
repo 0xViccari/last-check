@@ -1,5 +1,15 @@
 # Versões
 
+## 1.8.2 (27/12/2026)
+
+**Menos alarme falso.** Passamos a ferramenta em 18 projetos públicos conhecidos e corrigimos o que ela acusava à toa. Cada caso virou um teste, junto do par que ainda tem de ser pego.
+
+- A chave de demonstração do Supabase local, igual no computador de todo mundo, não é mais tratada como vazamento.
+- `.env` em pasta de teste ou do ambiente de desenvolvimento avisa em vez de travar. Arquivo `.diff` não conta.
+- Biblioteca publicada não é cobrada por não ter arquivo de trava.
+- Programa de computador e extensão com telas em HTML não são cobrados como site.
+- Várias pastas sem trava viram um aviso só, e o placar mostra o número de linhas que você vê.
+
 ## 1.8.1 (27/12/2026)
 
 - O teste pelo link lê sempre a versão atual do projeto. Antes, quem consertava e testava de novo podia ver o resultado antigo por até 5 minutos.
