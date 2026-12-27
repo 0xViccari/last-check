@@ -73,9 +73,10 @@ export async function doZip(arquivo, passo) {
     abre() {
       if (x.onde + 30 > v.byteLength || v.getUint32(x.onde, true) !== 0x04034b50) throw new Recusa("nao-e-zip");
       const ini = x.onde + 30 + v.getUint16(x.onde + 26, true) + v.getUint16(x.onde + 28, true), dado = bytes.subarray(ini, ini + x.preso);
-      if (x.metodo === 0) return nomeDe.decode(dado);
+      // O teto da soma usa o tamanho que o zip declara: abrir mais do que o declarado seria passar por fora dele.
+      if (x.metodo === 0) { if (dado.length > x.tamanho) throw new Recusa("grande"); return nomeDe.decode(dado); }
       if (x.metodo !== 8) throw new Recusa("nao-e-zip");
-      return abreDeflate(dado, teto(x.nome));
+      return abreDeflate(dado, Math.min(x.tamanho, teto(x.nome)));
     },
   })).filter((e) => e.caminho && daPasta(e.caminho));
   if (!entradas.length) throw new Recusa("vazio");
