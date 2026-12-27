@@ -8,6 +8,8 @@
  *   npx github:0xViccari/security-test exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
  *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
+ *   npx github:0xViccari/security-test --a-fundo        prepara a segunda leitura: a sua IA lê porta por porta e a ferramenta confere o que ela disser
+ *
  * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
@@ -18,6 +20,7 @@ import { anotacoes } from "./lib/anotacoes.mjs";
 import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
 import { loja } from "./lib/exemplo.mjs";
+import { cobra, pendentes, RESPOSTA, roteiro, ROTEIRO } from "./lib/fundo.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
 import { acao, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
 import { modelo } from "./lib/provas.mjs";
@@ -35,8 +38,10 @@ if (tem("ajuda", "help")) fim(fs.readFileSync(new URL(import.meta.url), "utf8").
 if (tem("versao", "version")) fim(VERSAO, 0);
 if (estranha) fim(t(`Não conheço ${estranha.nome}.${estranha.perto ? ` Você quis dizer --${estranha.perto}?` : ""} Ajuda: --ajuda`, `Unknown option ${estranha.nome}.${estranha.perto ? ` Did you mean --${estranha.perto}?` : ""} Help: --help`), 2);
 const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filter((a) => /^https?:\/\//.test(a)), ordem = soltos.find((a) => ["iniciar", "init", "exemplo", "demo"].includes(a));
-const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem);
-if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://. Help: --help`), 2);
+const ehPasta = (a) => { try { return fs.statSync(a).isDirectory(); } catch { return false; } };
+const pastaSolta = !enderecos.length && !ordem && !valor("pasta", "dir") ? soltos.find(ehPasta) : undefined;
+const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem && a !== pastaSolta);
+if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://, e pasta precisa existir. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://, and a folder has to exist. Help: --help`), 2);
 
 const exemplo = ["exemplo", "demo"].includes(ordem) && loja();
 if (exemplo && enderecos.length) fim(t("O exemplo roda sozinho, sem endereço junto.", "The example runs on its own, with no address."), 2);
@@ -56,7 +61,9 @@ if (repo) {
   process.on("exit", baixado.apaga);
   for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(130));
 }
-const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
+const aFundo = tem("a-fundo", "deep");
+if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
 let cfg = exemplo ? exemplo.cfg : repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
 if (!repo && !exemplo && fs.existsSync(arqCfg)) try { cfg = emPortugues(JSON.parse(fs.readFileSync(arqCfg, "utf8"))); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
@@ -82,6 +89,13 @@ if (!soSite) {
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
   await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, soSeguranca: tem("so=seguranca", "only=security") });
 }
+let deixou = 0;
+if (!soSite && !repo && !exemplo) {
+  // A resposta da IA da pessoa. Repositório baixado não passa por aqui: a resposta que viesse nele não vale nada.
+  const p = new Projeto(raiz), lida = p.texto(RESPOSTA);
+  if (lida !== null) cobra(p, lida, rel);
+  if (aFundo) { const q = pendentes(p, lida); deixou = q.lista.length; if (deixou) fs.writeFileSync(path.join(raiz, ROTEIRO), roteiro(nome, q)); }
+}
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
 
@@ -105,6 +119,7 @@ diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
+if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`São ${deixou} arquivos. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} files to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
   // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
