@@ -25,11 +25,11 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.10.0
+- uses: 0xViccari/security-test@v1.11.0
   with: { lang: en }
 ```
 
-**Someone else's project, before you install it.** Downloads, reads, deletes. The code is **never executed**, and any config inside it is ignored:
+**Someone else's skill or project, before you install it.** Looks for invisible orders to your AI, hidden downloads and folders that run when opened. Downloads, reads, deletes. The code is **never executed**, and any config inside it is ignored:
 
 ```
 npx github:0xViccari/security-test https://github.com/owner/project
@@ -81,6 +81,7 @@ Here, every business rule points at the test that proves it. The test is gone, s
 |---|---|
 | **Keys it knows** | OpenAI, Anthropic, Gemini, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, webhook secrets, database passwords and private keys |
 | **What AI gets wrong while looking right** | A route that refuses and carries on, server actions with no sign-in, the customer id coming from the browser, the whole request saved to the database, plan or price picked by the browser, optional payment signature, open AI routes, AI-written SQL, passwords checked without `await`, orders marked paid from the address, negative quantities, balances spent twice, sign-in links built from the request `host` |
+| **AI instructions** | Skills, `CLAUDE.md`, `AGENTS.md`, Cursor and Copilot rules: invisible text, hidden downloads, secrets sent away, projects that run when opened in the editor, permission prompts switched off |
 | **Database** | Supabase without RLS, open policies, permissions people can edit, `security definer` functions that never check the caller; Firebase rules that are open or trust an unverified email |
 | **Packages** | npm, pnpm, Yarn, Bun, Deno, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET and Gradle |
 | **Mobile** | Debuggable Android builds, plain http on Android and iOS, `.env` bundled in a Flutter app |

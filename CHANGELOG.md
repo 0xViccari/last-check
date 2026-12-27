@@ -1,5 +1,15 @@
 # Versões
 
+## 1.11.0 (27/12/2026)
+
+**Vai instalar uma skill? Teste antes.** A ferramenta agora lê o que a sua IA vai obedecer: skill, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, regra do Cursor, do Windsurf e do Copilot, ajustes do Claude Code e tarefa do VS Code. Em dezembro de 2026, milhares de skills falsas mandavam a IA rodar um programa que rouba senhas.
+
+- Trava: texto invisível que só a IA lê, em qualquer arquivo; instrução que baixa ou esconde um programa; instrução que manda senha para fora.
+- Avisa: projeto que roda um comando ao ser aberto no editor; instalação de endereço desconhecido; permissão da IA desligada para todos.
+- O que a instrução diz nunca é mostrado nem copiado para a sua IA: só o arquivo e a linha.
+- Conferida em seis coleções públicas conhecidas de skills, sem alarme grave.
+- Pelo link do GitHub, esses arquivos são lidos primeiro.
+
 ## 1.10.0 (27/12/2026)
 
 **Segunda rodada contra outra IA.** Mais 16 falhas, agora em Hono, SvelteKit, Nuxt, Laravel, Django, tRPC, Clerk, Asaas, Stripe Connect e servidor MCP. A 1.9.0 não via nenhuma; agora vê 14. As outras duas são de dono do dado e só se provam com teste. Nenhum dos 8 arquivos certos que parecem errados foi acusado.
