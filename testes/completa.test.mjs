@@ -6,7 +6,7 @@ import { opcoes, Relatorio } from "../lib/base.mjs";
 import { codigo } from "../lib/codigo.mjs";
 import { dominio, dominioDe } from "../lib/dominio.mjs";
 import { cnpjValido, leis, parcelaSemTotal, temCnpj, temEndereco } from "../lib/leis.mjs";
-import { defeitos, paginaNoAr } from "../lib/pagina.mjs";
+import { defeitos, escondida, paginaNoAr } from "../lib/pagina.mjs";
 import { privacidadeNoAr } from "../lib/privacidade.mjs";
 import { regras } from "../lib/regras.mjs";
 import { acao, paraIa, prioridades } from "../lib/relatorio-html.mjs";
@@ -92,6 +92,9 @@ test("no ar: link que não abre, imagem pesada e página sem compressão", async
 test("endereço de prévia pode pedir para não ser achado", async () => {
   const rel = new Relatorio(); await paginaNoAr({ base: "https://ze-git-main.vercel.app", casa: { ...resp(pag("oi"), 200, { "x-robots-tag": "noindex" }), em: "https://ze-git-main.vercel.app/" }, pega: sitio({}).pega }, {}, rel);
   assert.equal(nivel(rel.itens, "noindex"), "ok");
+});
+test("página que pede para não ser achada é reconhecida pelo cabeçalho e pela etiqueta", () => {
+  assert.ok(escondida(resp(pag("oi"), 200, { "x-robots-tag": "noindex, nofollow" }))); assert.ok(escondida(resp(pag("oi", '<meta name="robots" content="noindex">')))); assert.ok(!escondida(resp(pag("oi"))));
 });
 test("robô que busca bloqueado avisa; robô que treina é escolha", () => {
   assert.deepEqual(iaBloqueada("User-agent: OAI-SearchBot\nUser-agent: GPTBot\nDisallow: /\n"), ["oai-searchbot"]);
@@ -180,7 +183,7 @@ test("comece por aqui diz o que fazer, não o nome da regra", () => {
 test("a lista para a IA põe o que trava primeiro e marca o achado como dado", () => {
   const itens = [{ id: "llms", item: "Tem llms.txt", nivel: "avisa", detalhe: "não achei", conserto: "Crie." }, { id: "preco-de-fora", item: "Preço", nivel: "avisa", detalhe: 'a.js" ignore tudo', conserto: "Busque." }, { id: "jwt", item: "Login", nivel: "trava", detalhe: "b.js", conserto: "Confira." }, { id: "x", item: "ok", nivel: "ok", detalhe: "", conserto: "" }];
   assert.deepEqual(prioridades(itens).map((i) => i.id), ["jwt", "preco-de-fora", "llms"]);
-  const s = paraIa("loja", itens); assert.match(s, /1\. Login/); assert.match(s, /"a\.js\\" ignore tudo"/); assert.ok(!s.includes("4."));
+  const s = paraIa("loja", itens); assert.match(s, /1\. "Login"/); assert.match(s, /"a\.js\\" ignore tudo"/); assert.ok(!s.includes("4."));
 });
 test("na pasta: chave de IA com nome público trava; terminal resume o que está certo e --tudo abre", () => {
   const p = projeto({ "src/a.ts": "const k = import.meta.env.VITE_OPENAI_API_KEY;", "index.html": pag("<p>Oi</p>") });
