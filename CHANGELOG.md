@@ -1,5 +1,16 @@
 # Versões
 
+## 1.9.0 (27/12/2026)
+
+**O que a IA erra com cara de certo.** Pedimos a outra IA que escrevesse 16 falhas do jeito que código gerado costuma trazer. A ferramenta não via nenhuma; agora vê 15. A que falta, o dono do dado numa consulta com login, só se prova com teste, e já está entre as provas pedidas.
+
+- Login: rota que responde 401 e segue em frente; ação do servidor sem conferir quem chamou; id da pessoa vindo do navegador; pedido inteiro gravado no banco.
+- Pagamento: assinatura conferida só quando vem; qualquer pagamento aprovado libera a compra; plano escolhido pelo navegador; preço vindo de variável do pedido.
+- IA: rota aberta para qualquer pessoa gastar na sua conta; SQL escrito pela IA rodando direto no banco.
+- Supabase e Firebase: permissão lida de um campo que a pessoa edita; função `security definer` sem conferir quem chamou; regra que confia em e-mail não confirmado.
+- Servidor: caminho de arquivo em Python; texto do visitante no molde do Flask; bloqueio de `localhost` que esquece a rede interna.
+- Instalar o Husky do jeito que o Husky ensina não é mais acusado.
+
 ## 1.8.2 (27/12/2026)
 
 **Menos alarme falso.** Passamos a ferramenta em 18 projetos públicos conhecidos e corrigimos o que ela acusava à toa. Cada caso virou um teste, junto do par que ainda tem de ser pego.
