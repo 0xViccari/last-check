@@ -24,6 +24,13 @@ test("Next: rota, grupo de pasta, ação e conferência feita por outra função
   assert.equal(r["ação apagarConta (app/acoes.ts)"], "login"); assert.equal(r["ação assinarBoletim (app/acoes.ts)"], "");
 });
 
+test("buscar uma pessoa, ver se o e-mail existe e gerar um link não são conferência", () => {
+  const de = (c) => Object.values(ver({ "app/api/x/route.ts": `export async function POST(req) {\n  ${c}\n  return Response.json({});\n}\n` }))[0];
+  for (const c of ["const u = await db.getUser(id);", "const u = await getUser(id);", "const ja = await checkUserExists(email);", "const a = createHmac('sha256', S).update('x').digest('hex');", "const s = await criaSessaoDePagamento(req);", "const { isOwner } = await req.json();", "if (r.status === 403) avisa();"]) assert.equal(de(c), "", c);
+  for (const c of ["const { data } = await supabase.auth.getUser();", "const u = await getUser(req);", "const s = await getSession();", "const t = await getToken({ req });", "await requireUser();", "await checkAdmin(req);"]) assert.equal(de(c), "login", c);
+  assert.equal(de("const a = createHmac('sha256', S).update(b).digest('hex');\n  if (a !== sig) return erro();"), "assinatura");
+});
+
 test("Next: o middleware conta só para o que o matcher cobre", () => {
   const m = (x) => `import { auth } from './auth';\nexport default auth((req) => { if (!req.auth) return Response.redirect('/entrar'); });\nexport const config = { matcher: [${x}] };\n`;
   const r = ver({ "middleware.ts": m("'/api/admin/:path*'"), "app/api/admin/apagar/route.ts": ABERTA, "app/api/contato/route.ts": ABERTA });
