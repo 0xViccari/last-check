@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 975" width="420" height="975" role="img" aria-label="The tool's output on a shop with deliberate flaws">
+<style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;animation:a .25s both}@keyframes a{from{opacity:0}}@media(prefers-reduced-motion:reduce){text{animation:none}}</style>
+<rect width="420" height="975" rx="10" fill="#0d1117"/><circle cx="26" cy="22" r="6" fill="#ff5f57"/><circle cx="46" cy="22" r="6" fill="#febc2e"/><circle cx="66" cy="22" r="6" fill="#28c840"/>
+<text x="24" y="64" fill="#fff" style="animation-delay:0.00s">$ npx github:0xViccari/security-test</text>
+
+<text x="24" y="106" fill="#fff" font-weight="700" style="animation-delay:0.88s">minha-loja: ready to ship?</text>
+<text x="24" y="127" fill="#9aa4b2" style="animation-delay:0.97s">Found here: Next.js, Supabase, payments</text>
+
+<text x="24" y="169" fill="#fff" font-weight="700" style="animation-delay:1.15s">Secrets</text>
+<text x="24" y="190" fill="#ff7b72" style="animation-delay:1.24s">  ✕ Key kept in the git history: Stripe in</text>
+<text x="24" y="211" fill="#9aa4b2" style="animation-delay:1.33s">    app/pagar.ts (8027897)</text>
+
+<text x="24" y="253" fill="#fff" font-weight="700" style="animation-delay:1.51s">Dependencies</text>
+<text x="24" y="274" fill="#ff7b72" style="animation-delay:1.60s">  ✕ Package with a serious hole</text>
+<text x="24" y="295" fill="#9aa4b2" style="animation-delay:1.69s">    (package-lock.json): domutils 3.2.2 →</text>
+<text x="24" y="316" fill="#9aa4b2" style="animation-delay:1.78s">    4.1.0 · serious: 1, minor: 0, packages</text>
+<text x="24" y="337" fill="#9aa4b2" style="animation-delay:1.87s">    checked: 1</text>
+
+<text x="24" y="379" fill="#fff" font-weight="700" style="animation-delay:2.05s">Database</text>
+<text x="24" y="400" fill="#ff7b72" style="animation-delay:2.14s">  ✕ Supabase table open to anyone (no RLS):</text>
+<text x="24" y="421" fill="#9aa4b2" style="animation-delay:2.23s">    pedidos</text>
+
+<text x="24" y="463" fill="#fff" font-weight="700" style="animation-delay:2.41s">Your business rules</text>
+<text x="24" y="484" fill="#ff7b72" style="animation-delay:2.50s">  ✕ A payment event counts once, and only if</text>
+<text x="24" y="505" fill="#9aa4b2" style="animation-delay:2.59s">    genuine: the test is skipped in</text>
+<text x="24" y="526" fill="#9aa4b2" style="animation-delay:2.68s">    testes/pagar.test.js</text>
+<text x="24" y="547" fill="#f2cc60" style="animation-delay:2.77s">  ! The price comes from the server: no test</text>
+<text x="24" y="568" fill="#9aa4b2" style="animation-delay:2.86s">    proves this</text>
+
+<text x="24" y="610" fill="#ff7b72" font-weight="700" style="animation-delay:3.04s">Not yet. Blocking: 4. Warnings: 1. Fine: 14.</text>
+
+<text x="24" y="652" fill="#fff" font-weight="700" style="animation-delay:3.22s">Start here</text>
+<text x="24" y="673" fill="#fff" style="animation-delay:3.31s">  1. Rotate the key in the provider's</text>
+<text x="24" y="694" fill="#9aa4b2" style="animation-delay:3.40s">    dashboard NOW, then read it from the</text>
+<text x="24" y="715" fill="#9aa4b2" style="animation-delay:3.49s">    environment (Stripe in app/pagar.ts</text>
+<text x="24" y="736" fill="#9aa4b2" style="animation-delay:3.58s">    (8027897))</text>
+<text x="24" y="757" fill="#fff" style="animation-delay:3.67s">  2. Upgrade to the version after the arrow</text>
+<text x="24" y="778" fill="#9aa4b2" style="animation-delay:3.76s">    and run your tests (domutils 3.2.2 →</text>
+<text x="24" y="799" fill="#9aa4b2" style="animation-delay:3.85s">    4.1.0 · serious: 1, minor: 0, packages</text>
+<text x="24" y="820" fill="#9aa4b2" style="animation-delay:3.94s">    checked: 1)</text>
+<text x="24" y="841" fill="#fff" style="animation-delay:4.03s">  3. `alter table NAME enable row level</text>
+<text x="24" y="862" fill="#9aa4b2" style="animation-delay:4.12s">    security;` plus a policy that checks</text>
+<text x="24" y="883" fill="#9aa4b2" style="animation-delay:4.21s">    `auth.uid()` (pedidos)</text>
+
+<text x="24" y="925" fill="#9aa4b2" style="animation-delay:4.39s">Passing means these things were checked, not</text>
+<text x="24" y="946" fill="#9aa4b2" style="animation-delay:4.48s">    that you are secure.</text>
+</svg>

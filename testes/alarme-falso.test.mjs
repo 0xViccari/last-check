@@ -80,3 +80,39 @@ test("a chave de exemplo da documentação do Standard Webhooks não é segredo;
   assert.equal((await olha(usa("MfKQ9r8GKYqr" + "TwjUPD8ILPZIo2LaLaSw"))).de("segredo-arquivos").nivel, "ok");
   assert.equal((await olha(usa("Qz7LmP2xV9kT" + "4bNc8RsWy3HfJd6GuE1a"))).de("segredo-arquivos").nivel, "trava");
 });
+
+// Aula, documentação e demonstração: o código errado está escrito num texto, que ninguém roda.
+const ERRADO = "export async function GET(req) {\n  const r = await db.query(`select * from pedidos where nome = '${req.query.nome}'`);\n  return Response.json(r);\n}\n";
+const emModelo = (c) => `\`${c.replace(/[\\`]/g, "\\$&").replace(/\$\{/g, "\\${")}\``;
+const SQL = /^inj:/;
+
+test("código errado guardado em texto não é falha; o mesmo código solto trava", async () => {
+  assert.ok((await olha({ "app/api/a/route.ts": ERRADO })).tem(SQL));
+  for (const [nome, texto] of [["aspas", JSON.stringify(ERRADO)], ["crase", emModelo(ERRADO)], ["crase com comentário antes", emModelo(`// não faça assim\n${ERRADO}`)]])
+    assert.equal((await olha({ "src/aulas/licao.ts": `export const licao = {\n  titulo: "Não faça assim",\n  codigo: ${texto},\n};\n` })).tem(SQL), false, nome);
+});
+
+test("a aula não esconde a falha de verdade ao lado, e a linha apontada continua certa", async () => {
+  const r = await olha({ "src/rota.ts": `const aula = ${emModelo(ERRADO)};\n${ERRADO}` });
+  assert.deepEqual(r.itens.filter((i) => SQL.test(i.id)).map((i) => i.id), ["inj:src/rota.ts:7"]);
+});
+
+test("texto que o arquivo grava, roda ou serve continua sendo lido", async () => {
+  for (const uso of ['fs.writeFileSync("rota.js", codigo);', "new Function(codigo)();", 'new Response(codigo, { headers: { "content-type": "text/javascript" } });'])
+    assert.ok((await olha({ "src/gera.ts": `const codigo = ${emModelo(ERRADO)};\n${uso}\n` })).itens.some((i) => /^inj:src\/gera\.ts:[1-4]$/.test(i.id)), uso);
+});
+
+test("demonstração já compilada, no mesmo arquivo que grava outra coisa, não é falha; o arquivo que ela gravaria é", async () => {
+  const com = (campo) => olha({ "assets/motor.js": `var a=[{errado:"x",${campo}:${JSON.stringify(ERRADO)},b:${emModelo("import a from \"a\";\nconst c = 1;\n")}}];\nfs.writeFileSync(p,q);\n` });
+  assert.equal((await com("certo")).tem(SQL), false);
+  assert.ok((await com('"rota.js"')).tem(SQL));
+});
+
+test("consulta em várias linhas com o pedido dentro trava; convertida, com parâmetro ou marcada com sql, não", async () => {
+  const consulta = (miolo, antes = "db.query(") => olha({ "src/rota.js": `export const lista = (req) => ${antes}\`\n  select * from pedidos\n  where ${miolo}\n\`${antes.endsWith("(") ? ")" : ""};\n` });
+  const ruim = (await consulta("nome = '${req.query.nome}'")).itens.find((i) => SQL.test(i.id));
+  assert.deepEqual([ruim?.id, ruim?.nivel], ["inj:src/rota.js:3", "trava"]);
+  assert.equal((await consulta("id = ${req.params.id}")).itens.find((i) => SQL.test(i.id))?.nivel, "avisa");
+  for (const [miolo, antes] of [["id = ${Number(req.params.id)}"], ["id = ${parseInt(req.params.id, 10)}"], ["id = $1"], ["id = ${req.params.id}", "sql"], ["loja = ${LOJA}"]])
+    assert.equal((await consulta(miolo, antes)).tem(SQL), false, miolo);
+});

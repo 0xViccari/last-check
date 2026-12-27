@@ -1,5 +1,13 @@
 # Versões
 
+## 1.17.0 (27/12/2026)
+
+**Código escrito dentro de um texto não é falha.** Quem faz curso, documentação ou demonstração guarda o código errado num texto, e texto não roda. Peguei 122 exemplos com falha e escrevi cada um dentro de uma aula: a 1.16.0 acusava até 52, a 1.17.0 acusa 1. Se o arquivo grava, roda ou serve esse texto, ele continua sendo lido.
+
+- **Trava: consulta ao banco em várias linhas com o pedido dentro** (`where nome = '${req.query.nome}'` numa linha só dela). Antes passava. Com `Number(...)`, parâmetro ou `sql` na frente, não acusa.
+- No celular, a figura do README ficou legível.
+- O teste no Mac roda no pedido de mudança. A fila do GitHub às vezes não anda, e isso deixava a versão marcada como falha sem o código ter falhado.
+
 ## 1.16.0 (27/12/2026)
 
 **`--a-fundo`: a sua IA lê, a ferramenta cobra.** Regra sozinha não entende o sistema. Agora ela lista os arquivos que importam, escreve um roteiro com 16 perguntas para a IA que você já usa e confere a resposta no próprio código. Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1 e, com a IA, 20, sem acusar nenhum dos 20 lugares certos. Como medi e o que isso não garante: [docs/placar.md](docs/placar.md).

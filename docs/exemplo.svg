@@ -8,7 +8,7 @@
 <text x="24" y="148" fill="#9aa4b2" style="animation-delay:1.06s">Achei aqui: Next.js, Supabase, pagamento</text>
 
 <text x="24" y="190" fill="#fff" font-weight="700" style="animation-delay:1.24s">Segredos</text>
-<text x="24" y="211" fill="#ff7b72" style="animation-delay:1.33s">  ✕ Chave guardada no histórico do git: Stripe em app/pagar.ts (7c4728a)</text>
+<text x="24" y="211" fill="#ff7b72" style="animation-delay:1.33s">  ✕ Chave guardada no histórico do git: Stripe em app/pagar.ts (8027897)</text>
 <text x="24" y="232" fill="#9aa4b2" style="animation-delay:1.42s">      Apagar do arquivo não adiantou: quem tiver o projeto volta no tempo e usa a chave.</text>
 <text x="24" y="253" fill="#9aa4b2" style="animation-delay:1.51s">      Troque a chave no painel do serviço AGORA; depois tire do código e leia do ambiente.</text>
 <text x="24" y="274" fill="#9aa4b2" style="animation-delay:1.60s">      Apagar do código não basta: o git guarda.</text>
@@ -39,7 +39,7 @@
 <text x="24" y="799" fill="#ff7b72" font-weight="700" style="animation-delay:3.85s">Ainda não. Trava: 4. Avisa: 1. Certo: 14.</text>
 
 <text x="24" y="841" fill="#fff" font-weight="700" style="animation-delay:4.03s">Comece por aqui</text>
-<text x="24" y="862" fill="#fff" style="animation-delay:4.12s">  1. Troque a chave no painel do serviço AGORA (Stripe em app/pagar.ts (7c4728a))</text>
+<text x="24" y="862" fill="#fff" style="animation-delay:4.12s">  1. Troque a chave no painel do serviço AGORA (Stripe em app/pagar.ts (8027897))</text>
 <text x="24" y="883" fill="#fff" style="animation-delay:4.21s">  2. Atualize para a versão depois da seta e rode os testes (domutils 3.2.2 → 4.1.0 ·</text>
 <text x="24" y="904" fill="#9aa4b2" style="animation-delay:4.30s">      graves: 1, menores: 0, pacotes vistos: 1)</text>
 <text x="24" y="925" fill="#fff" style="animation-delay:4.39s">  3. Ligue a trava (RLS) em cada tabela (pedidos)</text>

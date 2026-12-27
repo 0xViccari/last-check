@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 912" width="420" height="912" role="img" aria-label="Resultado da ferramenta numa loja com defeitos de propósito">
+<style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;animation:a .25s both}@keyframes a{from{opacity:0}}@media(prefers-reduced-motion:reduce){text{animation:none}}</style>
+<rect width="420" height="912" rx="10" fill="#0d1117"/><circle cx="26" cy="22" r="6" fill="#ff5f57"/><circle cx="46" cy="22" r="6" fill="#febc2e"/><circle cx="66" cy="22" r="6" fill="#28c840"/>
+<text x="24" y="64" fill="#fff" style="animation-delay:0.00s">$ npx github:0xViccari/security-test</text>
+
+<text x="24" y="106" fill="#fff" font-weight="700" style="animation-delay:0.88s">minha-loja: vai pro ar?</text>
+<text x="24" y="127" fill="#9aa4b2" style="animation-delay:0.97s">Achei aqui: Next.js, Supabase, pagamento</text>
+
+<text x="24" y="169" fill="#fff" font-weight="700" style="animation-delay:1.15s">Segredos</text>
+<text x="24" y="190" fill="#ff7b72" style="animation-delay:1.24s">  ✕ Chave guardada no histórico do git:</text>
+<text x="24" y="211" fill="#9aa4b2" style="animation-delay:1.33s">    Stripe em app/pagar.ts (8027897)</text>
+
+<text x="24" y="253" fill="#fff" font-weight="700" style="animation-delay:1.51s">Dependências</text>
+<text x="24" y="274" fill="#ff7b72" style="animation-delay:1.60s">  ✕ Pacote com falha grave</text>
+<text x="24" y="295" fill="#9aa4b2" style="animation-delay:1.69s">    (package-lock.json): domutils 3.2.2 →</text>
+<text x="24" y="316" fill="#9aa4b2" style="animation-delay:1.78s">    4.1.0 · graves: 1, menores: 0, pacotes</text>
+<text x="24" y="337" fill="#9aa4b2" style="animation-delay:1.87s">    vistos: 1</text>
+
+<text x="24" y="379" fill="#fff" font-weight="700" style="animation-delay:2.05s">Banco</text>
+<text x="24" y="400" fill="#ff7b72" style="animation-delay:2.14s">  ✕ Tabela do Supabase aberta para qualquer</text>
+<text x="24" y="421" fill="#9aa4b2" style="animation-delay:2.23s">    pessoa (sem RLS): pedidos</text>
+
+<text x="24" y="463" fill="#fff" font-weight="700" style="animation-delay:2.41s">Regras do seu negócio</text>
+<text x="24" y="484" fill="#ff7b72" style="animation-delay:2.50s">  ✕ Aviso de pagamento conta uma vez, e só</text>
+<text x="24" y="505" fill="#9aa4b2" style="animation-delay:2.59s">    se for verdadeiro: o teste está pulado</text>
+<text x="24" y="526" fill="#9aa4b2" style="animation-delay:2.68s">    em testes/pagar.test.js</text>
+<text x="24" y="547" fill="#f2cc60" style="animation-delay:2.77s">  ! O preço vem do servidor: nenhum teste</text>
+<text x="24" y="568" fill="#9aa4b2" style="animation-delay:2.86s">    prova isto</text>
+
+<text x="24" y="610" fill="#ff7b72" font-weight="700" style="animation-delay:3.04s">Ainda não. Trava: 4. Avisa: 1. Certo: 14.</text>
+
+<text x="24" y="652" fill="#fff" font-weight="700" style="animation-delay:3.22s">Comece por aqui</text>
+<text x="24" y="673" fill="#fff" style="animation-delay:3.31s">  1. Troque a chave no painel do serviço</text>
+<text x="24" y="694" fill="#9aa4b2" style="animation-delay:3.40s">    AGORA (Stripe em app/pagar.ts (8027897))</text>
+<text x="24" y="715" fill="#fff" style="animation-delay:3.49s">  2. Atualize para a versão depois da seta e</text>
+<text x="24" y="736" fill="#9aa4b2" style="animation-delay:3.58s">    rode os testes (domutils 3.2.2 → 4.1.0 ·</text>
+<text x="24" y="757" fill="#9aa4b2" style="animation-delay:3.67s">    graves: 1, menores: 0, pacotes vistos:</text>
+<text x="24" y="778" fill="#9aa4b2" style="animation-delay:3.76s">    1)</text>
+<text x="24" y="799" fill="#fff" style="animation-delay:3.85s">  3. Ligue a trava (RLS) em cada tabela</text>
+<text x="24" y="820" fill="#9aa4b2" style="animation-delay:3.94s">    (pedidos)</text>
+
+<text x="24" y="862" fill="#9aa4b2" style="animation-delay:4.12s">Passar aqui diz o que foi conferido, não que</text>
+<text x="24" y="883" fill="#9aa4b2" style="animation-delay:4.21s">    está seguro.</text>
+</svg>
