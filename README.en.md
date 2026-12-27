@@ -25,7 +25,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.13.0
+- uses: 0xViccari/security-test@v1.14.0
   with: { lang: en }
 ```
 
@@ -61,7 +61,7 @@ Here, every business rule points at the test that proves it. The test is gone, s
 
 ## What it checks
 
-I ran it on three well-known projects built to be broken into. [See what it found and what it missed](docs/scorecard.md).
+Another AI wrote 60 flaws to try to get past it, and I ran it on three well-known projects built to be broken into. [See what it found and what it missed](docs/scorecard.md).
 
 **Blocks shipping**
 

@@ -2,7 +2,21 @@
 
 Todo leitor de código diz o que acha. Aqui está também o que este deixa passar.
 
-Os três projetos abaixo são públicos e têm falhas de propósito, para ensinar. Eu li o código, listei falhas conhecidas de cada um e rodei a versão 1.13.0. **Este placar não é uma nota geral:** eu usei estes mesmos projetos para melhorar a ferramenta, então ela vai melhor neles do que iria num código que nunca viu.
+Os três projetos abaixo são públicos e têm falhas de propósito, para ensinar. Eu li o código, listei falhas conhecidas de cada um e rodei a ferramenta. **Este placar não é uma nota geral:** eu usei estes mesmos projetos para melhorar a ferramenta, então ela vai melhor neles do que iria num código que nunca viu.
+
+## Prova às cegas
+
+A medida mais dura. Outra IA escreveu, em cada rodada, 20 falhas comuns e 20 arquivos certos, em Express, Next.js, FastAPI, Django e Laravel, **sem saber o que a ferramenta procura**. Anotei o resultado antes de mexer em qualquer regra.
+
+| Rodada | Versão | Falhas achadas | Alarme falso nos 20 certos |
+|---|---|---|---|
+| 1 | 1.13.0 | 4 de 20 | 0 |
+| 2 | 1.14.0, em preparo | 7 de 20 | 0 |
+| 3 | 1.14.0, em preparo | 9 de 20 | 0 |
+
+Depois de cada rodada, escrevi regras para o que passou. Com elas, a 1.14.0 acha 58 das 60. Esse número não mede nada sozinho, porque as regras já conhecem os casos: **num código que ela nunca viu, espere que passe mais da metade.** A próxima rodada diz se melhorou.
+
+O que ainda passa, de propósito: link feito com o endereço que a pessoa cadastrou (`href={link.url}`), porque quase todo site tem um e a maioria está certa; e código de 4 números sem limite de tentativas, porque o limite costuma morar em outro arquivo.
 
 ## NodeGoat, da OWASP
 
@@ -57,7 +71,7 @@ O Juice Shop tem dezenas de desafios. Esta tabela traz só os que eu conferi len
 
 ## Alarme falso
 
-As regras novas da 1.13.0 rodaram em oito projetos públicos sérios: Cal.com, Supabase, Directus, Medusa, Express, o modelo de chat com IA da Vercel, Chatbot UI e node-express-boilerplate. São mais de 47 mil arquivos. Nenhuma acusou nada. Uma regra antiga acusou o Medusa por engano, e foi corrigida nesta versão.
+As regras de código da 1.14.0 rodaram em 18 projetos públicos sérios, entre eles Cal.com, Supabase, Directus, Medusa, Saleor, BookStack, Monica, Koel, Open WebUI e Documenso. São mais de 69 mil arquivos, em JavaScript, Python e PHP. Li cada aviso das regras novas no código. Dois tipos de engano apareceram e foram corrigidos nesta versão. Continua acusando `eval` onde ele existe, mesmo quando o uso é de propósito.
 
 ## O que tirar daqui
 
