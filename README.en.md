@@ -27,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.17.0
+- uses: 0xViccari/security-test@v1.18.0
   with: { lang: en }
 ```
 
@@ -54,6 +54,18 @@ npx github:0xViccari/security-test --deep
 It lists the files that receive visitors, money or passwords and writes a script with 16 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
 
 In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20. [How I measured, and what this does not guarantee](docs/scorecard.md).
+
+## The map of ways in
+
+The AI opens a new route and nobody notices. The map does.
+
+```
+npx github:0xViccari/security-test --map
+```
+
+It lists every address and action in the system and says what it saw checking the caller: a login, a signature, a key or nothing. Commit `security-test-mapa.json`. From then on, the normal run warns when **a new entry opens** or **one loses the check it had**.
+
+It reads Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django and Laravel. The map says what is written in the code, not that it is protected.
 
 ## The rule that matters needs proof
 

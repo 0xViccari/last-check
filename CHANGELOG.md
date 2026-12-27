@@ -1,5 +1,13 @@
 # Versões
 
+## 1.18.0 (27/12/2026)
+
+**`--mapa`: a entrada que a IA abriu aparece pelo nome.** Ele lista cada endereço e ação do sistema, com o que viu conferindo quem chama. O arquivo fica no Git, e a rodada comum avisa quando uma entrada nova abre ou quando uma perde a conferência que tinha.
+
+- Lê Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django e Laravel.
+- Avisa, nunca trava: ler o código mostra o que está escrito, não prova que falta. Quem não pediu o mapa não vê nada novo.
+- Repositório baixado por link não passa por aqui: o mapa que viesse nele não vale nada.
+
 ## 1.17.0 (27/12/2026)
 
 **Código escrito dentro de um texto não é falha.** Quem faz curso, documentação ou demonstração guarda o código errado num texto, e texto não roda. Peguei 122 exemplos com falha e escrevi cada um dentro de uma aula: a 1.16.0 acusava até 52, a 1.17.0 acusa 1. Se o arquivo grava, roda ou serve esse texto, ele continua sendo lido.
