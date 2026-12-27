@@ -1,5 +1,14 @@
 # Versões
 
+## 1.16.0 (27/12/2026)
+
+**`--a-fundo`: a sua IA lê, a ferramenta cobra.** Regra sozinha não entende o sistema. Agora ela lista os arquivos que importam, escreve um roteiro com 16 perguntas para a IA que você já usa e confere a resposta no próprio código. Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1 e, com a IA, 20, sem acusar nenhum dos 20 lugares certos. Como medi e o que isso não garante: [docs/placar.md](docs/placar.md).
+
+- Arquivo que ficou sem ler aparece pelo nome. Achado que cita código que não existe é descartado. Arquivo que mudou depois da leitura volta para a fila.
+- Nada sai do seu computador por causa da ferramenta: ela não chama IA nenhuma. Achado de IA avisa, nunca trava. Repositório baixado por link não traz resposta pronta.
+- A pasta pode ir direto no comando: `npx github:0xViccari/security-test ./meu-projeto`.
+- Alarme falso corrigido: a busca da pessoa numa rota não se mistura mais com a resposta de outra rota que usa o mesmo nome.
+
 ## 1.15.0 (27/12/2026)
 
 **Mais duas provas às cegas, e os números ruins também estão no placar.** Com 40 falhas novas, a 1.14.0 achou 3 de 20 e deu um alarme falso; com as correções, a rodada seguinte achou 4 de 20, sem alarme falso. Cada prova traz falhas de outro tipo, então o número não sobe só porque a lista cresce. Está tudo em [docs/placar.md](docs/placar.md).

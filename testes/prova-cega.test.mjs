@@ -205,6 +205,12 @@ test("lista de pessoas com a senha junto, no Prisma", () => {
   assert.deepEqual(ids({ "app/api/time/route.ts": rota("{ select: { nome: true } }"), "prisma/schema.prisma": modelo }), []);
   assert.deepEqual(ids({ "app/api/time/route.ts": rota(""), "prisma/schema.prisma": "model User {\n  id String @id\n}" }), []);
 });
+test("a senha buscada no login não se mistura com a resposta de outra rota", () => {
+  const modelo = "model User {\n  id String @id\n  passwordHash String\n}", entrar = (volta) => ["r.post('/entrar', async (req, res) => {", "  const user = await prisma.user.findUnique({ where: { email: req.body.email } });", "  if (!(await confere(req.body.senha, user.passwordHash))) return res.sendStatus(401);", `  res.json(${volta});`, "});"];
+  const perfil = ["r.patch('/eu', logado, async (req, res) => {", "  const user = await prisma.user.update({ where: { id: req.user.id }, data: limpo(req.body), select: { nome: true } });", "  res.json({ user });", "});"];
+  assert.deepEqual(ids({ "src/routes/conta.js": L(...entrar("{ ok: true }"), ...perfil), "prisma/schema.prisma": modelo }).filter((x) => x.endsWith("senha-na-lista")), []);
+  assert.deepEqual(ids({ "src/routes/conta.js": L(...entrar("{ user }"), ...perfil), "prisma/schema.prisma": modelo }).filter((x) => x.endsWith("senha-na-lista")), ["avisa:senha-na-lista"]);
+});
 const cupom = (meio) => L("export async function POST(req) {", "  const { cupom } = await req.json();", "  const c = await prisma.coupon.findFirst({ where: { nome: cupom } });", ...meio, "  await prisma.cart.update({ where: { id: meu }, data: { abate: c.discount } });", "}");
 par("cupom que vale para sempre", "app/api/cupom/route.ts", cupom([]), "avisa:cupom-sem-limite", cupom(["  if (c.usedCount >= c.maxUses) return new Response(null, { status: 409 });"]));
 const aula = (se) => L("export async function POST(req) {", "  const { aula, premium } = await req.json();", `  if (${se}) return new Response(null, { status: 403 });`, "  return Response.json(await prisma.aula.findUnique({ where: { id: aula } }));", "}");

@@ -10,7 +10,7 @@ Solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do seu aparelh
 npx github:0xViccari/security-test
 ```
 
-[English](README.en.md) · Grátis · Sem conta · Sem dependência · Sem IA lendo o seu código
+[English](README.en.md) · Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua
 
 ![Resultado numa loja feita com defeitos de propósito](docs/exemplo.svg)
 
@@ -31,7 +31,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.15.0
+- uses: 0xViccari/security-test@v1.16.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -45,6 +45,18 @@ npx github:0xViccari/security-test https://github.com/dono/projeto
 ```
 npx github:0xViccari/security-test https://seusite.com
 ```
+
+## A fundo, com a sua IA
+
+Regra sozinha acha o erro escrito numa linha. O resto só acha quem entende o sistema: o convite que nunca é gasto, a rota que ficou fora da área da equipe.
+
+```
+npx github:0xViccari/security-test --a-fundo
+```
+
+Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 16 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
+
+Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20. [Como medi, e o que isso não garante](docs/placar.md).
 
 ## A regra que importa pede prova
 

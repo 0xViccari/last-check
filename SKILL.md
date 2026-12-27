@@ -21,6 +21,11 @@ Para corrigir em lote: `--ia` escreve a lista na ordem certa. O que está entre 
 Aviso de lei: conte à pessoa o que falta e de onde vem. Não invente CNPJ, endereço nem autorização, e não diga que está "conforme a lei".
 O que o teste não alcança está em [perguntas ao dono](https://github.com/0xViccari/security-test/blob/main/docs/perguntas-ao-dono.md): faça as que servirem.
 
+### A fundo, quando mexer em login, dinheiro ou permissão
+
+Rode com `--a-fundo`, leia `security-test-roteiro.md`, responda em `security-test-revisao.json` e rode de novo sem a opção: a ferramenta confere cada trecho que você citou.
+Leia os arquivos de verdade. Achado sem passo a passo não entra, e arquivo certo leva a linha que o protege. Os dois arquivos contam onde estão as falhas: fora do Git.
+
 ## 2. Regra sem teste
 
 Quando aparecer "nenhum teste prova isto":

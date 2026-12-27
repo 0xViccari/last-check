@@ -20,6 +20,21 @@ Somando as cinco: 27 de 100 às cegas, com 1 alarme falso em 100 arquivos certos
 
 O que ainda passa, de propósito: link feito com o endereço que a pessoa cadastrou (`href={link.url}`) e texto em Markdown mostrado como página, porque quase todo site tem um e a maioria está certa; código de 4 números sem limite de tentativas, porque o limite costuma morar em outro arquivo; e `CHAVE_AQUI`, que a outra IA pôs no lugar da chave e não é chave de ninguém.
 
+## Com a sua IA lendo junto
+
+Regra acha o que está escrito numa linha. Não acha que o convite nunca é gasto, nem que a rota ficou fora do grupo da equipe: isso só aparece para quem entende o sistema. Desde a 1.16.0, `--a-fundo` escreve o roteiro para a IA que você já usa e depois confere a resposta dela no próprio código.
+
+As duas provas abaixo são inéditas: o roteiro estava pronto antes de elas existirem. Um modelo escreveu os casos, outro leu, sem ver o gabarito, e eu conferi se cada falha achada era a plantada.
+
+| Prova | Só as regras | Regras e IA | Arquivo certo acusado |
+|---|---|---|---|
+| 20 arquivos soltos com falha, 20 certos | 5 de 20 | **17 de 20** | 0 de 20 |
+| 4 sistemas inteiros, 20 falhas espalhadas, 20 lugares que só parecem errados | 1 de 20 | **20 de 20** | 0 de 20 |
+
+As 3 que passaram na primeira estavam em arquivos que a lista de leitura não incluía (Rails e função do banco). Corrigi antes da segunda. Nela, uma das 20 estava num arquivo fora da lista, e a IA chegou lá por outro caminho; a lista já inclui esse tipo de pasta. Nas 100 falhas das provas antigas a mesma dupla achou as 100, mas esse número vale menos, porque o roteiro foi escrito olhando para elas, e nos 100 certos a IA acusou 8.
+
+**Não leia isso como garantia.** São 40 falhas inéditas, comuns, escritas por uma IA, em sistemas pequenos de 12 a 14 arquivos. Nos 4 sistemas a IA apontou 12 coisas além das plantadas, que não conferi uma a uma. Uma IA mais fraca acha menos, e a mesma IA pode achar outra coisa amanhã.
+
 ## NodeGoat, da OWASP
 
 `npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`

@@ -6,7 +6,7 @@
 npx github:0xViccari/security-test
 ```
 
-[Português](README.md) · Free · No account · No dependencies · No AI reading your code · [Run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
+[Português](README.md) · Free · No account · No dependencies · AI only if you want it, and it is yours · [Run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
 
 ![Output on a shop with deliberate flaws](docs/example.svg)
 
@@ -25,7 +25,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.15.0
+- uses: 0xViccari/security-test@v1.16.0
   with: { lang: en }
 ```
 
@@ -40,6 +40,18 @@ npx github:0xViccari/security-test https://github.com/owner/project
 ```
 npx github:0xViccari/security-test https://yoursite.com
 ```
+
+## Deep, with your own AI
+
+Rules alone find the mistake written on one line. The rest takes someone who understands the system: the invite that is never used up, the route left out of the staff area.
+
+```
+npx github:0xViccari/security-test --deep
+```
+
+It lists the files that receive visitors, money or passwords and writes a script with 16 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
+
+In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20. [How I measured, and what this does not guarantee](docs/scorecard.md).
 
 ## The rule that matters needs proof
 

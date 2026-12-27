@@ -20,6 +20,21 @@ All five together: 27 of 100 blind, with 1 false alarm on 100 correct files. Aft
 
 What still gets through on purpose: a link made from an address someone registered (`href={link.url}`) and Markdown shown as a page, because almost every site has one and most are fine; a 4-digit code with no attempt limit, because the limit usually lives in another file; and `CHAVE_AQUI` ("key here"), which the other AI wrote in place of the key and is nobody's key.
 
+## With your own AI reading along
+
+Rules find what is written on one line. They do not find that an invite is never used up, or that a route was left out of the staff group: only someone who understands the system sees that. Since 1.16.0, `--deep` writes the script for the AI you already use, then checks its answer against the code itself.
+
+Both tests below were new: the script was ready before they existed. One model wrote the cases, another read them without seeing the answers, and I checked that each flaw found was the planted one.
+
+| Test | Rules alone | Rules and AI | Correct code accused |
+|---|---|---|---|
+| 20 single files with a flaw, 20 correct | 5 of 20 | **17 of 20** | 0 of 20 |
+| 4 whole systems, 20 flaws spread around, 20 places that only look wrong | 1 of 20 | **20 of 20** | 0 of 20 |
+
+The 3 missed in the first one sat in files the reading list did not include (Rails and a database function). I fixed that before the second one. There, one of the 20 sat in a file outside the list and the AI reached it another way; the list now includes that kind of folder. On the 100 flaws from the older tests the same pair found all 100, but that number is worth less, because the script was written by looking at them, and on the 100 correct files the AI accused 8.
+
+**Do not read this as a guarantee.** These are 40 new, common flaws written by an AI, in small systems of 12 to 14 files. In the 4 systems the AI also pointed at 12 things beyond the planted ones, which I did not check one by one. A weaker AI finds less, and the same AI may find something else tomorrow.
+
 ## OWASP NodeGoat
 
 `npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`
