@@ -1,6 +1,6 @@
 ---
 name: security-test
-description: Usar antes de publicar qualquer site, aplicativo ou sistema, e ao mexer em login, pagamento, permissão, envio de arquivo ou IA. Roda a conferência e exige um teste que prove cada regra do negócio. Use before shipping any site, app or system, and when touching login, payments, permissions, uploads or AI.
+description: Usar antes de publicar qualquer site, aplicativo ou sistema, antes de instalar skill ou projeto de outra pessoa, e ao mexer em login, pagamento, permissão, envio de arquivo ou IA. Roda a conferência e exige um teste que prove cada regra do negócio. Use before shipping any site, app or system, before installing a third-party skill or project, and when touching login, payments, permissions, uploads or AI.
 license: MIT
 ---
 
@@ -11,7 +11,7 @@ license: MIT
 ```
 npx github:0xViccari/security-test                      # o projeto, antes de publicar
 npx github:0xViccari/security-test https://o-site.com   # o site da própria pessoa, depois de publicar
-npx github:0xViccari/security-test https://github.com/dono/projeto   # um repositório pelo link, antes de instalar ou usar
+npx github:0xViccari/security-test https://github.com/dono/projeto   # uma skill ou repositório pelo link, antes de instalar
 ```
 
 Primeira vez no projeto: `npx github:0xViccari/security-test iniciar`, e preencha `security-test.json` com ela.
