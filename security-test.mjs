@@ -5,39 +5,40 @@
  *   npx github:0xViccari/security-test                     confere o projeto desta pasta
  *   npx github:0xViccari/security-test https://seusite.com  confere um site no ar
  *   npx github:0xViccari/security-test https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
+ *   npx github:0xViccari/security-test exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
  *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
- * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
+ * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { achavel } from "./lib/achavel.mjs";
-import { aparencia } from "./lib/aparencia.mjs";
 import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
-import { codigo } from "./lib/codigo.mjs";
-import { dependencias } from "./lib/dependencias.mjs";
-import { injecoes } from "./lib/injecoes.mjs";
-import { pagina } from "./lib/pagina.mjs";
-import { privacidade } from "./lib/privacidade.mjs";
+import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
+import { agrupa, confere } from "./lib/confere.mjs";
+import { loja } from "./lib/exemplo.mjs";
+import { ProjetoMemoria } from "./lib/memoria.mjs";
 import { acao, paraIa, prioridades, relatorioHtml } from "./lib/relatorio-html.mjs";
-import { modelo, provas } from "./lib/provas.mjs";
-import { regras, tipos } from "./lib/regras.mjs";
+import { modelo } from "./lib/provas.mjs";
+import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
-import { segredos } from "./lib/segredos.mjs";
+import { mudou, resumo } from "./lib/resumo.mjs";
 import { site } from "./lib/site.mjs";
 
-const args = process.argv.slice(2), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
+const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
 const lingua = valor("lang", "idioma") ?? process.env.SECURITY_TEST_LANG ?? Intl.DateTimeFormat().resolvedOptions().locale;
 opcoes.en = !/^pt/i.test(lingua);
 const fim = (m, c = 1) => { console.error(m); process.exit(c); };
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 if (tem("ajuda", "help")) fim(fs.readFileSync(new URL(import.meta.url), "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""), 0);
 if (tem("versao", "version")) fim(VERSAO, 0);
-const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filter((a) => /^https?:\/\//.test(a)), ordem = soltos.find((a) => ["iniciar", "init"].includes(a));
+if (estranha) fim(t(`Não conheço ${estranha.nome}.${estranha.perto ? ` Você quis dizer --${estranha.perto}?` : ""} Ajuda: --ajuda`, `Unknown option ${estranha.nome}.${estranha.perto ? ` Did you mean --${estranha.perto}?` : ""} Help: --help`), 2);
+const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filter((a) => /^https?:\/\//.test(a)), ordem = soltos.find((a) => ["iniciar", "init", "exemplo", "demo"].includes(a));
 const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem);
 if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://. Help: --help`), 2);
 
+const exemplo = ["exemplo", "demo"].includes(ordem) && loja();
+if (exemplo && enderecos.length) fim(t("O exemplo roda sozinho, sem endereço junto.", "The example runs on its own, with no address."), 2);
 const repo = enderecos.map(doRepositorio).find(Boolean);
 let baixado;
 if (repo) {
@@ -56,49 +57,41 @@ if (repo) {
 }
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
-let cfg = repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
-if (!repo && fs.existsSync(arqCfg)) try { cfg = JSON.parse(fs.readFileSync(arqCfg, "utf8")); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
+let cfg = exemplo ? exemplo.cfg : repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
+if (!repo && !exemplo && fs.existsSync(arqCfg)) try { cfg = emPortugues(JSON.parse(fs.readFileSync(arqCfg, "utf8"))); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
 
 const cor = process.stdout.isTTY && !process.env.NO_COLOR, tinta = (c, s) => (cor ? `\u001b[${c}m${s}\u001b[0m` : s), diz = (s) => console.log(s), rel = new Relatorio();
 const soSite = (!repo && enderecos.length > 0) || tem("so=site", "only=site"), nome = cfg.nome || (soSite && enderecos[0] ? new URL(enderecos[0]).host : path.basename(raiz)), deFora = soSite || !!repo;
 
-if (ordem) {
+if (ordem && !exemplo) {
   if (fs.existsSync(arqCfg)) fim(t(`${path.basename(arqCfg)} já existe.`, `${path.basename(arqCfg)} already exists.`));
-  const proj = new Projeto(raiz), q = tipos(proj), m = modelo(path.basename(raiz), "", q);
+  const proj = new Projeto(raiz), q = tipos(proj), pt = modelo(path.basename(raiz), "", q), m = opcoes.en ? emIngles(pt) : pt;
   fs.writeFileSync(arqCfg, `${JSON.stringify(m, null, 2)}\n`);
-  diz(t(`Criei ${path.basename(arqCfg)}${q.lista.length ? ` para ${q.lista.join(", ")}` : ""}. ${Object.keys(m.provas).length} regras esperam um teste que as prove.`, `Created ${path.basename(arqCfg)}${q.lista.length ? ` for ${q.lista.join(", ")}` : ""}. ${Object.keys(m.provas).length} rules are waiting for a test.`));
+  diz(t(`Criei ${path.basename(arqCfg)}${q.lista.length ? ` para ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} regras esperam um teste que as prove.`, `Created ${path.basename(arqCfg)}${q.lista.length ? ` for ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} rules are waiting for a test.`));
   process.exit(0);
 }
 
 diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
 if (!soSite) {
-  const proj = new Projeto(raiz);
-  if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto.", "This folder is empty. Run it inside your project."), 2);
+  const proj = exemplo ? new ProjetoMemoria(exemplo.textos) : new Projeto(raiz);
+  if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/security-test exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/security-test demo"), 2);
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
-  await segredos(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history") });
-  await dependencias(proj, cfg, rel, { semRede: tem("offline", "sem-rede") });
-  regras(proj, cfg, rel);
-  injecoes(proj, cfg, rel);
-  codigo(proj, cfg, rel);
-  achavel(proj, cfg, rel, quem);
-  aparencia(proj, cfg, rel, quem);
-  pagina(proj, cfg, rel);
-  privacidade(proj, cfg, rel, quem);
-  if (!repo) provas(proj, cfg, rel, { rodar: tem("provar", "prove"), quem });
+  await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, soSeguranca: tem("so=seguranca", "only=security") });
 }
-const locais = repo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
+const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
 
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
 for (const g of grupos) {
   diz(`\n${tinta("1", g)}`);
-  const doGrupo = rel.itens.filter((x) => x.grupo === g), certos = doGrupo.filter((x) => x.nivel === "ok");
+  const doGrupo = agrupa(rel.itens.filter((x) => x.grupo === g)), certos = doGrupo.filter((x) => x.nivel === "ok");
   // O que está certo vira uma linha: quem lê precisa ver primeiro o que falta.
   if (certos.length > 1 && !tem("tudo", "all")) diz(`  ${marca.ok} ${tinta("2", t(`${certos.length} conferidos e certos`, `${certos.length} checked and fine`))}`);
   for (const i of doGrupo) {
     if (i.nivel === "ok" && certos.length > 1 && !tem("tudo", "all")) continue;
     diz(`  ${marca[i.nivel]} ${i.item}${i.detalhe ? tinta(i.nivel === "ok" ? "2" : "0", `: ${i.detalhe}`) : ""}`);
+    if (i.risco) diz(`      ${i.risco}`);
     if (i.conserto) diz(tinta("2", `      ${i.conserto}`));
   }
 }
@@ -115,7 +108,9 @@ if (tem("diario", "log") || valor("diario", "log")) {
   // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
   const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
+  const m = novo ? undefined : mudou(fs.readFileSync(alvo, "utf8"), linha);
   fs.appendFileSync(alvo, `${JSON.stringify(linha)}\n`);
+  if (m) diz(t(`Desde a última vez: ${m.resolvidos} resolvido${m.resolvidos === 1 ? "" : "s"}, ${m.novos} novo${m.novos === 1 ? "" : "s"}.`, `Since last time: ${m.resolvidos} fixed, ${m.novos} new.`));
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
 }
 if (tem("ia", "ai") || valor("ia", "ai")) {
@@ -127,4 +122,5 @@ if (valor("html", "relatorio", "report")) {
   fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
+if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: agrupa(rel.itens), trava, avisa, ok, vereda }));
 process.exitCode = trava ? 1 : 0;

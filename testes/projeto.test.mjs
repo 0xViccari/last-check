@@ -71,9 +71,9 @@ test(".env no git trava mesmo depois de apagado, e o conteúdo não é lido", ()
   } finally { p.fim(); }
 });
 
-test("sem .gitignore para o .env, trava; .env.example pode", () => {
+test("sem .gitignore para o .env, avisa enquanto não há .env; .env.example pode", () => {
   const p = projeto({ ".env.example": "K=\n" }, { ignora: "node_modules\n" });
-  try { const r = p.roda(); assert.equal(r.nivel("gitignore"), "trava"); assert.equal(r.nivel("env-no-git"), "ok"); } finally { p.fim(); }
+  try { const r = p.roda(); assert.equal(r.nivel("gitignore"), "avisa"); assert.equal(r.nivel("env-no-git"), "ok"); p.poe({ ".env": "A=1" }); assert.equal(p.roda().nivel("gitignore"), "trava"); } finally { p.fim(); }
 });
 
 test("nome de arquivo com código de terminal sai limpo", { skip: process.platform === "win32" && "o Windows não aceita esse nome" }, () => {

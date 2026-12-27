@@ -1,4 +1,7 @@
 {
   "nome": "security-test",
-  "aceitos": { "tls:lib/regras.mjs": "é o texto da própria regra, não uma conexão" }
+  "aceitos": {
+    "tls:lib/regras.mjs": "é o texto da própria regra, não uma conexão",
+    "inj:lib/exemplo.mjs:25": "é o defeito de propósito da loja de exemplo"
+  }
 }

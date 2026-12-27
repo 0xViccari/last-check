@@ -1,0 +1,15 @@
+name: Deixou passar / Missed something
+description: Existe um defeito e ele não viu. / There is a flaw and it did not see it.
+labels: [regra-nova]
+body:
+  - type: textarea
+    id: defeito
+    attributes:
+      label: O defeito e o que um estranho faria com ele / The flaw and what a stranger would do with it
+    validations: { required: true }
+  - type: textarea
+    id: exemplo
+    attributes:
+      label: O menor exemplo com o defeito, e o mesmo certo / The smallest example with the flaw, and the fixed one
+      render: text
+    validations: { required: true }
