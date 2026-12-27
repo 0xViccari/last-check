@@ -33,7 +33,7 @@ The keys are in Portuguese: `provas` proofs, `dono` owner, `arquivo` file, `trec
 
 | Part | What it looks at |
 |---|---|
-| **Secrets** | Keys from 27 services in your files and in **the whole git history**; any `.env` that ever reached git; secrets in public variables (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificates and keystores |
+| **Secrets** | 27 kinds of key (OpenAI, Anthropic, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, webhook secrets, database passwords and private keys) in your files and in **the whole git history**; any `.env` that ever reached git; secrets in public variables (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificates and keystores |
 | **Dependencies** | Known holes in npm, pnpm, Yarn, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET and Gradle, with the version that fixes them |
 | **Database** | Supabase tables without RLS, policies that let everyone write, Firebase rules left open or in test mode |
 | **Mobile** | Debuggable Android builds, plain http on Android and iOS, `.env` bundled in a Flutter app |
@@ -41,7 +41,7 @@ The keys are in Portuguese: `provas` proofs, `dono` owner, `arquivo` file, `trec
 | **Browser extensions** | Access to every site, `unsafe-eval` |
 | **Server** | Django and Flask debug, certificate checks turned off (Node, Python, Go, PHP, Ruby), `phpinfo()`, keys baked into Docker images, Docker databases open to the internet |
 | **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands, workflows with too much power, third-party actions with no fixed version |
-| **Injection** | Outside data (`req.body`, `req.query`, `$_GET`...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
+| **Injection** | Outside data (`req.body`, `req.query`, `$_GET`, tool arguments in an MCP server...) reaching a database query, a system command, a file path, a fetch address (SSRF), `eval` or HTML (XSS) directly |
 | **Accounts & payments** | AI key shipped to the browser, AI output becoming a command, login tokens that can be forged (JWT), CORS lending your customer's login, Supabase session not verified on the server, unverified payment events, price coming from the browser, login cookie within reach of scripts |
 | **Install** | A project that downloads and runs something hidden during `npm install`. Useful before you use someone else's repository |
 | **Discoverable (search & AI)** | robots.txt, sitemap.xml, **llms.txt** (so ChatGPT and Claude summarize your site right — few have it), title and description per page, Open Graph, structured data (JSON-LD), a single H1 and the declared language, a forgotten `noindex`, a wrong canonical address, a title left over from the template, AI search crawlers blocked by accident |
@@ -78,7 +78,7 @@ It downloads to a temporary folder, reads, shows the result and deletes it. Down
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.7.0
+- uses: 0xViccari/security-test@v1.7.1
 ```
 
 **Fix it with your AI:** `--ai` writes the list of what is missing, in the right order, ready to paste into Claude, Cursor or Lovable. The `--html` report ends with the same list.

@@ -84,3 +84,14 @@ test("o corpo que vai junto não é o destino; o endereço e o caminho são", ()
     "fs.readFileSync('./dados/' + req.params.nome, 'utf8');",
   ]) assert.equal(acha(l), true, l);
 });
+
+test("servidor MCP: argumento de ferramenta virando comando é dado de fora", () => {
+  const topo = 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";';
+  const r = roda({
+    "mcp.js": [topo, "server.tool('chave', forma, async ({ comment }) => {", "  execSync(`ssh-keygen -C \"${comment}\"`);", "  execSync('git log ' + ramo);", "});"].join("\n"),
+    // argumentos em lista, comando fixo e a mesma linha fora de um servidor MCP: nada a dizer
+    "bom.js": [topo, "execFileSync('ssh-keygen', ['-C', `${comment}`]);", "execSync('git status');"].join("\n"),
+    "montar.js": "execSync(`git tag v${versao}`);",
+  });
+  assert.deepEqual(r.ids.sort(), ["inj:mcp.js:3", "inj:mcp.js:4"]);
+});

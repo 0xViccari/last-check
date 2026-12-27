@@ -32,7 +32,7 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 
 | Parte | O que olha |
 |---|---|
-| **Segredos** | Chaves de 27 serviços (Stripe, OpenAI, Anthropic, Supabase, Mercado Pago, Asaas, AWS...) nos arquivos e em **todo o histórico do git**; `.env` que já foi para o git; variável secreta com nome público (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificado e keystore no projeto |
+| **Segredos** | 27 tipos de chave (OpenAI, Anthropic, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, segredo de webhook, senha de banco de dados e chave privada) nos arquivos e em **todo o histórico do git**; `.env` que já foi para o git; variável secreta com nome público (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`...); certificado e keystore no projeto |
 | **Dependências** | Falhas conhecidas em npm, pnpm, Yarn, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET e Gradle, com a versão que corrige |
 | **Banco** | Tabela do Supabase sem RLS, política que deixa todos gravarem, regras do Firebase abertas ou em modo de teste |
 | **Aplicativo de celular** | Android em modo de depuração, conversa sem https no Android e no iPhone, `.env` dentro do app Flutter |
@@ -40,7 +40,7 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 | **Extensão de navegador** | Permissão para todos os sites, `unsafe-eval` |
 | **Servidor** | Django e Flask em depuração, certificado sem conferência (Node, Python, Go, PHP, Ruby), `phpinfo()`, chave dentro da imagem Docker, banco do Docker aberto na internet |
 | **GitHub Actions** | Código de estranho rodando com as suas chaves, título de issue virando comando, automação com poder demais, ação de terceiro sem versão fixa |
-| **Injeção** | Dado que vem de fora (`req.body`, `req.query`, `$_GET`...) caindo direto em consulta ao banco, comando do sistema, caminho de arquivo, endereço de busca (SSRF), `eval` ou HTML (XSS) |
+| **Injeção** | Dado que vem de fora (`req.body`, `req.query`, `$_GET`, argumento de ferramenta em servidor MCP...) caindo direto em consulta ao banco, comando do sistema, caminho de arquivo, endereço de busca (SSRF), `eval` ou HTML (XSS) |
 | **Contas e pagamento** | Chave de IA indo para o navegador, resposta da IA virando comando, login que aceita crachá falso (JWT), CORS que empresta o login do cliente, sessão do Supabase sem conferir no servidor, aviso de pagamento sem conferência, preço vindo do navegador, cookie de login ao alcance de scripts |
 | **Instalação** | Projeto que baixa e roda algo escondido na hora do `npm install`. Vale muito antes de usar o repositório de outra pessoa |
 | **Achável (busca e IA)** | robots.txt, sitemap.xml, **llms.txt** (para o ChatGPT e o Claude resumirem seu site certo — poucos têm), título e descrição por página, Open Graph, dados estruturados (JSON-LD), um só H1 e idioma declarado, `noindex` esquecido, endereço oficial errado, título que veio do modelo, robô de busca das IAs bloqueado sem querer |
@@ -58,7 +58,7 @@ E o site já no ar, visto de fora:
 npx github:0xViccari/security-test https://seusite.com
 ```
 
-Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco, `/actuator/env`), painel ou medidor interno aberto (`/server-status`, `/metrics`) e chaves dentro do código que o navegador baixa — e também se o site é achável (robots, sitemap, llms.txt, meta tags), os sinais legais (identificação, política, aviso de rastreador) e a aparência no celular (viewport, fontes, favicon). Site no ar não ouve "vai pro ar?": a pergunta vira "o que dá pra melhorar?". Só faz visita comum (GET): não ataca e não envia formulário. Use nos seus sites.
+Olha https, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco, `/actuator/env`), painel ou medidor interno aberto (`/server-status`, `/metrics`) e chaves dentro do código que o navegador baixa — e também se o site é achável (robots, sitemap, llms.txt, meta tags), os sinais legais (identificação, política, aviso de rastreador) e a aparência no celular (viewport, fontes, favicon). Site no ar não ouve "vai pro ar?": a pergunta vira "o que dá pra melhorar?". Só faz visita comum (GET): não ataca, não envia formulário e **não prova que o banco está fechado**. Para isso, rode na pasta do projeto. Use nos seus sites.
 
 Também confere se os links da home abrem, se alguém consegue mandar e-mail se passando pelo seu domínio (SPF e DMARC), se sobrou subdomínio abandonado e se biblioteca de fora é conferida ao carregar.
 
@@ -83,7 +83,7 @@ npx skills add 0xViccari/security-test
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.7.0
+- uses: 0xViccari/security-test@v1.7.1
 ```
 
 **Para corrigir com a sua IA:** `--ia` escreve a lista do que falta, na ordem certa, pronta para colar no Claude, Cursor ou Lovable. O relatório `--html` traz a mesma lista no fim.
