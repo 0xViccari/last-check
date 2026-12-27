@@ -98,12 +98,14 @@ export async function doGitHub(link, passo, busca = fetch) {
   const r = linkDoGitHub(link);
   if (!r) throw new Recusa("link");
   let a;
-  try { a = await busca(`https://api.github.com/repos/${r.dono}/${r.projeto}/git/trees/${encodeURIComponent(r.ramo)}?recursive=1`, { headers: { accept: "application/vnd.github+json" }, credentials: "omit" }); } catch { throw new Recusa("rede"); }
+  try { a = await busca(`https://api.github.com/repos/${r.dono}/${r.projeto}/git/trees/${encodeURIComponent(r.ramo)}?recursive=1`, { headers: { accept: "application/vnd.github+json" }, credentials: "omit", cache: "no-cache" }); } catch { throw new Recusa("rede"); }
   if (a.status === 404) throw new Recusa("privado");
   if (a.status === 409) throw new Recusa("vazio");
   if (a.status === 403 || a.status === 429) throw new Recusa("limite");
   if (!a.ok) throw new Recusa("rede");
-  const { tree = [], truncated = false } = await a.json();
+  const { tree = [], truncated = false, sha } = await a.json();
+  // Pelo nome do ramo, o GitHub entrega cópia guardada por 5 minutos: quem conserta e testa de novo via o defeito velho. Pela versão exata, não.
+  const versao = /^[0-9a-f]{40}$/.test(sha) ? sha : r.ramo;
   const todos = tree.filter((x) => x.type === "blob" && x.mode !== "120000" && daPasta(x.path)).map((x) => ({ caminho: x.path, tamanho: x.size ?? 0 }));
   if (!todos.length) throw new Recusa("vazio");
   const tamanhos = Object.fromEntries(todos.slice(0, MAX_ARQUIVOS).map((x) => [x.caminho, x.tamanho])), textos = {};
@@ -113,7 +115,7 @@ export async function doGitHub(link, passo, busca = fetch) {
   const fila = [...abre]; let n = 0, falhas = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {
     for (let x; (x = fila.shift());) {
-      try { const q = await busca(`https://raw.githubusercontent.com/${r.dono}/${r.projeto}/${encodeURIComponent(r.ramo)}/${x.caminho.split("/").map(encodeURIComponent).join("/")}`, { credentials: "omit" }); if (q.ok) { textos[x.caminho] = await q.text(); delete tamanhos[x.caminho]; } else falhas++; } catch { falhas++; }
+      try { const q = await busca(`https://raw.githubusercontent.com/${r.dono}/${r.projeto}/${encodeURIComponent(versao)}/${x.caminho.split("/").map(encodeURIComponent).join("/")}`, { credentials: "omit" }); if (q.ok) { textos[x.caminho] = await q.text(); delete tamanhos[x.caminho]; } else falhas++; } catch { falhas++; }
       if (++n % 10 === 0) passo?.(n, abre.length);
     }
   }));

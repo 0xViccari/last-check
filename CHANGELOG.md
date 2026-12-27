@@ -1,5 +1,10 @@
 # Versões
 
+## 1.8.1 (27/12/2026)
+
+- O teste pelo link lê sempre a versão atual do projeto. Antes, quem consertava e testava de novo podia ver o resultado antigo por até 5 minutos.
+- A ferramenta passa em si mesma sem nenhuma exceção aceita.
+
 ## 1.8.0 (27/12/2026)
 
 **Teste sem instalar nada.** O mesmo motor agora roda no navegador, em [viccari.com.br/security-test](https://www.viccari.com.br/security-test): solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do aparelho. A montagem está em `web/`.

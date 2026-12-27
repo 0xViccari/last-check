@@ -90,3 +90,16 @@ test("o que falta do Node no navegador para com erro claro", () => {
   assert.equal(semNode.posix.normalize("a/./b/../c.js"), "a/c.js"); assert.equal(semNode.posix.normalize("../x"), "../x"); assert.equal(semNode.posix.normalize("/a"), "/a");
   assert.throws(() => semNode.readFileSync(), /terminal/);
 });
+
+test("o link lê os arquivos da versão exata, não a cópia guardada do ramo", async () => {
+  const sha = "a".repeat(40);
+  for (const [resposta, espera] of [[sha, sha], ["../../outro/projeto", "HEAD"], [undefined, "HEAD"]]) {
+    const pedidos = [], busca = async (u, o) => {
+      pedidos.push([String(u), o]);
+      return String(u).includes("api.github.com") ? Response.json({ sha: resposta, tree: [{ path: "a.js", type: "blob", mode: "100644", size: 9 }] }) : new Response("let a = 1");
+    };
+    await trabalha({ tipo: "link", link: "dono/projeto", semRede: true }, undefined, busca);
+    assert.equal(pedidos[0][1].cache, "no-cache");
+    assert.deepEqual(pedidos.slice(1).map(([u]) => u), [`https://raw.githubusercontent.com/dono/projeto/${espera}/a.js`]);
+  }
+});
