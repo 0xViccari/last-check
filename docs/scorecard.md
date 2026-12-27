@@ -2,7 +2,21 @@
 
 Every code scanner tells you what it finds. This page also says what this one misses.
 
-The three projects below are public and flawed on purpose, for teaching. I read the code, listed known flaws in each and ran version 1.13.0. **This is not an overall grade:** I used these same projects to improve the tool, so it does better here than it would on code it has never seen.
+The three projects below are public and flawed on purpose, for teaching. I read the code, listed known flaws in each and ran the tool. **This is not an overall grade:** I used these same projects to improve the tool, so it does better here than it would on code it has never seen.
+
+## Blind test
+
+The hardest measure. In each round another AI wrote 20 common flaws and 20 correct files, in Express, Next.js, FastAPI, Django and Laravel, **without knowing what the tool looks for**. I wrote the result down before touching any rule.
+
+| Round | Version | Flaws found | False alarms on the 20 correct files |
+|---|---|---|---|
+| 1 | 1.13.0 | 4 of 20 | 0 |
+| 2 | 1.14.0, in progress | 7 of 20 | 0 |
+| 3 | 1.14.0, in progress | 9 of 20 | 0 |
+
+After each round I wrote rules for what got through. With them, 1.14.0 finds 58 of the 60. That number means nothing on its own, because the rules already know the cases: **on code it has never seen, expect more than half to get through.** The next round will tell whether it improved.
+
+What still gets through on purpose: a link made from an address someone registered (`href={link.url}`), because almost every site has one and most are fine; and a 4-digit code with no attempt limit, because the limit usually lives in another file.
 
 ## OWASP NodeGoat
 
@@ -57,7 +71,7 @@ Juice Shop has dozens of challenges. This table lists only the ones I checked by
 
 ## False alarms
 
-The rules added in 1.13.0 ran on eight serious public projects: Cal.com, Supabase, Directus, Medusa, Express, Vercel's AI chat template, Chatbot UI and node-express-boilerplate. That is over 47,000 files. None of them raised anything. One older rule flagged Medusa by mistake, and this version fixes it.
+The code rules in 1.14.0 ran on 18 serious public projects, among them Cal.com, Supabase, Directus, Medusa, Saleor, BookStack, Monica, Koel, Open WebUI and Documenso. That is over 69,000 files in JavaScript, Python and PHP. I read every warning from the new rules in the code. Two kinds of mistake showed up and are fixed in this version. It still flags `eval` wherever it exists, even when it is there on purpose.
 
 ## What to take from this
 

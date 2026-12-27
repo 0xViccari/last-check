@@ -1,5 +1,14 @@
 # Versões
 
+## 1.14.0 (27/12/2026)
+
+**Prova às cegas.** Outra IA escreveu 60 falhas comuns de sistema feito com IA e 60 arquivos certos, sem saber o que a ferramenta procura. A 1.13.0 achou 4 das 20 primeiras. Corrigi, e na rodada seguinte, com falhas novas, achou 7 de 20; na outra, 9 de 20. Alarme falso nos 60 certos: nenhum. Os números estão em [docs/placar.md](docs/placar.md), e esta versão já traz a correção do que passou na última.
+
+- **Python e Laravel são lidos rota por rota**: o que ela recebe, quem ela exige e se usa essa pessoa para alguma coisa.
+- Trava: senha guardada com MD5 ou SHA; código de trocar a senha devolvido a quem pediu; login que confia num número solto no cookie ou no cabeçalho; crachá (JWT) aberto com `decode` e nunca conferido; chave da IA escrita na tela; consulta ao banco montada em várias linhas ou guardada numa variável.
+- Avisa: pedido, fatura ou consulta aberto pelo número sem ver de quem é; rota da equipe que só pede login; pedido gravado com o preço ou o desconto que o navegador mandou; pedido que vira pago sem perguntar a quem cobra; senha gravada como foi digitada; troca de senha só com o e-mail; comentário de visitante mostrado como HTML (React, Vue, Laravel, Django); arquivo salvo com o nome que o visitante deu; chave sorteada com `Math.random`; pasta do projeto servida como site.
+- Alarme falso corrigido: abrir o crachá para ver de quem é e conferir logo depois é o jeito certo.
+
 ## 1.13.0 (27/12/2026)
 
 **Testada contra projetos famosos feitos para ser invadidos.** Rodei no NodeGoat (OWASP), no Juice Shop (OWASP) e no nodejs-goof (Snyk), e corrigi o que passou. O que ela acha e o que ainda não acha está em [docs/placar.md](docs/placar.md).
