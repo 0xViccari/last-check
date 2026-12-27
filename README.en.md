@@ -25,7 +25,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.8.1
+- uses: 0xViccari/security-test@v1.8.2
   with: { lang: en }
 ```
 

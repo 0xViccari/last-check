@@ -95,7 +95,8 @@ for (const g of grupos) {
     if (i.conserto) diz(tinta("2", `      ${i.conserto}`));
   }
 }
-const [trava, avisa, ok] = ["trava", "avisa", "ok"].map(rel.conta);
+const linhas = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => linhas.filter((i) => i.nivel === n).length);
+const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok") }; // no JSON e no diário vai cada item, então a conta também é por item
 const vereda = deFora
   ? (trava ? t("Tem o que resolver.", "Needs fixing.") : avisa ? t("Quase lá.", "Almost there.") : t("Está em ordem.", "All good."))
   : (trava ? t("Ainda não.", "Not yet.") : avisa ? t("Vai, com ressalvas.", "Go, with care.") : t("Vai pro ar.", "Ship it."));
@@ -103,11 +104,11 @@ diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
-if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), trava, avisa, ok, itens: rel.itens }, null, 1));
+if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
   // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
-  const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, trava, avisa, ok, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
+  const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, ...cru, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
   const m = novo ? undefined : mudou(fs.readFileSync(alvo, "utf8"), linha);
   fs.appendFileSync(alvo, `${JSON.stringify(linha)}\n`);
   if (m) diz(t(`Desde a última vez: ${m.resolvidos} resolvido${m.resolvidos === 1 ? "" : "s"}, ${m.novos} novo${m.novos === 1 ? "" : "s"}.`, `Since last time: ${m.resolvidos} fixed, ${m.novos} new.`));
@@ -119,8 +120,8 @@ if (tem("ia", "ai") || valor("ia", "ai")) {
 }
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: rel.itens, trava, avisa, ok, noAr: deFora }));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
-if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: agrupa(rel.itens), trava, avisa, ok, vereda }));
+if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, vereda }));
 process.exitCode = trava ? 1 : 0;
