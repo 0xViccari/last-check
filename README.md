@@ -33,7 +33,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.17.0
+- uses: 0xViccari/security-test@v1.18.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -59,6 +59,18 @@ npx github:0xViccari/security-test --a-fundo
 Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 16 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
 
 Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20. [Como medi, e o que isso não garante](docs/placar.md).
+
+## O mapa das entradas
+
+A IA abre uma rota nova e ninguém percebe. O mapa percebe.
+
+```
+npx github:0xViccari/security-test --mapa
+```
+
+Ele lista cada endereço e ação do sistema e diz o que viu conferindo quem chama: login, assinatura, chave ou nada. Guarde o `security-test-mapa.json` no Git. Dali em diante, a rodada comum avisa quando **uma entrada nova abre** ou **uma perde a conferência que tinha**.
+
+Lê Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django e Laravel. O mapa diz o que está escrito no código, não que está protegido.
 
 ## A regra que importa pede prova
 

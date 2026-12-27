@@ -26,6 +26,11 @@ O que o teste não alcança está em [perguntas ao dono](https://github.com/0xVi
 Rode com `--a-fundo`, leia `security-test-roteiro.md`, responda em `security-test-revisao.json` e rode de novo sem a opção: a ferramenta confere cada trecho que você citou.
 Leia os arquivos de verdade. Achado sem passo a passo não entra, e arquivo certo leva a linha que o protege. Os dois arquivos contam onde estão as falhas: fora do Git.
 
+### Antes e depois de criar rota ou ação
+
+Se `security-test-mapa.json` existe, a rodada comum avisa entrada nova sem conferência à vista e entrada que perdeu a que tinha. Abra cada uma e confira se um estranho pode chamar.
+Só rode `--mapa` para guardar de novo depois de mostrar à pessoa o que mudou. Nunca guarde só para o aviso sumir. Sem o arquivo, ofereça criar o primeiro.
+
 ## 2. Regra sem teste
 
 Quando aparecer "nenhum teste prova isto":

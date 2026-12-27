@@ -10,17 +10,20 @@
  *
  *   npx github:0xViccari/security-test --a-fundo        prepara a segunda leitura: a sua IA lê porta por porta e a ferramenta confere o que ela disser
  *
+ *   npx github:0xViccari/security-test --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
+ *
  * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
+import { limpo, opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
 import { anotacoes } from "./lib/anotacoes.mjs";
 import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
 import { loja } from "./lib/exemplo.mjs";
 import { cobra, pendentes, RESPOSTA, roteiro, ROTEIRO } from "./lib/fundo.mjs";
+import { compara, confereMapa, entradas, guarda, MAPA, NOME } from "./lib/mapa.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
 import { acao, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
 import { modelo } from "./lib/provas.mjs";
@@ -63,6 +66,8 @@ if (repo) {
 }
 const aFundo = tem("a-fundo", "deep");
 if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+const soMapa = tem("mapa", "map");
+if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
 let cfg = exemplo ? exemplo.cfg : repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
@@ -76,6 +81,19 @@ if (ordem && !exemplo) {
   const proj = new Projeto(raiz), q = tipos(proj), pt = modelo(path.basename(raiz), "", q), m = opcoes.en ? emIngles(pt) : pt;
   fs.writeFileSync(arqCfg, `${JSON.stringify(m, null, 2)}\n`);
   diz(t(`Criei ${path.basename(arqCfg)}${q.lista.length ? ` para ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} regras esperam um teste que as prove.`, `Created ${path.basename(arqCfg)}${q.lista.length ? ` for ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} rules are waiting for a test.`));
+  process.exit(0);
+}
+
+if (soMapa) {
+  const p = new Projeto(raiz), lista = entradas(p), abertas = lista.filter((x) => !x.ve), arq = path.join(raiz, MAPA), nomes = NOME(), c = fs.existsSync(arq) ? compara(lista, fs.readFileSync(arq, "utf8")) : null;
+  if (!lista.length) fim(t("Não achei endereço nem ação de servidor nesta pasta. Rode dentro do projeto.", "Found no server address or action in this folder. Run it inside your project."), 2);
+  const poe = (x) => `  ${tinta(x.ve ? "32" : "33", x.ve ? "✓" : "?")} ${limpo(x.chave)} ${tinta("2", `· ${nomes[x.ve]} · ${limpo(x.arquivo)}:${x.linha}`)}`;
+  diz(`\n${tinta("1", t(`${nome}: ${lista.length} entrada${lista.length === 1 ? "" : "s"}, ${abertas.length} sem conferência à vista`, `${nome}: ${lista.length} entr${lista.length === 1 ? "y" : "ies"}, ${abertas.length} with no check in sight`))}`);
+  if (abertas.length) diz(`${t("Um estranho pode chamar estas? Abra cada uma.", "May a stranger call these? Open each one.")}\n${abertas.map(poe).join("\n")}`);
+  if (tem("tudo", "all")) diz(lista.filter((x) => x.ve).map(poe).join("\n"));
+  if (c) diz(`\n${t(`Desde o mapa guardado: ${c.novas.length} nova(s), ${c.perdeu.length} sem a conferência que tinha, ${c.sumiram.length} a menos.`, `Since the saved map: ${c.novas.length} new, ${c.perdeu.length} lost their check, ${c.sumiram.length} gone.`)}${c.perdeu.length ? `\n${c.perdeu.map(poe).join("\n")}` : ""}`);
+  fs.writeFileSync(arq, guarda(lista));
+  diz(tinta("2", `\n${t(`Guardei em ${MAPA}. Ponha no Git: a rodada comum avisa quando uma entrada nova abrir ou uma perder a conferência.`, `Saved to ${MAPA}. Commit it: the normal run warns when a new entry opens or one loses its check.`)}\n${t("O mapa diz o que está escrito no código, não que está protegido.", "The map says what is written in the code, not that it is protected.")}`));
   process.exit(0);
 }
 
@@ -94,6 +112,8 @@ if (!soSite && !repo && !exemplo) {
   // A resposta da IA da pessoa. Repositório baixado não passa por aqui: a resposta que viesse nele não vale nada.
   const p = new Projeto(raiz), lida = p.texto(RESPOSTA);
   if (lida !== null) cobra(p, lida, rel);
+  const mapa = p.texto(MAPA);
+  if (mapa !== null) confereMapa(p, cfg, rel, mapa);
   if (aFundo) { const q = pendentes(p, lida); deixou = q.lista.length; if (deixou) fs.writeFileSync(path.join(raiz, ROTEIRO), roteiro(nome, q)); }
 }
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
