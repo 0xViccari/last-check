@@ -4,7 +4,7 @@
 
 **A última conferência antes de publicar o que você fez com IA.**
 
-[![Testes](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Versão](https://img.shields.io/github/v/release/0xViccari/last-check?label=vers%C3%A3o&color=blue)](https://github.com/0xViccari/last-check/releases) [![Licença MIT](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) [![Estrelas](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check/stargazers)
+[![Testes](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Versão](https://img.shields.io/github/v/release/0xViccari/last-check?label=vers%C3%A3o&color=blue)](https://github.com/0xViccari/last-check/releases) [![Licença MIT](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) [![Estrelas](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check)
 
 **[▶ Testar no navegador](https://www.viccari.com.br/last-check)** · **[English](README.en.md)**
 
@@ -45,7 +45,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.0.0
+- uses: 0xViccari/last-check@v2.0.1
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -112,7 +112,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.0.0
+  - uses: 0xViccari/last-check@v2.0.1
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

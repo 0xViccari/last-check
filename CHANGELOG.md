@@ -1,5 +1,11 @@
 # Versões
 
+## 2.0.1
+
+- **Certo que não era certo:** página que não vende nem coleta dado, e que não traz CNPJ, endereço nem contato, recebia "✓ Mostra quem responde pelo site". Agora ela não recebe nem certo nem aviso. Loja sem identificação continua avisada.
+- **Alarme falso:** um pacote montado que continha o texto da própria regra contava como rastreador do LinkedIn. A regra passou a exigir o código de verdade (`_linkedin_partner_id =`).
+- O selo de estrelas do README aponta para o repositório: a lista de quem deu estrela responde 404 para quem não entrou no GitHub.
+
 ## 2.0.0
 
 - **Novo nome: 0xViccari Last Check** (antes "Security Test"). Ele confere muito mais que segurança — chave, banco, preço, comissão, LGPD, SEO, aparência — e o nome passou a dizer isso. O repositório virou `github.com/0xViccari/last-check` (o GitHub redireciona os links antigos), e o comando agora é `npx github:0xViccari/last-check`. **O que a ferramenta faz não mudou** nesta versão: só o nome.

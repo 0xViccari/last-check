@@ -98,3 +98,18 @@ test("a palavra solta não vale como página de política", () => {
   const r = roda({ "src/App.tsx": 'const filtro = { "termos": ["a"], "privacy": "public" }; export const A = () => <form><input name="email" /></form>;' });
   assert.equal(r.nivel("lgpd:politica"), "avisa");
 });
+
+test("página que não vende nem coleta: só diz que mostra quem responde quando mostra", () => {
+  const vazia = roda({ "index.html": '<!doctype html><html lang="pt-BR"><head><title>Oi</title></head><body><h1>Oi</h1></body></html>' });
+  assert.equal(vazia.item("legal:id"), undefined, "sem identificação na página não existe certo para dar");
+  const comContato = roda({ "index.html": '<!doctype html><html lang="pt-BR"><body><h1>Oi</h1><a href="mailto:a@b.com">contato</a></body></html>' });
+  assert.equal(comContato.nivel("legal:id"), "ok");
+});
+
+test("rastreador do LinkedIn: o de verdade conta; a regra copiada num pacote montado, não", () => {
+  const politica = { "privacidade.html": "<html><body>Política de privacidade.</body></html>" };
+  const real = roda({ ...politica, "app.js": '_linkedin_partner_id = "12345";' });
+  assert.equal(real.nivel("lgpd:cookie"), "avisa");
+  const fs = [String.raw`var r=/snap\.licdn\.com|_linkedin_partner_id\s*=/i;`, String.raw`var r=/snap\.licdn\.com|_linkedin_partner/i;`];
+  for (const js of fs) assert.equal(roda({ "pacote.js": js }).itens.length, 0, js);
+});
