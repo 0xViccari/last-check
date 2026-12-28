@@ -1,5 +1,12 @@
 # Versões
 
+## 1.21.0 (28/12/2026)
+
+**Uma pessoa na conta da outra.** O erro não aparece testando sozinho: só quando duas pessoas usam o sistema juntas. Duas regras novas, que avisam:
+
+- **Memória:** quem está logado fica numa variável do arquivo, que é uma só para todos os pedidos. Vale para JavaScript, TypeScript e Python na web.
+- **Cache:** a resposta de quem entrou sai com `public` ou `s-maxage`, e a rede entrega para o próximo visitante.
+
 ## 1.20.0 (28/12/2026)
 
 **`--linha-de-base`: projeto que já tem falhas passa a travar só no que é novo.** Ele guarda as de hoje em `security-test-base.json`, sem o trecho do código, e toda rodada diz quantas seguem abertas.
