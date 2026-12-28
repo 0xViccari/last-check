@@ -1,5 +1,15 @@
 # Versões
 
+## 1.19.0 (27/12/2026)
+
+**A entrada que destoa das vizinhas.** Se quatro rotas do mesmo arquivo ou pasta conferem quem chama e a quinta, que muda dado, não confere, ela avisa. Nenhuma linha dessa rota parece errada sozinha.
+
+- Só avisa quando a exceção é clara: pelo menos quatro vizinhas com conferência para cada aberta. Leitura, login, cadastro, contato e aviso de pagamento ficam de fora. Em 14 projetos públicos deu um alarme falso, numa rota aberta de propósito.
+- `--a-fundo` foi de 16 para 20 perguntas: a entrada que confere menos, o acesso que continua depois do cancelamento, o dado de uma pessoa que sobra para a próxima e a conferência que falha e deixa passar. A IA também passa a procurar a mesma causa em outros lugares e a reler cada achado tentando derrubar.
+- O placar ganhou uma prova com falhas reais. As regras sozinhas acharam **0 de 20**; com a IA, **11 de 20**.
+
+As ideias vieram do [security-audit-skill](https://github.com/cloudflare/security-audit-skill), da Cloudflare (MIT). Nenhum código foi copiado.
+
 ## 1.18.1 (27/12/2026)
 
 **Zip de estranho, no navegador.** Veio de uma pergunta: e se alguém subir um arquivo malicioso de propósito? O arquivo nunca sai do aparelho e nada dele é executado. Atacando a leitura, dois pontos cederam e foram fechados

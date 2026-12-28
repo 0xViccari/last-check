@@ -35,6 +35,20 @@ As 3 que passaram na primeira estavam em arquivos que a lista de leitura não in
 
 **Não leia isso como garantia.** São 40 falhas inéditas, comuns, escritas por uma IA, em sistemas pequenos de 12 a 14 arquivos. Nos 4 sistemas a IA apontou 12 coisas além das plantadas, que não conferi uma a uma. Uma IA mais fraca acha menos, e a mesma IA pode achar outra coisa amanhã.
 
+## Contra falhas de verdade
+
+Os casos acima foram escritos para teste. Estes não: são falhas reais, com aviso público, em projetos que muita gente usa. A lista vem do [banco de provas da Cloudflare](https://github.com/cloudflare/security-audit-skill) (licença MIT), que diz o arquivo com a falha e o arquivo já consertado. Medido em 27/12/2026, com a 1.19.0.
+
+| O que leu | Falha achada em 20 | A mesma falha acusada no arquivo consertado |
+|---|---|---|
+| Só as regras | **0** | 0 |
+| Regras e IA, roteiro de 20 perguntas | **11**, as mesmas em duas leituras | 0 de 20, nas duas |
+| Regras e IA, roteiro antigo, de 16 | 10, em uma leitura | 0 de 20, mas apontou outras 4 coisas em 2 arquivos, que não conferi |
+
+Os 20 são de JavaScript, TypeScript, PHP, Python e Ruby. Nas 76 falhas reais que rodei só com as regras, em 11 linguagens, o resultado foi o mesmo: **0**. Quase todas moram em biblioteca e framework, e as regras miram o erro comum de site e sistema. Se você mantém uma biblioteca, esta ferramenta sozinha não basta.
+
+A diferença entre 10 e 11 é pequena demais para dizer que o roteiro novo acha mais. A IA recebeu ordem de não usar memória de falha conhecida, mas não há como provar que não usou. As 9 que ela perdeu pediam conhecer a regra de fora do arquivo: como o navegador lê um endereço, como o Redis separa comandos, o que o OpenSSL aceita como chave.
+
 ## NodeGoat, da OWASP
 
 `npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`

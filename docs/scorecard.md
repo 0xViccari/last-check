@@ -35,6 +35,20 @@ The 3 missed in the first one sat in files the reading list did not include (Rai
 
 **Do not read this as a guarantee.** These are 40 new, common flaws written by an AI, in small systems of 12 to 14 files. In the 4 systems the AI also pointed at 12 things beyond the planted ones, which I did not check one by one. A weaker AI finds less, and the same AI may find something else tomorrow.
 
+## Against real flaws
+
+The cases above were written for testing. These were not: they are real flaws, publicly disclosed, in projects many people use. The list comes from [Cloudflare's benchmark](https://github.com/cloudflare/security-audit-skill) (MIT license), which names the file with the flaw and the fixed one. Measured on 2026-12-27, with 1.19.0.
+
+| Who read it | Flaw found, out of 20 | Same flaw reported on the fixed file |
+|---|---|---|
+| Rules alone | **0** | 0 |
+| Rules and AI, 20-question script | **11**, the same ones in two readings | 0 of 20, both times |
+| Rules and AI, older 16-question script | 10, in one reading | 0 of 20, but it raised 4 other points in 2 files, which I did not check |
+
+The 20 are in JavaScript, TypeScript, PHP, Python and Ruby. On the 76 real flaws I ran with rules alone, in 11 languages, the result was the same: **0**. Almost all live in libraries and frameworks, while the rules look for common mistakes in sites and apps. If you maintain a library, this tool alone is not enough.
+
+The gap between 10 and 11 is too small to say the new script finds more. The AI was told not to rely on memory of known flaws, but there is no way to prove it did not. The 9 it missed needed a rule from outside the file: how a browser reads an address, how Redis splits commands, what OpenSSL accepts as a key.
+
 ## OWASP NodeGoat
 
 `npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`
