@@ -27,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.19.0
+- uses: 0xViccari/security-test@v1.20.0
   with: { lang: en }
 ```
 
@@ -66,6 +66,43 @@ npx github:0xViccari/security-test --map
 It lists every address and action in the system and says what it saw checking the caller: a login, a signature, a key or nothing. Commit `security-test-mapa.json`. From then on, the normal run warns when **a new entry opens** or **one loses the check it had**.
 
 It reads Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django and Laravel. The map says what is written in the code, not that it is protected.
+
+## The project already has findings
+
+Nobody stops everything to fix 40 old warnings. Save today's and block only what is new.
+
+```
+npx github:0xViccari/security-test --baseline
+```
+
+Commit `security-test-base.json`. It records where each finding is, never the code itself.
+
+- **The file only shrinks.** Running it again removes what you fixed and adds nothing. Your AI cannot silence a new finding by repeating the command.
+- **A pull request cannot forgive itself.** In the Action, the target branch's file is the one that counts.
+- **Some never get in:** keys in the code, attacks on your AI, and rules marked as required with no test.
+- **Nothing disappears.** Every run says how many old ones are still open, and `--all` lists them.
+
+Checks that look at a whole file record the file: a second finding of the same kind in there does not show up as new. For injection, every line counts.
+
+## In GitHub's Security tab
+
+Each finding becomes an alert with file, line and fix, and GitHub tracks it until it is gone.
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v7
+    with: { fetch-depth: 0 }
+  - uses: 0xViccari/security-test@v1.20.0
+    with: { lang: en, sarif: security-test.sarif }
+  - uses: github/codeql-action/upload-sarif@v4
+    if: always()
+    with: { sarif_file: security-test.sarif }
+```
+
+On private repositories GitHub requires Code Security, which is paid. Without it, the Action still marks the line on the pull request.
 
 ## The rule that matters needs proof
 
@@ -136,6 +173,8 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | `--prove` | runs the tests you pointed at |
 | `--all` | also lists what is fine |
 | `--log[=file]` | one line per run, never the detail, and what changed since last time. Keep it out of Git |
+| `--baseline` | saves today's findings and blocks only what is new |
+| `--sarif=file` | the result for GitHub's Security tab |
 | `--json=file`, `--summary=file` | the result for another program, or in Markdown |
 | `--offline`, `--no-history` | stays off the internet; skips the git history |
 

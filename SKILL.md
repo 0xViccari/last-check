@@ -31,6 +31,11 @@ Leia os arquivos de verdade. Achado sem passo a passo não entra, e arquivo cert
 Se `security-test-mapa.json` existe, a rodada comum avisa entrada nova sem conferência à vista e entrada que perdeu a que tinha. Abra cada uma e confira se um estranho pode chamar.
 Só rode `--mapa` para guardar de novo depois de mostrar à pessoa o que mudou. Nunca guarde só para o aviso sumir. Sem o arquivo, ofereça criar o primeiro.
 
+### Projeto que já tem falhas
+
+`--linha-de-base` guarda as de hoje em `security-test-base.json`, e a rodada comum passa a travar só no que é novo. Ofereça quando houver muita falha antiga; quem decide é a pessoa.
+Falha que você acabou de criar não é antiga: resolva. Nunca apague nem edite esse arquivo para uma falha sumir. Ao resolver uma antiga, rode `--linha-de-base` de novo: ele só encolhe.
+
 ## 2. Regra sem teste
 
 Quando aparecer "nenhum teste prova isto":

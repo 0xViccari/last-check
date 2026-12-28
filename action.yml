@@ -14,6 +14,9 @@ inputs:
   provar:
     description: "true roda os testes apontados em security-test.json / true runs the tests listed there"
     default: "false"
+  sarif:
+    description: "Arquivo para a aba Security do GitHub, por exemplo security-test.sarif (opcional) / File for GitHub's Security tab (optional)"
+    default: ""
   lang:
     description: "pt | en"
     default: "pt"
@@ -25,12 +28,16 @@ runs:
         SITE: ${{ inputs.site }}
         PASTA: ${{ inputs.pasta }}
         PROVAR: ${{ inputs.provar }}
+        SARIF: ${{ inputs.sarif }}
         SECURITY_TEST_LANG: ${{ inputs.lang }}
       run: |
         # As duas partes rodam sempre; o passo falha no fim se alguma travou. O resumo aparece na página da execução.
         extra=(); codigo=0
         if [ -n "$GITHUB_STEP_SUMMARY" ]; then extra+=("--resumo=$GITHUB_STEP_SUMMARY"); fi
         prova=(); if [ "$PROVAR" = "true" ]; then prova+=(--provar); fi
+        if [ -n "$SARIF" ]; then prova+=("--sarif=$SARIF"); fi
+        # No pull request, a linha de base que vale é a do ramo de destino: quem abre a falha não pode perdoá-la. Só busca se faltar: buscar raso num clone inteiro cortaria o histórico.
+        if [ -n "$GITHUB_BASE_REF" ] && [ -f "$PASTA/security-test-base.json" ] && ! git -C "$PASTA" rev-parse --verify --quiet "refs/remotes/origin/$GITHUB_BASE_REF" >/dev/null; then git -C "$PASTA" fetch --quiet --no-tags --depth=1 origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF" || true; fi
         node "$GITHUB_ACTION_PATH/security-test.mjs" "--pasta=$PASTA" --anotar "${prova[@]}" "${extra[@]}" || codigo=$?
         if [ -n "$SITE" ]; then node "$GITHUB_ACTION_PATH/security-test.mjs" "$SITE" "${extra[@]}" || codigo=$?; fi
         exit $codigo
