@@ -1,5 +1,10 @@
 # Versões
 
+## 2.0.2
+
+- **Função numa linha só:** a busca por injeção lia linha por linha e perdia o erro quando a função inteira estava numa linha. Agora ela separa comando por comando.
+- **Rota de admin aberta:** no Next, uma rota dentro de `api/admin` que não pergunta nada a ninguém (nem login, nem cargo, nem chave) passava calada. Agora avisa. Se o site confere no `middleware`, ou se a rota passa por uma função que confere, não acusa.
+
 ## 2.0.1
 
 - **Certo que não era certo:** página que não vende nem coleta dado, e que não traz CNPJ, endereço nem contato, recebia "✓ Mostra quem responde pelo site". Agora ela não recebe nem certo nem aviso. Loja sem identificação continua avisada.
