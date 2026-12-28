@@ -1,5 +1,25 @@
 # Versões
 
+## 2.1.0
+
+**Dez conferências novas**, todas do que a IA costuma deixar para trás. Cada uma tem o par certo, que não pode ser acusado, em `testes/lote-do-relatorio.test.mjs`.
+
+- **Pacote que não existe (trava):** a IA inventa nome de pacote, a instalação quebra, e quem registrar o nome primeiro roda o que quiser no seu computador. Pergunta ao npm e ao PyPI só o nome do que está na lista e não está no arquivo de trava. Pacote com `@dono`, de pasta, de endereço ou de loja própria fica de fora, porque ali "não existe" não prova nada.
+- **Segredo em `vars` do wrangler (trava):** vai para o git e aparece no painel do Cloudflare. Mostra o nome, nunca o valor.
+- **Visão do Supabase que passa por cima da RLS:** sem `security_invoker`, ela mostra as linhas de todos mesmo com a tabela fechada. Inspirada no `supabase/splinter` (PostgreSQL License), sem código copiado.
+- **Função do Supabase aberta:** `verify_jwt = false`, a chave que passa por cima da RLS e nenhuma conferência no código.
+- **`remotePatterns` com `**` no Next:** um estranho usa o seu site para tratar as imagens dele.
+- **No site no ar:** certificado perto de vencer sem ter renovado, endereço inventado que abre como página, foto do link (`og:image`) quebrada ou apontando para `localhost`, e SPF com mais de 10 consultas.
+- **Botão de rede social que não leva ao seu perfil**, ou WhatsApp com número de exemplo. Vale na pasta e no ar.
+
+**O que ela dizia errado e foi corrigido:**
+
+- "Arquivos lidos" contava os que existiam, não os que leu: com mais de 60, ou com um que não abriu, o número era falso. A conferência de imagem agora também diz quantas testou.
+- Chave no código servido por um subdomínio seu (`cdn.seusite.com`) passava sem ser vista. Em hospedagem emprestada, como `vercel.app`, o vizinho continua de fora.
+- Certificado recusado aparecia como "não respondeu". Agora diz o motivo.
+- Projeto com páginas demais podia ser acusado de não ter CNPJ sem o rodapé ter sido lido. Agora diz que não conferiu.
+- Cookie de login sem `SameSite` avisa. Fontes de `next/font` e `@fontsource` contam. Dois sites conferidos ao mesmo tempo, por quem usa o código como biblioteca, não misturam mais a conta de pedidos barrados.
+
 ## 2.0.2
 
 - **Função numa linha só:** a busca por injeção lia linha por linha e perdia o erro quando a função inteira estava numa linha. Agora ela separa comando por comando.

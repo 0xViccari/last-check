@@ -23,4 +23,7 @@ Conferido em dezembro de 2026. Leis mudam: confira o texto oficial antes de deci
 - **Contraste, tamanho de botão e foco do teclado.** Dependem do navegador montar a página. Lendo só o código, erra demais. Use o Lighthouse do Chrome.
 - **Rota de administração sem login, vista pelo código.** A proteção costuma morar em outro arquivo. Prove com um teste de duas contas (é a regra `equipe`).
 - **DKIM.** O DNS não lista os nomes usados. Adivinhar dá alarme falso.
+- **Ver se o site responde diferente para robô de IA.** Mandar o nome do robô no pedido não prova nada: a Cloudflare e outras conferem o robô pelo endereço de internet dele e barram o imitador. O que dá para ler é o `robots.txt`, e esse o teste lê.
+- **Ano velho no rodapé.** `© 2023` pode ser o ano em que a obra nasceu, e está certo. E em janeiro todo site seria acusado.
+- **Pacote com `@dono` que não aparece no npm.** Pacote particular responde "não existe" para quem é de fora, igual ao inventado.
 - **Procurar subdomínios por tentativa.** Parece ataque. O teste só olha os que a sua página já liga.

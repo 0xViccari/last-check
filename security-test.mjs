@@ -112,7 +112,7 @@ if (!soSite) {
   arquivos = proj.arquivos; projeto = proj;
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
-  await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, soSeguranca: tem("so=seguranca", "only=security") });
+  await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, semLoja: !!exemplo, soSeguranca: tem("so=seguranca", "only=security") });
   // As falhas antigas. Repositório baixado e exemplo não passam por aqui: o arquivo que viesse neles perdoaria o que quisesse.
   const arqBase = path.join(raiz, BASE), escrita = repo || exemplo || !fs.existsSync(arqBase) ? null : fs.readFileSync(arqBase, "utf8");
   if (escrita !== null) {

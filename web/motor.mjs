@@ -24,7 +24,7 @@ export async function trabalha(p, passo = () => {}, busca) {
   const perdoados = Object.keys(cfg.aceitos).length + Object.keys(cfg.dependenciasAceitas ?? {}).length;
   const rel = new Relatorio(), nome = String(cfg.nome || e.nome).slice(0, 80);
   // Devolver a vez entre as partes deixa a barra andar.
-  const quem = await confere(proj, cfg, rel, { semProvas: !!e.deFora, semRede: p.tipo === "exemplo" || !!p.semRede, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
+  const quem = await confere(proj, cfg, rel, { semProvas: !!e.deFora, semRede: p.tipo === "exemplo" || !!p.semRede, semLoja: true, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
   const itens = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => itens.filter((i) => i.nivel === n).length);
   return {
     nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, perdoados, golpe: golpe(rel.itens),
