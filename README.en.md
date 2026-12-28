@@ -27,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.18.1
+- uses: 0xViccari/security-test@v1.19.0
   with: { lang: en }
 ```
 
@@ -51,7 +51,7 @@ Rules alone find the mistake written on one line. The rest takes someone who und
 npx github:0xViccari/security-test --deep
 ```
 
-It lists the files that receive visitors, money or passwords and writes a script with 16 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
+It lists the files that receive visitors, money or passwords and writes a script with 20 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
 
 In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20. [How I measured, and what this does not guarantee](docs/scorecard.md).
 
@@ -100,6 +100,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 **Warns**
 
 - **Injection through a variable:** query, command, file path, address (SSRF), HTML (XSS) and redirects to another site, MCP servers included.
+- **The odd one out:** four routes check the login and the fifth, which deletes, does not.
 - **Payments:** unverified payment events, prices coming from the browser.
 - **Law:** who runs the site, privacy policy, trackers with no notice. Brazilian consumer rules apply only to Brazilian sites.
 - **Being found:** robots.txt, sitemap, llms.txt, title, description, a forgotten `noindex`, AI crawlers blocked by accident.

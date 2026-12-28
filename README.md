@@ -33,7 +33,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.18.1
+- uses: 0xViccari/security-test@v1.19.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -56,7 +56,7 @@ Regra sozinha acha o erro escrito numa linha. O resto só acha quem entende o si
 npx github:0xViccari/security-test --a-fundo
 ```
 
-Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 16 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
+Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 20 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
 
 Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20. [Como medi, e o que isso não garante](docs/placar.md).
 
@@ -105,6 +105,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 **Avisa**
 
 - **Injeção que passa por uma variável:** consulta, comando, caminho de arquivo, endereço (SSRF), HTML (XSS) e desvio para outro site, inclusive em servidor MCP.
+- **Entrada que destoa:** quatro rotas conferem o login e a quinta, que apaga, não.
 - **Pagamento:** aviso de pagamento sem conferir, preço vindo do navegador.
 - **Lei:** CNPJ e contato à vista, política de privacidade, rastreador sem aviso, desistência em 7 dias, sorteio, link com comissão.
 - **Ser achado:** robots.txt, sitemap, llms.txt, título, descrição, `noindex` esquecido, robô de IA bloqueado sem querer.
