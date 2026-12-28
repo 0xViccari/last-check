@@ -51,7 +51,7 @@ A diferença entre 10 e 11 é pequena demais para dizer que o roteiro novo acha 
 
 ## NodeGoat, da OWASP
 
-`npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`
+`npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
 
 | Falha | Onde | Resultado |
 |---|---|---|
@@ -68,7 +68,7 @@ A diferença entre 10 e 11 é pequena demais para dizer que o roteiro novo acha 
 
 ## nodejs-goof, da Snyk
 
-`npx github:0xViccari/security-test https://github.com/snyk-labs/nodejs-goof`
+`npx github:0xViccari/last-check https://github.com/snyk-labs/nodejs-goof`
 
 | Falha | Onde | Resultado |
 |---|---|---|
@@ -83,7 +83,7 @@ A diferença entre 10 e 11 é pequena demais para dizer que o roteiro novo acha 
 
 ## Juice Shop, da OWASP
 
-`npx github:0xViccari/security-test https://github.com/juice-shop/juice-shop`
+`npx github:0xViccari/last-check https://github.com/juice-shop/juice-shop`
 
 | Falha | Onde | Resultado |
 |---|---|---|
@@ -108,4 +108,4 @@ As regras de código da 1.14.0 rodaram em 18 projetos públicos sérios, mais de
 
 Ele pega o que está escrito numa linha ou perto dela. Quando o dado passa por outra função ou outro arquivo, ele não segue. Para isso existem o [Semgrep](https://github.com/semgrep/semgrep) e o [CodeQL](https://codeql.github.com). E nenhum leitor de código sabe se um cliente pode ver o pedido do outro no seu negócio: essa parte só um teste prova.
 
-Achou uma falha que ele devia pegar? [Conte aqui](https://github.com/0xViccari/security-test/issues/new?template=deixou-passar.yml).
+Achou uma falha que ele devia pegar? [Conte aqui](https://github.com/0xViccari/last-check/issues/new?template=deixou-passar.yml).

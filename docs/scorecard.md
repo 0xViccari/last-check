@@ -51,7 +51,7 @@ The gap between 10 and 11 is too small to say the new script finds more. The AI 
 
 ## OWASP NodeGoat
 
-`npx github:0xViccari/security-test https://github.com/OWASP/NodeGoat`
+`npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
 
 | Flaw | Where | Result |
 |---|---|---|
@@ -68,7 +68,7 @@ The gap between 10 and 11 is too small to say the new script finds more. The AI 
 
 ## Snyk nodejs-goof
 
-`npx github:0xViccari/security-test https://github.com/snyk-labs/nodejs-goof`
+`npx github:0xViccari/last-check https://github.com/snyk-labs/nodejs-goof`
 
 | Flaw | Where | Result |
 |---|---|---|
@@ -83,7 +83,7 @@ The gap between 10 and 11 is too small to say the new script finds more. The AI 
 
 ## OWASP Juice Shop
 
-`npx github:0xViccari/security-test https://github.com/juice-shop/juice-shop`
+`npx github:0xViccari/last-check https://github.com/juice-shop/juice-shop`
 
 | Flaw | Where | Result |
 |---|---|---|
@@ -108,4 +108,4 @@ The code rules in 1.14.0 ran on 18 serious public projects, over 69,000 files in
 
 It catches what is written on one line or close to it. When data goes through another function or another file, it does not follow. [Semgrep](https://github.com/semgrep/semgrep) and [CodeQL](https://codeql.github.com) exist for that. And no code scanner knows whether one customer may see another's order in your business: only a test proves that part.
 
-Found a flaw it should catch? [Tell us](https://github.com/0xViccari/security-test/issues/new?template=deixou-passar.yml).
+Found a flaw it should catch? [Tell us](https://github.com/0xViccari/last-check/issues/new?template=deixou-passar.yml).
