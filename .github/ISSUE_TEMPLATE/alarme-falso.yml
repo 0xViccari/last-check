@@ -16,3 +16,6 @@ body:
     id: porque
     attributes: { label: Por que está certo / Why it is fine }
     validations: { required: true }
+  - type: textarea
+    id: ia
+    attributes: { label: "O que sua IA respondeu (opcional) / What your AI said (optional)", description: "Cole aqui o que o Claude/ChatGPT disse sobre este achado. / Paste what Claude/ChatGPT said about this finding." }
