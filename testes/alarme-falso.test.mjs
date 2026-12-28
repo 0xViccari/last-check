@@ -12,6 +12,13 @@ async function olha(textos, op = {}) {
   return { itens: rel.itens, de: (id) => rel.itens.find((i) => i.id === id), tem: (re) => rel.itens.some((i) => re.test(i.id)) };
 }
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+
+test("search_path só é cobrado de função SECURITY DEFINER, e some quando ela o fixa", async () => {
+  const comum = await olha({ "supabase/migrations/1.sql": "create function public.soma(a int, b int) returns int language sql as $$ select a + b $$;" });
+  assert.equal(comum.de("funcao-search-path"), undefined);
+  const fixa = await olha({ "supabase/migrations/1.sql": "create function public.leitura(p uuid) returns int language plpgsql security definer set search_path = '' as $$ begin return (select 1); end; $$;" });
+  assert.equal(fixa.de("funcao-search-path"), undefined);
+});
 const cracha = (dados) => [b64({ alg: "HS256", typ: "JWT" }), b64(dados), "x9".repeat(22)].join(".");
 
 test("chave de demonstração do Supabase local é pública; a do projeto de verdade trava", async () => {

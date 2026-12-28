@@ -1,14 +1,43 @@
 {
   "name": "0xviccari-security-test",
-  "version": "1.21.1",
+  "version": "1.22.0",
   "description": "A última conferência antes de publicar: segredos, dependências, descuidos por tipo de projeto, site no ar e o teste que prova cada regra do negócio. Sem dependência.",
   "type": "module",
-  "bin": { "security-test": "security-test.mjs" },
-  "files": ["security-test.mjs", "lib", "SKILL.md"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test" },
-  "keywords": ["security", "seguranca", "pre-deploy", "vibe-coding", "claude-code", "supabase", "release", "secrets", "sast", "lovable", "cursor", "mcp", "lgpd", "accessibility", "seo"],
-  "repository": { "type": "git", "url": "git+https://github.com/0xViccari/security-test.git" },
+  "bin": {
+    "security-test": "security-test.mjs"
+  },
+  "files": [
+    "security-test.mjs",
+    "lib",
+    "SKILL.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "security",
+    "seguranca",
+    "pre-deploy",
+    "vibe-coding",
+    "claude-code",
+    "supabase",
+    "release",
+    "secrets",
+    "sast",
+    "lovable",
+    "cursor",
+    "mcp",
+    "lgpd",
+    "accessibility",
+    "seo"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xViccari/security-test.git"
+  },
   "homepage": "https://github.com/0xViccari/security-test",
   "author": "0xViccari",
   "license": "MIT"
