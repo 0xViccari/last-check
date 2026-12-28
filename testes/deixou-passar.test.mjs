@@ -74,6 +74,9 @@ const PARES = [
       `${FUNCAO("  update carteiras set saldo = saldo - p_valor where dono = p_de;")}revoke execute on function public.passa from public, anon, authenticated;`,
       FUNCAO("  insert into perfis(id) values (new.id); return new;", "", "trigger"),
       FUNCAO("  return (select count(*) from carteiras where dono = p_de);", "p_de uuid", "int")]],
+  ["funcao-search-path", "avisa", "supabase/migrations/3.sql", FUNCAO("  return (select count(*) from public.carteiras where dono = p_de);", "p_de uuid", "int"),
+    [FUNCAO("  return (select count(*) from public.carteiras where dono = p_de);", "p_de uuid", "int").replace("security definer as", "security definer set search_path = '' as"),
+      "create function public.conta(p_de uuid) returns int language sql as $$ select count(*) from public.carteiras where dono = p_de $$;"]],
   // segunda rodada
   ["cors-codigo", "trava", "server/index.js", "app.use(cors({ origin: (origin, cb) => cb(null, true), credentials: true }));",
     ["app.use(cors({ origin: (origin, cb) => cb(null, LISTA.includes(origin)), credentials: true }));", "app.use('/*', cors({ origin: (o) => (LISTA.includes(o) ? o : null), credentials: true }));", "app.use('/*', cors({ origin: (o) => o }));"]],

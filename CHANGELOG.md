@@ -1,5 +1,9 @@
 # Versões
 
+## 1.22.0
+
+- Nova regra de banco: função `SECURITY DEFINER` sem `set search_path` vira aviso (um esquema no caminho troca a tabela que a função usa). Inspirada no `supabase/splinter` (PostgreSQL License). Prova certa e errada em `testes/deixou-passar.test.mjs`.
+
 ## 1.21.1 (28/12/2026)
 
 **Na página, o teste voltou a terminar.** Desde a 1.18.0, no navegador, projeto que divide as rotas em vários arquivos parava no meio da conferência. No terminal e na Action nunca aconteceu. Agora um teste roda a conferência com as mesmas peças do navegador.
