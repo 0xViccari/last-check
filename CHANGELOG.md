@@ -171,7 +171,7 @@ As ideias vieram do [security-audit-skill](https://github.com/cloudflare/securit
 
 ## 1.8.0 (27/12/2026)
 
-**Teste sem instalar nada.** O mesmo motor agora roda no navegador, em [viccari.com.br/security-test](https://www.viccari.com.br/security-test): solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do aparelho. A montagem está em `web/`.
+**Teste sem instalar nada.** O mesmo motor agora roda no navegador, em [viccari.com.br/last-check](https://www.viccari.com.br/last-check): solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do aparelho. A montagem está em `web/`.
 
 - `exemplo` mostra a ferramenta numa loja com defeitos de propósito, sem precisar de projeto.
 - Cada problema grave diz, em português simples, o que um estranho faria com ele, e avisa quando só a pessoa pode resolver.

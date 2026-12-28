@@ -1,6 +1,6 @@
 # 0xViccari Last Check
 
-![MIT license](https://img.shields.io/badge/license-MIT-blue) ![zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen) ![your code stays here](https://img.shields.io/badge/your%20code-never%20leaves-success)
+[![Tests](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Release](https://img.shields.io/github/v/release/0xViccari/last-check?color=blue)](https://github.com/0xViccari/last-check/releases) [![MIT license](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen) [![Stars](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check/stargazers)
 
 **[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
 
@@ -10,7 +10,7 @@
 npx github:0xViccari/last-check
 ```
 
-Security only, no legal or search checks: add `--only=security`. Or [run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
+Security only, no legal or search checks: add `--only=security`. Or [run it in your browser](https://www.viccari.com.br/last-check) (page in Portuguese)
 
 <picture><source media="(max-width: 600px)" srcset="docs/example-mobile.svg"><img alt="Output on a shop with deliberate flaws" src="docs/example.svg"></picture>
 
