@@ -1,12 +1,22 @@
+<div align="center">
+
 # 0xViccari Last Check
 
-![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue) ![zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) ![seu código não sai daqui](https://img.shields.io/badge/seu%20c%C3%B3digo-n%C3%A3o%20sai%20daqui-success)
+**A última conferência antes de publicar o que você fez com IA.**
 
-**[English](README.en.md)** · Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua
+[![Testes](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Versão](https://img.shields.io/github/v/release/0xViccari/last-check?label=vers%C3%A3o&color=blue)](https://github.com/0xViccari/last-check/releases) [![Licença MIT](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) [![Estrelas](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check/stargazers)
+
+**[▶ Testar no navegador](https://www.viccari.com.br/last-check)** · **[English](README.en.md)**
+
+<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Exemplo do relatório do Last Check numa loja com falhas de propósito" src="docs/exemplo.svg" width="860"></picture></a>
+
+</div>
+
+**Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua**
 
 **Fez com IA? Teste antes de publicar.** Ele acha a chave vazada, o banco aberto e o preço que o cliente consegue mudar. Diz o que um estranho faria com cada um e como arrumar.
 
-### [Testar no navegador →](https://www.viccari.com.br/security-test)
+### [Testar no navegador →](https://www.viccari.com.br/last-check)
 
 Solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do seu aparelho. Ou, no terminal:
 
@@ -22,7 +32,7 @@ Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda numa loja co
 
 ## Comece pelo que você usa
 
-**Lovable, Bolt, v0.** Baixe o projeto em zip e solte na [página](https://www.viccari.com.br/security-test). O botão "Copiar para a minha IA" leva a lista pronta para ela consertar.
+**Lovable, Bolt, v0.** Baixe o projeto em zip e solte na [página](https://www.viccari.com.br/last-check). O botão "Copiar para a minha IA" leva a lista pronta para ela consertar.
 
 **Claude Code, Codex, Cursor.** Cole isto:
 
