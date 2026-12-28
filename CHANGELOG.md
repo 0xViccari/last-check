@@ -1,5 +1,9 @@
 # Versões
 
+## 1.21.1 (28/12/2026)
+
+**Na página, o teste voltou a terminar.** Desde a 1.18.0, no navegador, projeto que divide as rotas em vários arquivos parava no meio da conferência. No terminal e na Action nunca aconteceu. Agora um teste roda a conferência com as mesmas peças do navegador.
+
 ## 1.21.0 (28/12/2026)
 
 **Uma pessoa na conta da outra.** O erro não aparece testando sozinho: só quando duas pessoas usam o sistema juntas. Duas regras novas, que avisam:

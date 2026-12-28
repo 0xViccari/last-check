@@ -1,5 +1,8 @@
 // A conferência que roda no navegador: pasta, zip e link, com entrada torta e maldosa. Sem rede: o GitHub daqui é de mentira.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { linkDoGitHub, semPastaDeCima } from "../web/entrada.mjs";
@@ -24,6 +27,25 @@ function zip(arquivos, { comentario = "", mente, cru, senha } = {}) {
   f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(q, 8); f.writeUInt16LE(q, 10); f.writeUInt32LE(tam, 12); f.writeUInt32LE(onde, 16); f.writeUInt16LE(comentario.length, 20);
   return new File([Buffer.concat([...partes, ...indice, f, Buffer.from(comentario)])], "loja.zip");
 }
+
+// 28/12: os testes rodavam com o `path` do Node, e no navegador a página parava no meio com projeto que divide as rotas em arquivos.
+test("tudo que lib/ usa de path existe no navegador, com a mesma resposta", () => {
+  const pasta = new URL("../lib/", import.meta.url), usados = new Set(readdirSync(pasta).flatMap((f) => [...readFileSync(new URL(f, pasta), "utf8").matchAll(/\bpath\.posix\.(\w+)/g)].map((m) => m[1])));
+  assert.ok(usados.size >= 3);
+  for (const u of usados) assert.equal(typeof semNode.posix[u], "function", `path.posix.${u} falta em web/sem-node.mjs`);
+  for (const p of ["src/app.js", "app.js", "a/b/c.ts", "/a.js", "a/b/"]) assert.equal(semNode.posix.dirname(p), path.posix.dirname(p), p);
+  for (const p of [["src", "./rotas/a"], ["src/x", "../y.js"], [".", "./a"], ["a", "../../b"], ["", "a"]]) assert.equal(semNode.posix.join(...p), path.posix.join(...p), p.join(" + "));
+});
+
+test("com as peças do navegador, projeto com rotas em vários arquivos termina a conferência", () => {
+  const troca = `import { register } from "node:module"; register("data:text/javascript," + encodeURIComponent(\`export const resolve = (s, c, n) => ["node:fs", "node:path", "node:child_process"].includes(s) && !c.parentURL?.endsWith("sem-node.mjs") ? { url: ${JSON.stringify(new URL("../web/sem-node.mjs", import.meta.url).href)}, shortCircuit: true } : n(s, c);\`));`;
+  const roda = `const { trabalha } = await import(${JSON.stringify(new URL("../web/motor.mjs", import.meta.url).href)});
+    const a = (caminho, t) => ({ caminho, arquivo: new File([t], caminho.split("/").pop()) });
+    const r = await trabalha({ tipo: "pasta", semRede: true, arquivos: [a("loja/package.json", '{"dependencies":{"express":"5.1.0"}}'), a("loja/src/app.js", 'import express from "express"; import pedidos from "./rotas/pedidos.js"; const app = express(); app.use("/pedidos", pedidos); app.listen(3000);'), a("loja/src/rotas/pedidos.js", 'import { Router } from "express"; const r = Router(); r.get("/", (q, s) => s.json([])); r.post("/", (q, s) => s.json({})); export default r;')] });
+    console.log(JSON.stringify({ itens: r.itens.length }));`;
+  const r = spawnSync(process.execPath, ["--import", "data:text/javascript," + encodeURIComponent(troca), "--input-type=module", "-e", roda], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr); assert.ok(JSON.parse(r.stdout.trim().split("\n").at(-1)).itens > 3);
+});
 
 test("exemplo: três defeitos, e cada conserto tira um", async () => {
   const antes = await trabalha({ tipo: "exemplo", consertados: [] });
