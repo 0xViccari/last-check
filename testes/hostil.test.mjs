@@ -1,4 +1,5 @@
 // O site ou o repositório conferido pode ser malicioso. Ele não pode travar a ferramenta, escolher para onde ela vai, nem dar ordem à sua IA.
+import { automacao } from "../lib/automacao.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { achavel, achavelNoAr, analisaHtml } from "../lib/achavel.mjs";
@@ -54,7 +55,7 @@ test("página ou arquivo feito para travar é lido em pouco tempo", () => {
     const s = `<html>${p.repeat(TAM / p.length)}`, ini = Date.now();
     defeitos(s, { host: "a.com" }); analisaHtml(s);
     const p2 = projeto(Object.fromEntries(ARQUIVOS.map((f) => [f, s])));
-    for (const f of [codigo, regras, injecoes, privacidade, pagina, achavel]) f(p2, {}, new Relatorio(), { lista: [] });
+    for (const f of [codigo, regras, automacao, injecoes, privacidade, pagina, achavel]) f(p2, {}, new Relatorio(), { lista: [] });
     segredosEm(s);
     assert.ok(Date.now() - ini < 5000, `${JSON.stringify(p)}: ${Date.now() - ini} ms`);
   }
