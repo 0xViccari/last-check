@@ -33,7 +33,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.19.0
+- uses: 0xViccari/security-test@v1.20.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -71,6 +71,43 @@ npx github:0xViccari/security-test --mapa
 Ele lista cada endereço e ação do sistema e diz o que viu conferindo quem chama: login, assinatura, chave ou nada. Guarde o `security-test-mapa.json` no Git. Dali em diante, a rodada comum avisa quando **uma entrada nova abre** ou **uma perde a conferência que tinha**.
 
 Lê Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudflare, FastAPI, Flask, Django e Laravel. O mapa diz o que está escrito no código, não que está protegido.
+
+## O projeto já tem falhas
+
+Ninguém para tudo para consertar 40 avisos antigos. Guarde os de hoje e barre só o que for novo.
+
+```
+npx github:0xViccari/security-test --linha-de-base
+```
+
+Ponha o `security-test-base.json` no Git. Ele guarda onde está cada falha, nunca o trecho do código.
+
+- **O arquivo só encolhe.** Rodar de novo tira o que você resolveu e não põe nada. A sua IA não consegue calar uma falha nova repetindo o comando.
+- **Um pull request não perdoa a si mesmo.** Na Action, vale o arquivo do ramo de destino. Por isso o primeiro entra pelo ramo principal, ou num PR que fica vermelho e você aceita.
+- **Alguns nunca entram:** chave no código, golpe contra a sua IA e regra marcada como obrigatória sem teste.
+- **Nada some.** Toda rodada diz quantas antigas seguem abertas, e `--tudo` mostra quais.
+
+A conferência que olha o arquivo inteiro guarda o arquivo: uma segunda falha igual ali dentro não aparece como nova. Na injeção, cada linha conta.
+
+## Na aba Security do GitHub
+
+Cada achado vira um alerta com arquivo, linha e conserto, e o GitHub acompanha até sumir.
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v7
+    with: { fetch-depth: 0 }
+  - uses: 0xViccari/security-test@v1.20.0
+    with: { sarif: security-test.sarif }
+  - uses: github/codeql-action/upload-sarif@v4
+    if: always()
+    with: { sarif_file: security-test.sarif }
+```
+
+Em repositório privado, o GitHub pede o Code Security, que é pago. Sem ele, a Action continua marcando a linha no pull request.
 
 ## A regra que importa pede prova
 
@@ -143,6 +180,8 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 | `--provar` | roda os testes apontados |
 | `--tudo` | mostra também o que está certo |
 | `--diario[=arquivo]` | uma linha por rodada, sem o detalhe, e a diferença desde a última vez. Deixe fora do Git |
+| `--linha-de-base` | guarda as falhas de hoje e passa a travar só no que é novo |
+| `--sarif=arquivo` | o resultado para a aba Security do GitHub |
 | `--json=arquivo`, `--resumo=arquivo` | o resultado para outro programa, ou em Markdown |
 | `--offline`, `--sem-historico` | não usa a internet; pula o histórico do git |
 | `--lang=en` | em inglês |

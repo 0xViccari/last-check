@@ -1,5 +1,19 @@
 # Versões
 
+## 1.20.0 (28/12/2026)
+
+**`--linha-de-base`: projeto que já tem falhas passa a travar só no que é novo.** Ele guarda as de hoje em `security-test-base.json`, sem o trecho do código, e toda rodada diz quantas seguem abertas.
+
+- O arquivo só encolhe: rodar de novo tira o resolvido e nunca põe falha nova. É o que impede a IA de calar o aviso repetindo o comando.
+- Num pull request, vale o arquivo do ramo de destino. Quem abre a falha não consegue perdoá-la no mesmo PR.
+- Chave no código, golpe contra a IA e regra obrigatória sem teste nunca entram. Aviso que virou grave conta como novo, e falha publicada hoje num pacote antigo também.
+- Repositório baixado por link, exemplo e navegador ignoram o arquivo.
+
+**`--sarif`: o resultado na aba Security do GitHub**, com arquivo, linha, gravidade e conserto. Só o que é segurança. Na Action, use a entrada `sarif`.
+
+- O JSON ganhou `lugares`, com todos os lugares de cada achado. O texto continua mostrando cinco.
+- A anotação no pull request marca todos os lugares, não só os cinco do texto.
+
 ## 1.19.0 (27/12/2026)
 
 **A entrada que destoa das vizinhas.** Se quatro rotas do mesmo arquivo ou pasta conferem quem chama e a quinta, que muda dado, não confere, ela avisa. Nenhuma linha dessa rota parece errada sozinha.

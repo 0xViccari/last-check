@@ -12,12 +12,15 @@
  *
  *   npx github:0xViccari/security-test --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
- * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
+ *   npx github:0xViccari/security-test --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
+ *
+ * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { limpo, opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
+import { aplica, BASE, doDestino, encolhe, escreve, junta, le, menor, quantas, semOlhar } from "./lib/antigas.mjs";
 import { anotacoes } from "./lib/anotacoes.mjs";
 import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
@@ -30,6 +33,7 @@ import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
+import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
@@ -68,6 +72,9 @@ const aFundo = tem("a-fundo", "deep");
 if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const soMapa = tem("mapa", "map");
 if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+const guardaBase = tem("linha-de-base", "baseline"), parcial = tem("offline", "sem-rede", "sem-historico", "no-history") || !!valor("so", "only");
+if (guardaBase && (enderecos.length || ordem)) fim(t("--linha-de-base roda dentro da pasta do projeto, sem endereço junto.", "--baseline runs inside the project folder, with no address."), 2);
+if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--baseline needs the full check: drop --offline, --no-history and --only."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
 let cfg = exemplo ? exemplo.cfg : repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
@@ -98,14 +105,43 @@ if (soMapa) {
 }
 
 diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
-let arquivos = [];
+let arquivos = [], projeto, doCodigo = [], base = null; const recados = [];
 if (!soSite) {
   const proj = exemplo ? new ProjetoMemoria(exemplo.textos) : new Projeto(raiz);
   if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/security-test exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/security-test demo"), 2);
-  arquivos = proj.arquivos;
+  arquivos = proj.arquivos; projeto = proj;
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
   await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, soSeguranca: tem("so=seguranca", "only=security") });
+  // As falhas antigas. Repositório baixado e exemplo não passam por aqui: o arquivo que viesse neles perdoaria o que quisesse.
+  const arqBase = path.join(raiz, BASE), escrita = repo || exemplo || !fs.existsSync(arqBase) ? null : fs.readFileSync(arqBase, "utf8");
+  if (escrita !== null) {
+    base = le(escrita);
+    if (!base) recados.push(t(`Não consegui ler ${BASE}: tudo conta como novo.`, `Could not read ${BASE}: everything counts as new.`));
+    const ramo = guardaBase ? "" : process.env.GITHUB_BASE_REF, destino = base ? doDestino(raiz, ramo) : undefined;
+    if (base && ramo && destino === undefined) recados.push(t(`Não achei o ramo ${limpo(ramo)} para ler o ${BASE} de lá, então tudo conta como novo. Baixe com fetch-depth: 0.`, `Could not find the ${limpo(ramo)} branch to read its ${BASE}, so everything counts as new. Check out with fetch-depth: 0.`));
+        const la = destino ? le(destino) : null;
+    if (base && destino !== undefined && !la) recados.push(t(`O ramo de destino ainda não tem um ${BASE} que sirva, e um PR não perdoa a si mesmo: tudo conta como novo. Leia o arquivo e, se concordar, é você quem aceita o PR.`, `The target branch has no usable ${BASE} yet, and a PR cannot forgive itself: everything counts as new. Read the file and, if you agree, merging is your call.`));
+    if (base && ramo && !la) base = null;
+    if (la) { const antes = quantas(base).reduce((a, n) => a + n), fica = menor(base, la), perdeu = antes - quantas(fica).reduce((a, n) => a + n); if (perdeu) recados.push(t(`${perdeu} falha${perdeu === 1 ? "" : "s"} marcada${perdeu === 1 ? "" : "s"} como antiga${perdeu === 1 ? "" : "s"} aqui não est${perdeu === 1 ? "á" : "ão"} no ramo de destino. Vale o arquivo de lá.`, `${perdeu} finding${perdeu === 1 ? "" : "s"} marked as old here ${perdeu === 1 ? "is" : "are"} not on the target branch. The file over there is the one that counts.`)); base = fica; }
+  }
+  if (guardaBase) {
+    if (escrita !== null && !base) fim(t(`Não consegui ler ${BASE}. Apague o arquivo e rode de novo para começar outro.`, `Could not read ${BASE}. Delete it and run again to start over.`), 2);
+    const hoje = junta(rel.itens, proj), fica = base ? encolhe(base, hoje, semOlhar(rel.itens)) : hoje, [tr, av] = quantas(fica);
+    fs.writeFileSync(arqBase, escreve(fica, VERSAO));
+    const resto = aplica(rel.itens, fica, proj).itens.filter((i) => i.nivel === "trava");
+    if (base) { const saiu = quantas(base).reduce((a, n) => a + n) - tr - av; diz(t(`\nSaíram ${saiu} resolvidas. Continuam ${tr + av} antigas, ${tr} delas graves.`, `\n${saiu} fixed and removed. ${tr + av} old ones remain, ${tr} of them blocking.`)); }
+    else { diz(t(`\nGuardei ${tr + av} falhas de hoje em ${BASE}, ${tr} delas graves:`, `\nSaved today's ${tr + av} findings to ${BASE}, ${tr} of them blocking:`)); for (const i of agrupa(aplica(rel.itens, fica, proj).itens.filter((x) => x.era === "trava"))) diz(`  ${tinta("33", "·")} ${i.item}${i.detalhe ? `: ${i.detalhe}` : ""}`); }
+    if (resto.length) { diz(`\n${tinta("31", t("Isto continua travando:", "These still block:"))}`); for (const i of agrupa(resto)) diz(`  ${tinta("31", "✕")} ${i.item}${i.detalhe ? `: ${i.detalhe}` : ""}`); diz(tinta("2", base ? t("Falha nova não entra na linha de base. Resolva, ou aceite uma a uma, com o motivo, em security-test.json.", "New findings never enter the baseline. Fix them, or accept them one by one, with a reason, in security-test.json.") : t("Chave no código, golpe contra a sua IA e teste que falta nunca entram na linha de base.", "Keys in the code, attacks on your AI and missing proofs never enter the baseline."))); }
+    diz(tinta("2", `\n${t(`Ponha ${BASE} no Git. Daqui em diante a conferência trava só no que for novo. Guardar não resolve: as antigas seguem abertas.`, `Commit ${BASE}. From now on the check blocks only what is new. Saving is not fixing: the old ones are still open.`)}`));
+    process.exit(resto.length ? 1 : 0);
+  }
+  if (base) {
+    const r = aplica(rel.itens, base, proj); rel.itens = r.itens;
+    if (r.sobrou && !parcial && !semOlhar(r.itens).size) recados.push(t(`${r.sobrou} da linha de base já não aparece${r.sobrou === 1 ? "" : "m"}. Rode --linha-de-base para tirar do arquivo, assim não volta${r.sobrou === 1 ? "" : "m"} sem aviso.`, `${r.sobrou} baseline finding${r.sobrou === 1 ? " is" : "s are"} gone. Run --baseline to drop ${r.sobrou === 1 ? "it" : "them"} from the file, so ${r.sobrou === 1 ? "it" : "they"} cannot come back unnoticed.`));
+    if (base.versao !== VERSAO && rel.conta("trava")) recados.push(t(`A linha de base foi guardada na versão ${base.versao}, e esta é a ${VERSAO}: uma regra nova pode estar acusando código antigo.`, `The baseline was saved by version ${base.versao} and this is ${VERSAO}: a new rule may be flagging old code.`));
+  }
+  doCodigo = [...rel.itens];
 }
 let deixou = 0;
 if (!soSite && !repo && !exemplo) {
@@ -119,23 +155,26 @@ if (!soSite && !repo && !exemplo) {
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
 
-const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
+const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕"), antiga: tinta("2", "·") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
 for (const g of grupos) {
+  if (!tem("tudo", "all") && rel.itens.every((x) => x.grupo !== g || x.nivel === "antiga")) continue;
   diz(`\n${tinta("1", g)}`);
   const doGrupo = agrupa(rel.itens.filter((x) => x.grupo === g)), certos = doGrupo.filter((x) => x.nivel === "ok");
   // O que está certo vira uma linha: quem lê precisa ver primeiro o que falta.
   if (certos.length > 1 && !tem("tudo", "all")) diz(`  ${marca.ok} ${tinta("2", t(`${certos.length} conferidos e certos`, `${certos.length} checked and fine`))}`);
   for (const i of doGrupo) {
-    if (i.nivel === "ok" && certos.length > 1 && !tem("tudo", "all")) continue;
+    if ((i.nivel === "antiga" || (i.nivel === "ok" && certos.length > 1)) && !tem("tudo", "all")) continue;
     diz(`  ${marca[i.nivel]} ${i.item}${i.detalhe ? tinta(i.nivel === "ok" ? "2" : "0", `: ${i.detalhe}`) : ""}`);
     if (i.risco) diz(`      ${i.risco}`);
     if (i.conserto) diz(tinta("2", `      ${i.conserto}`));
   }
 }
-const linhas = agrupa(rel.itens), [trava, avisa, ok] = ["trava", "avisa", "ok"].map((n) => linhas.filter((i) => i.nivel === n).length);
-const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok") }; // no JSON e no diário vai cada item, então a conta também é por item
+const linhas = agrupa(rel.itens), [trava, avisa, ok, antigas] = ["trava", "avisa", "ok", "antiga"].map((n) => linhas.filter((i) => i.nivel === n).length);
+const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok"), ...(base ? { antiga: rel.conta("antiga") } : {}) }; // no JSON e no diário vai cada item, então a conta também é por item
 const vereda = veredito(rel.itens, deFora);
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
+if (antigas) { const graves = linhas.filter((i) => i.era === "trava").length; diz(t(`Antigas, ainda abertas: ${antigas}${graves ? ` (${graves} grave${graves === 1 ? "" : "s"})` : ""}. Veja com --tudo.`, `Old, still open: ${antigas}${graves ? ` (${graves} blocking)` : ""}. List them with --all.`)); }
+for (const r of recados) diz(tinta("33", r));
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
@@ -151,14 +190,17 @@ if (tem("diario", "log") || valor("diario", "log")) {
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
 }
 if (tem("ia", "ai") || valor("ia", "ai")) {
-  const texto = paraIa(nome, rel.itens), arq = valor("ia", "ai");
+  const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens), arq = valor("ia", "ai");
   if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, noAr: deFora }));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
-if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, vereda }));
-if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, valor("pasta", "dir"))) diz(a);
+if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, antigas, vereda, recados }));
+// O GitHub conta os caminhos a partir da raiz do repositório, que na Action é a pasta de onde se roda.
+const rumo = path.relative(process.cwd(), raiz), daqui = repo || rumo.startsWith("..") || path.isAbsolute(rumo) ? "" : rumo;
+if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: daqui })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
+if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, daqui)) diz(a);
 process.exitCode = trava ? 1 : 0;
