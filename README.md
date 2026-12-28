@@ -4,7 +4,7 @@
 
 **A última conferência antes de publicar o que você fez com IA.**
 
-[![Testes](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Versão](https://img.shields.io/github/v/release/0xViccari/last-check?label=vers%C3%A3o&color=blue)](https://github.com/0xViccari/last-check/releases) [![Licença MIT](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![Zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) [![Estrelas](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check)
+[![Testes](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Versão](docs/selos/versao.svg)](https://github.com/0xViccari/last-check/releases) [![Licença MIT](docs/selos/licenca.svg)](LICENSE) ![Zero dependências](docs/selos/dependencias.svg)
 
 **[▶ Testar no navegador](https://www.viccari.com.br/last-check)** · **[English](README.en.md)**
 

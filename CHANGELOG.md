@@ -4,6 +4,7 @@
 
 - **Função numa linha só:** a busca por injeção lia linha por linha e perdia o erro quando a função inteira estava numa linha. Agora ela separa comando por comando.
 - **Rota de admin aberta:** no Next, uma rota dentro de `api/admin` que não pergunta nada a ninguém (nem login, nem cargo, nem chave) passava calada. Agora avisa. Se o site confere no `middleware`, ou se a rota passa por uma função que confere, não acusa.
+- **Selos do README:** versão e licença apareciam como "invalid" quando o serviço de fora falhava. Agora são desenhados aqui, e um teste cobra a versão.
 
 ## 2.0.1
 
