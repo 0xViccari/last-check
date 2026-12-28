@@ -1,5 +1,25 @@
 # Versões
 
+## 2.2.0
+
+**As automações do GitHub.** Em 2026 trocaram o código do Trivy e de outras ações muito usadas por um que copiava chaves. Quem usava `@v1` baixou sem saber. Cada conferência tem o par certo, que não pode ser acusado, em `testes/automacao.test.mjs`.
+
+- **Ação com falha conhecida (trava):** pergunta à base pública o nome de cada ação e compara com a versão que você usa. Vai só o nome. Três foram invadidas, o GitHub bloqueou e a base não tem a ficha: essas ela acusa até sem internet.
+- **Ação de terceiro que pode mudar sozinha:** só no trabalho que tem chave ou permissão de escrita, e só se o projeto ainda não tem o arquivo de trava que o GitHub lançou em outubro.
+- **Código de estranho com as suas chaves (trava):** agora vê também `gh pr checkout`, comentário de issue e a automação que começa depois de outra (`workflow_run`). Se ela confere quem pediu, não acusa.
+- **Automação de PR que parou:** o `actions/checkout` passou a recusar o código de um PR de fora, e o GitHub bloqueou o gatilho em repositório público. A ferramenta diz qual das suas parou. Conferido versão por versão.
+- **Condição que sempre dá sim:** `if: ${{ a }} && b` vira uma frase, e frase é sempre verdadeira.
+- **E mais:** senha escrita na automação (trava), mensagem de commit virando comando, `toJSON(secrets)`, `secrets: inherit` para a automação de outra pessoa, robô reconhecido por `github.actor`, `contains()` que aceita um pedaço do nome e o modo antigo de comandos.
+
+**O que ela dizia errado e foi corrigido:**
+
+- Arquivo salvo no Windows escapava da regra do título de issue: a quebra de linha é outra.
+- `echo "Issue #${{ número }}: ${{ título }}"` escapava: o `#` no meio do texto era lido como comentário.
+- Título de issue dentro de `contains(...)` ou de uma comparação era acusado. O resultado é sim ou não, e isso não vira comando.
+- Em `pull_request` comum o GitHub já tira as chaves de quem é de fora: agora avisa, em vez de travar.
+
+Medido em 868 automações de 37 projetos conhecidos, como React, Next, Astro e Playwright: 12 acusações, lidas uma por uma. Inspirado no [zizmor](https://github.com/zizmorcore/zizmor) (MIT), sem código copiado. Para a varredura completa de Actions, ele continua sendo a referência.
+
 ## 2.1.0
 
 **Dez conferências novas**, todas do que a IA costuma deixar para trás. Cada uma tem o par certo, que não pode ser acusado, em `testes/lote-do-relatorio.test.mjs`.

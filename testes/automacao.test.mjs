@@ -30,10 +30,19 @@ const PARES = [
   ["ci-alvo", "trava", passo("pull_request_target", `- uses: actions/checkout@${SHA} # v5.0.1`, "  with:", "    ref: ${{ github.head_ref }}"), passo("pull_request_target", "- if: github.event.pull_request.head.repo.full_name == github.repository", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-recusa", "avisa", passo("pull_request_target", "- uses: actions/checkout@v4", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- uses: actions/checkout@v4")],
   ["ci-recusa", "avisa", passo("pull_request_target", `- uses: actions/checkout@${SHA} # v5.1.0`, "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request", "- uses: actions/checkout@v4")],
+  // Só buscar o PR para comparar não roda nada; escrever o nome de quem pediu não confere nada.
+  ["ci-alvo", "trava", passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git checkout pr && npm test"), passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git diff main..pr --stat")],
+  ["ci-alvo", "trava", passo("pull_request_target", "- run: echo \"PR de ${{ github.actor }}\"", "- uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- if: github.actor == 'fulana'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
+  ["ci-alvo", "trava", passo("issue_comment", "- uses: actions/checkout@v7", "  with:", "    ref: refs/pull/${{ github.event.issue.number }}/merge"), passo("[pull_request, issue_comment]", "- if: github.event_name == 'pull_request'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
+  // `#` dentro de um bloco ou de aspas é texto; `script` dentro de `env:` é nome de variável
+  ["ci-texto", "trava", passo("issues", "- run: |", "    echo \"Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}\""), passo("issues", "- env:", "    script: ${{ github.event.issue.title }}", "    run: ${{ github.event.issue.title }}", "  run: echo \"$script\"")],
+  ["ci-texto", "trava", passo("issues", "- run: \"echo '#1 ${{ github.event.issue.title }}'\""), passo("issues", "- run: echo ${{ contains(github.event.issue.title, 'fix(api)') }} ${{ contains(fromJSON('[\"a\"]'), github.event.issue.title) }}")],
   // Senha, condição, chaves
   ["ci-senha", "trava", "on: push\njobs:\n  a:\n    container:\n      image: x/y:1\n      credentials:\n        username: eu\n        password: troque123\n", "on: push\njobs:\n  a:\n    container:\n      image: x/y:1\n      credentials:\n        username: eu\n        password: ${{ secrets.SENHA }}\n    env:\n      password: nome-do-campo\n"],
   ["ci-condicao", "avisa", passo("push", "- if: ${{ github.ref == 'refs/heads/main' }} && success()", "  run: date"), passo("push", "- if: ${{ github.ref == 'refs/heads/main' && success() }}", "  run: date")],
-  ["ci-condicao", "avisa", passo("push", "- if: |", "    ${{ github.ref == 'refs/heads/main' }}", "  run: date"), passo("push", "- if: |", "    github.ref == 'refs/heads/main' &&", "    success()", "  run: date", "- if: >-", "    ${{ github.ref == 'x' }}", "  run: date", "- if: \"${{ always() }}\"", "  run: date", "- if: &regra ${{ github.ref == 'x' }}", "  run: date", "- if: *regra", "  run: date", "- if: >", "    ${{ github.ref == 'x' }}", "  run: date")],
+  ["ci-condicao", "avisa", passo("push", "- if: |", "    ${{ github.ref == 'refs/heads/main' }}", "  run: date"), passo("push", "- if: |", "    github.ref == 'refs/heads/main' &&", "    success()", "  run: date", "- if: >-", "    ${{ github.ref == 'x' }}", "  run: date", "- if: \"${{ always() }}\"", "  run: date", "- if: &regra ${{ github.ref == 'x' }}", "  run: date", "- if: *regra", "  run: date", "- if: >", "    ${{ github.ref == 'x' }}", "  run: date", "- if: ${{ contains(fromJSON('{\"a\":{\"b\":1}}'), 'x') }}", "  run: date")],
+  ["ci-condicao", "avisa", passo("push", "- if: steps.x.outputs.y == '${{ matrix.z }}'", "  run: date"), passo("push", "- if: steps.x.outputs.y == matrix.z", "  run: date")],
+  ["ci-texto", "trava", passo("issues", "- run: echo \"${{ format('{0}!', github.event.issue.title) }}\""), passo("issues", "- run: echo \"${{ format('{0}!', github.event.issue.number) }}\"")],
   ["ci-contem", "avisa", passo("push", "- if: contains('refs/heads/main refs/heads/develop', github.ref)", "  run: date"), passo("push", "- if: contains(fromJSON('[\"refs/heads/main\"]'), github.ref)", "  run: date", "- if: contains(github.ref, 'release')", "  run: date")],
   ["ci-chaves", "avisa", passo("push", "- run: ./x", "  env:", "    TUDO: ${{ toJSON(secrets) }}"), passo("push", "- run: ./x", "  env:", "    UMA: ${{ secrets.UMA }}", "    MAPA: ${{ toJSON(matrix) }}")],
   ["ci-robo", "avisa", passo("pull_request_target", "- if: github.actor == 'dependabot[bot]'", "  run: gh pr merge --auto 1"), passo("pull_request_target", "- if: github.event.pull_request.user.login == 'dependabot[bot]'", "  run: gh pr merge --auto 1")],
@@ -63,7 +72,8 @@ test("o arquivo de trava do GitHub resolve a etiqueta, e a ação do próprio do
   const ruim = PARES.find(([id]) => id === "ci-etiqueta")[2], trava = "version: 'v0.0.3'\nworkflows:\n  .github/workflows/a.yml:\n    - alguem/publica@v2\n";
   assert.equal(nivel(roda({ [A]: ruim, ".github/workflows/actions.lock": trava }), "ci-etiqueta"), undefined);
   assert.equal(nivel(roda({ [A]: ruim, ".github/workflows/actions.lock": trava.replace("a.yml", "outra.yml") }), "ci-etiqueta"), "avisa");
-  assert.equal(nivel(roda({ [A]: ruim, "package.json": '{"repository":"https://github.com/Alguem/loja"}' }), "ci-etiqueta"), undefined);
+  for (const r of ['"https://github.com/Alguem/loja"', '"github:alguem/loja"', '"alguem/loja"', '{"type":"git","url":"git+https://github.com/alguem/loja.git"}']) assert.equal(nivel(roda({ [A]: ruim, "package.json": `{"repository":${r}}` }), "ci-etiqueta"), undefined, r);
+  assert.equal(nivel(roda({ [A]: ruim, "package.json": '{"repository":"github:outra/loja"}' }), "ci-etiqueta"), "avisa");
   assert.equal(codigoDeEstranho("on: push\n"), null);
 });
 
@@ -72,6 +82,26 @@ test("fluxo chamado por outro vale pelo gatilho de quem chama", () => {
   assert.equal(nivel(roda({ [A]: dentro, [B]: chama("pull_request_target") }), "ci-texto"), "trava");
   assert.equal(nivel(roda({ [A]: dentro, [B]: chama("pull_request") }), "ci-texto"), "avisa");
   assert.equal(nivel(roda({ [A]: dentro.replace("- run: echo", `- uses: ./${A}\n      - run: echo`) }), "ci-texto"), "avisa");
+});
+
+test("automação que começa depois de outra só pesa se a outra roda em pull request", () => {
+  const depois = (ref) => `on:\n  workflow_run:\n    workflows: ["Testes", Outra]\n    types: [completed]\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@${ref}\n        with:\n          ref: \${{ github.event.workflow_run.head_sha }}\n`;
+  const antes = (g) => `name: Testes\non: ${g}\njobs: {}\n`, B = ".github/workflows/b.yml", diz = (a, b) => nivel(roda({ [A]: a, [B]: b }), "ci-alvo");
+  assert.equal(diz(depois("v4.2.2"), antes("[push, pull_request]")), "trava");
+  assert.equal(diz(depois("v4.2.2"), antes("push")), "ok");
+  assert.equal(diz(depois("v4"), antes("pull_request")), "ok"); // o checkout recusa sozinho
+  assert.equal(diz(depois("v4.2.2").replace("    steps:", "    if: github.event.workflow_run.event == 'push'\n    steps:"), antes("pull_request")), "ok");
+});
+
+test("etiqueta só pesa no trabalho que tem chave, e o cofre inteiro não vai para a casa dos outros", () => {
+  const dois = "on: push\njobs:\n  limpa:\n    steps:\n      - uses: alguem/lint@v2\n  publica:\n    steps:\n      - run: ./x\n        env:\n          K: ${{ secrets.NPM }}\n";
+  assert.equal(nivel(roda(dois), "ci-etiqueta"), undefined);
+  assert.equal(nivel(roda(dois.replace("on: push\n", "on: push\nenv:\n  K: ${{ secrets.NPM }}\n")), "ci-etiqueta"), "avisa");
+  assert.equal(nivel(roda(dois.replace("on: push\n", "on: push\npermissions:\n  contents: write\n").replace("  limpa:\n", "  limpa:\n    permissions:\n      contents: read\n")), "ci-etiqueta"), undefined);
+  const chama = (de) => `on: push\njobs:\n  b:\n    uses: ${de}/fluxos/.github/workflows/x.yml@${SHA}\n    secrets: inherit\n`, pk = { "package.json": '{"repository":"minha/loja"}' };
+  assert.equal(nivel(roda({ [A]: chama("outra"), ...pk }), "ci-chaves"), "avisa");
+  assert.equal(nivel(roda({ [A]: chama("minha"), ...pk }), "ci-chaves"), undefined);
+  assert.equal(nivel(roda(chama("outra")), "ci-chaves"), undefined); // sem saber de quem é o projeto, não acusa
 });
 
 test("lê a versão da etiqueta e a do comentário ao lado do commit", () => {

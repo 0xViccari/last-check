@@ -29,7 +29,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.1.0
+- uses: 0xViccari/last-check@v2.2.0
   with: { lang: en }
 ```
 
@@ -97,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.1.0
+  - uses: 0xViccari/last-check@v2.2.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -160,7 +160,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | **Desktop** | Electron with Node access, no isolation or no web security; Tauri without a policy |
 | **Browser extensions** | Access to every site, `unsafe-eval` |
 | **Server** | Django and Flask debug, certificate checks turned off, `phpinfo()`, keys baked into Docker images, Docker databases open to the internet, Next optimizing images from any site |
-| **GitHub Actions** | Strangers' code running with your secrets, issue titles becoming commands, third-party actions with no fixed version |
+| **GitHub Actions** | Strangers' code running with your secrets, issue titles or commit messages becoming commands, hijacked actions or ones with a known hole, third-party actions that can change by themselves, conditions that are always true, typed passwords, every key handed to one step |
 | **Install** | A project that downloads and runs something hidden during `npm install` |
 | **Live site** | https, certificate about to expire, headers, login cookie, CORS, internal files that open (`.env`, `.git`, database dumps), open panels, keys in the code browsers download, broken links, made-up addresses that open, link preview image, SPF and DMARC, abandoned subdomains |
 | **Business rules** | Data owner, admin, login attempts, payment events, price, coupons, uploads, AI, personal data |
@@ -193,6 +193,6 @@ Exits with `1` when something blocks.
 - It does not know every kind of secret. [Gitleaks](https://github.com/gitleaks/gitleaks) knows far more; this one keeps formats that almost never raise a false alarm.
 - It never attacks what is live.
 
-**What leaves my machine?** Package names and versions, sent to the open database [osv.dev](https://osv.dev). In the terminal, the name of any package not yet in your lockfile also goes to npm or PyPI, to learn whether it exists. When it checks a live site, it also asks public DNS about that domain. With `--offline`, nothing. **Does it print the key it found?** Never: only the service, the file and the commit. **False alarm?** [Tell us](https://github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml), without the key. It counts as a bug.
+**What leaves my machine?** Package names and versions, and the names of the GitHub actions you use, sent to the open database [osv.dev](https://osv.dev). In the terminal, the name of any package not yet in your lockfile also goes to npm or PyPI, to learn whether it exists. When it checks a live site, it also asks public DNS about that domain. With `--offline`, nothing. **Does it print the key it found?** Never: only the service, the file and the commit. **False alarm?** [Tell us](https://github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml), without the key. It counts as a bug.
 
 Made by [0xViccari](https://www.viccari.com.br), author of [AFK](https://afk.ia.br). MIT. [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
