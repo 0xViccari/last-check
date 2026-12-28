@@ -78,7 +78,7 @@ npx github:0xViccari/security-test --baseline
 Commit `security-test-base.json`. It records where each finding is, never the code itself.
 
 - **The file only shrinks.** Running it again removes what you fixed and adds nothing. Your AI cannot silence a new finding by repeating the command.
-- **A pull request cannot forgive itself.** In the Action, the target branch's file is the one that counts.
+- **A pull request cannot forgive itself.** In the Action, the target branch's file is the one that counts. So the first one goes in through the main branch, or in a red PR that you choose to merge.
 - **Some never get in:** keys in the code, attacks on your AI, and rules marked as required with no test.
 - **Nothing disappears.** Every run says how many old ones are still open, and `--all` lists them.
 

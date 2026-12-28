@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { aplica, BASE, encolhe, junta, le, quantas, semOlhar } from "../lib/antigas.mjs";
+import { aplica, BASE, encolhe, junta, le, lugar, quantas, semOlhar } from "../lib/antigas.mjs";
 import { chave as CHAVES, projeto } from "./ajuda.mjs";
 
 const CLI = fileURLToPath(new URL("../security-test.mjs", import.meta.url));
@@ -17,6 +17,8 @@ function guarda(p) {
   const r = spawnSync(process.execPath, [CLI, `--pasta=${p.raiz}`, "--linha-de-base", "--lang=pt"], { encoding: "utf8", timeout: 60_000 });
   return { codigo: r.status, texto: r.stdout + r.stderr };
 }
+
+const guardaDeNovo = (p) => { fs.rmSync(path.join(p.raiz, BASE)); guarda(p); };
 
 test("antiga não trava; a linha pode mudar de lugar; a nova no mesmo arquivo trava", () => {
   const p = projeto({ "package.json": PACOTE, "api/busca.js": ruim("produtos") });
@@ -103,7 +105,13 @@ test("pull request não perdoa a si mesmo: vale o arquivo do ramo de destino", (
     assert.equal(r.codigo, 1);
     assert.match(r.texto, /não est(?:á|ão) no ramo de destino/);
     assert.equal(r.itens.filter((i) => i.nivel === "trava").length, 1);
-    assert.match(noPr("nao-existe").texto, /Não consegui comparar/);
+    // Sem o ramo de destino, ou com ele sem arquivo que sirva, nada é perdoado.
+    const semRamo = noPr("nao-existe"); assert.equal(semRamo.codigo, 1); assert.match(semRamo.texto, /Não achei o ramo/);
+    for (const conteudo of [null, "{quebrado"]) {
+      p.git("checkout", "-q", "--orphan", conteudo ? "torto" : "vazio"); if (conteudo) p.poe({ [BASE]: conteudo }); else p.git("rm", "-q", "--cached", BASE);
+      if (conteudo) p.git("add", BASE); p.git("commit", "-q", "-m", "x"); p.git("update-ref", "refs/remotes/origin/alvo", "HEAD"); if (!conteudo) p.git("add", BASE); else guardaDeNovo(p);
+      const r2 = noPr("alvo"); assert.equal(r2.codigo, 1, r2.texto); assert.match(r2.texto, /não perdoa a si mesmo/);
+    }
   } finally { p.fim(); }
 });
 
@@ -127,6 +135,53 @@ test("o que não deu para conferir não sai da base", () => {
   assert.deepEqual(quantas(encolhe(base, junta([], proj), semOlhar([]))), [0, 0]);
   const outra = [{ ...dep[0], lugares: [...dep[0].lugares, { onde: "package-lock.json", chave: "a GHSA-2" }] }];
   assert.equal(aplica(outra, base, proj).itens[0].nivel, "trava", "falha publicada hoje num pacote antigo é nova");
+});
+
+test("consulta de várias linhas: a que entra no lugar da antiga é nova", () => {
+  const em = (n, sql) => `export async function ${n}(req) {\n  const q = req.query.q;\n  const sql = \`\n    ${sql}\n  \`;\n  return db.query(sql);\n}\n`;
+  const p = projeto({ "package.json": PACOTE, "api/x.js": em("a", "SELECT * FROM produtos WHERE nome = '${q}'") });
+  try {
+    assert.equal(guarda(p).codigo, 0); assert.equal(p.roda().codigo, 0);
+    p.poe({ "api/x.js": em("b", "DELETE FROM contas WHERE id = '${q}'") });
+    assert.equal(p.roda().codigo, 1);
+  } finally { p.fim(); }
+});
+
+test("falha nova a três linhas da antiga não se esconde nela", () => {
+  const velha = "  const r = await db.query(\"select * from produtos where nome = '\" + req.query.q + \"'\");\n";
+  const p = projeto({ "package.json": PACOTE, "api/x.js": `export async function a(req, res) {\n${velha}  res.json(r);\n}\n` });
+  try {
+    guarda(p);
+    p.poe({ "api/x.js": `export async function a(req, res) {\n${velha}\n  const n = req.query.n;\n  const s = await db("t").whereRaw("x = '" + n + "'");\n  res.json(r, s);\n}\n` });
+    const r = p.roda();
+    assert.equal(r.codigo, 1, r.texto);
+    assert.equal(r.itens.filter((i) => i.nivel === "trava").length, 1);
+  } finally { p.fim(); }
+});
+
+test("clone raso não dá por resolvido o que está no histórico", () => {
+  const p = projeto({ "package.json": PACOTE, "velho.js": `const k = "${CHAVES.stripe}";\n`, "novo.js": "1;\n" }), raso = fs.mkdtempSync(path.join(path.dirname(p.raiz), "sectest-raso-"));
+  try {
+    p.poe({ "novo.js": `const k = "${CHAVES.github}";\n` }); p.git("rm", "-q", "velho.js"); p.grava("dois"); p.git("rm", "-q", "novo.js"); p.grava("tres");
+    guarda(p); p.grava("base");
+    const antes = texto(p);
+    assert.match(antes, /segredo-historico · velho\.js/);
+    p.git("clone", "-q", "--depth=3", `file://${p.raiz.replace(/^(?=[a-z]:)/i, "/").replaceAll(path.sep, "/")}`, raso);
+    const r = spawnSync(process.execPath, [CLI, `--pasta=${raso}`, "--linha-de-base", "--lang=pt"], { encoding: "utf8" });
+    assert.match(fs.readFileSync(path.join(raso, BASE), "utf8"), /segredo-historico · velho\.js/, r.stdout + r.stderr);
+  } finally { p.fim(); fs.rmSync(raso, { recursive: true, force: true }); }
+});
+
+test("chave escrita de outros jeitos também não entra; arquivo chamado a:99 não vira a linha 99 de outro", () => {
+  const p = projeto({ "package.json": PACOTE, Dockerfile: "FROM node:24\nENV API_KEY=supersecreto12345\n" });
+  try { const g = guarda(p); assert.equal(g.codigo, 1, g.texto); assert.ok(!/docker-chave/.test(texto(p))); } finally { p.fim(); }
+  assert.deepEqual(lugar("a:99", { arquivos: ["a", "a:99"] }), { arquivo: "a:99", linha: 0 });
+});
+
+test("um arquivo de pacotes sem resposta não segura o resolvido do outro", () => {
+  const proj = { arquivos: [], le: () => "" }, dep = (f) => ({ id: `dep:${f}`, nivel: "trava", item: "x", detalhe: "", lugares: [{ onde: f, chave: "p GHSA-1" }] });
+  const hoje = [{ id: "dep:b/package-lock.json", nivel: "avisa", item: "x", detalhe: "", incompleto: true }];
+  assert.deepEqual([...encolhe(junta([dep("a/package-lock.json"), dep("b/package-lock.json")], proj), junta([], proj), semOlhar(hoje)).trava.keys()], ["dep · b/package-lock.json · p GHSA-1"]);
 });
 
 test("não roda pela metade, e o exemplo ignora o arquivo", () => {

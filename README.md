@@ -83,7 +83,7 @@ npx github:0xViccari/security-test --linha-de-base
 Ponha o `security-test-base.json` no Git. Ele guarda onde está cada falha, nunca o trecho do código.
 
 - **O arquivo só encolhe.** Rodar de novo tira o que você resolveu e não põe nada. A sua IA não consegue calar uma falha nova repetindo o comando.
-- **Um pull request não perdoa a si mesmo.** Na Action, vale o arquivo do ramo de destino.
+- **Um pull request não perdoa a si mesmo.** Na Action, vale o arquivo do ramo de destino. Por isso o primeiro entra pelo ramo principal, ou num PR que fica vermelho e você aceita.
 - **Alguns nunca entram:** chave no código, golpe contra a sua IA e regra marcada como obrigatória sem teste.
 - **Nada some.** Toda rodada diz quantas antigas seguem abertas, e `--tudo` mostra quais.
 

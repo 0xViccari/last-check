@@ -119,9 +119,10 @@ if (!soSite) {
     base = le(escrita);
     if (!base) recados.push(t(`Não consegui ler ${BASE}: tudo conta como novo.`, `Could not read ${BASE}: everything counts as new.`));
     const ramo = process.env.GITHUB_BASE_REF, destino = base ? doDestino(raiz, ramo) : undefined;
-    if (base && ramo && destino === undefined) recados.push(t(`Não consegui comparar ${BASE} com o do ramo ${limpo(ramo)}. Se este PR mexe nesse arquivo, leia a mudança antes de aceitar.`, `Could not compare ${BASE} with the one on ${limpo(ramo)}. If this PR touches that file, read the change before accepting.`));
-    if (destino === null) recados.push(t(`${BASE} é novo neste PR e deixa passar ${quantas(base)[0]} que travariam. Leia antes de aceitar.`, `${BASE} is new in this PR and lets ${quantas(base)[0]} blocking findings through. Read it before accepting.`));
-    const la = destino ? le(destino) : null;
+    if (base && ramo && destino === undefined) recados.push(t(`Não achei o ramo ${limpo(ramo)} para ler o ${BASE} de lá, então tudo conta como novo. Baixe com fetch-depth: 0.`, `Could not find the ${limpo(ramo)} branch to read its ${BASE}, so everything counts as new. Check out with fetch-depth: 0.`));
+        const la = destino ? le(destino) : null;
+    if (base && destino !== undefined && !la) recados.push(t(`O ramo de destino ainda não tem um ${BASE} que sirva, e um PR não perdoa a si mesmo: tudo conta como novo. Leia o arquivo e, se concordar, é você quem aceita o PR.`, `The target branch has no usable ${BASE} yet, and a PR cannot forgive itself: everything counts as new. Read the file and, if you agree, merging is your call.`));
+    if (base && ramo && !la) base = null;
     if (la) { const antes = quantas(base).reduce((a, n) => a + n), fica = menor(base, la), perdeu = antes - quantas(fica).reduce((a, n) => a + n); if (perdeu) recados.push(t(`${perdeu} falha${perdeu === 1 ? "" : "s"} marcada${perdeu === 1 ? "" : "s"} como antiga${perdeu === 1 ? "" : "s"} aqui não est${perdeu === 1 ? "á" : "ão"} no ramo de destino. Vale o arquivo de lá.`, `${perdeu} finding${perdeu === 1 ? "" : "s"} marked as old here ${perdeu === 1 ? "is" : "are"} not on the target branch. The file over there is the one that counts.`)); base = fica; }
   }
   if (guardaBase) {
@@ -198,6 +199,8 @@ if (valor("html", "relatorio", "report")) {
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
 if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, antigas, vereda, recados }));
-if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: path.isAbsolute(valor("pasta", "dir") ?? "") ? "" : valor("pasta", "dir") ?? "" })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
-if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, valor("pasta", "dir"))) diz(a);
+// O GitHub conta os caminhos a partir da raiz do repositório, que na Action é a pasta de onde se roda.
+const rumo = path.relative(process.cwd(), raiz), daqui = repo || rumo.startsWith("..") || path.isAbsolute(rumo) ? "" : rumo;
+if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: daqui })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
+if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, daqui)) diz(a);
 process.exitCode = trava ? 1 : 0;
