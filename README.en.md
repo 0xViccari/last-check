@@ -1,46 +1,48 @@
-# 0xViccari Security Test
+# 0xViccari Last Check
+
+![MIT license](https://img.shields.io/badge/license-MIT-blue) ![zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen) ![your code stays here](https://img.shields.io/badge/your%20code-never%20leaves-success)
 
 **[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
 
 **Built it with AI? Test it before you ship.** It finds the leaked key, the open database and the price your customer can change. It tells you how to fix each one.
 
 ```
-npx github:0xViccari/security-test
+npx github:0xViccari/last-check
 ```
 
 Security only, no legal or search checks: add `--only=security`. Or [run it in your browser](https://www.viccari.com.br/security-test) (page in Portuguese)
 
 <picture><source media="(max-width: 600px)" srcset="docs/example-mobile.svg"><img alt="Output on a shop with deliberate flaws" src="docs/example.svg"></picture>
 
-No project at hand? `npx github:0xViccari/security-test demo` runs on a shop with deliberate flaws.
+No project at hand? `npx github:0xViccari/last-check demo` runs on a shop with deliberate flaws.
 
 ## Start from what you use
 
 **Claude Code, Codex, Cursor.** Paste this:
 
-> Run npx github:0xViccari/security-test in this project. Explain every blocking item, fix it and write the missing tests. If you find a leaked key, tell me where to rotate it before touching the code.
+> Run npx github:0xViccari/last-check in this project. Explain every blocking item, fix it and write the missing tests. If you find a leaked key, tell me where to rotate it before touching the code.
 
-To make it a habit: `npx skills add 0xViccari/security-test`
+To make it a habit: `npx skills add 0xViccari/last-check`
 
 **GitHub.** Runs on every change, stops the ones that bring a blocking flaw, and shows the fix on the line of code:
 
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.23.0
+- uses: 0xViccari/last-check@v2.0.0
   with: { lang: en }
 ```
 
 **Someone else's skill or project, before you install it.** Looks for invisible orders to your AI, hidden downloads and folders that run when opened. Downloads, reads, deletes. The code is **never executed**, and any config inside it is ignored:
 
 ```
-npx github:0xViccari/security-test https://github.com/owner/project
+npx github:0xViccari/last-check https://github.com/owner/project
 ```
 
 **Your live site.** Plain visits only: it never attacks and never submits a form.
 
 ```
-npx github:0xViccari/security-test https://yoursite.com
+npx github:0xViccari/last-check https://yoursite.com
 ```
 
 ## Deep, with your own AI
@@ -48,7 +50,7 @@ npx github:0xViccari/security-test https://yoursite.com
 Rules alone find the mistake written on one line. The rest takes someone who understands the system: the invite that is never used up, the route left out of the staff area.
 
 ```
-npx github:0xViccari/security-test --deep
+npx github:0xViccari/last-check --deep
 ```
 
 It lists the files that receive visitors, money or passwords and writes a script with 20 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
@@ -60,7 +62,7 @@ In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI follo
 The AI opens a new route and nobody notices. The map does.
 
 ```
-npx github:0xViccari/security-test --map
+npx github:0xViccari/last-check --map
 ```
 
 It lists every address and action in the system and says what it saw checking the caller: a login, a signature, a key or nothing. Commit `security-test-mapa.json`. From then on, the normal run warns when **a new entry opens** or **one loses the check it had**.
@@ -72,7 +74,7 @@ It reads Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Clo
 Nobody stops everything to fix 40 old warnings. Save today's and block only what is new.
 
 ```
-npx github:0xViccari/security-test --baseline
+npx github:0xViccari/last-check --baseline
 ```
 
 Commit `security-test-base.json`. It records where each finding is, never the code itself.
@@ -95,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/security-test@v1.23.0
+  - uses: 0xViccari/last-check@v2.0.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -120,7 +122,7 @@ Here, every business rule points at the test that proves it. The test is gone, s
 }
 ```
 
-`npx github:0xViccari/security-test init` writes this file with the rules that fit your project. `--prove` also runs the commands you wrote there.
+`npx github:0xViccari/last-check init` writes this file with the rules that fit your project. `--prove` also runs the commands you wrote there.
 
 ## What it checks
 
@@ -190,6 +192,6 @@ Exits with `1` when something blocks.
 - It does not know every kind of secret. [Gitleaks](https://github.com/gitleaks/gitleaks) knows far more; this one keeps formats that almost never raise a false alarm.
 - It never attacks what is live.
 
-**What leaves my machine?** Package names and versions, sent to the open database [osv.dev](https://osv.dev). When it checks a live site, it also asks public DNS about that domain. With `--offline`, nothing. **Does it print the key it found?** Never: only the service, the file and the commit. **False alarm?** [Tell us](https://github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml), without the key. It counts as a bug.
+**What leaves my machine?** Package names and versions, sent to the open database [osv.dev](https://osv.dev). When it checks a live site, it also asks public DNS about that domain. With `--offline`, nothing. **Does it print the key it found?** Never: only the service, the file and the commit. **False alarm?** [Tell us](https://github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml), without the key. It counts as a bug.
 
 Made by [0xViccari](https://www.viccari.com.br), author of [AFK](https://afk.ia.br). MIT. [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

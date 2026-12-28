@@ -11,6 +11,6 @@ const semNode = path.join(AQUI, "sem-node.mjs");
 await build({
   entryPoints: [path.join(AQUI, "motor.mjs")], outfile: path.join(saida, "security-test.web.js"), bundle: true, minify: true, format: "iife", target: "es2022", charset: "utf8", legalComments: "none",
   alias: Object.fromEntries(["fs", "path", "child_process"].map((m) => [`node:${m}`, semNode])),
-  banner: { js: `// 0xViccari Security Test ${v} (MIT) - github.com/0xViccari/security-test - roda inteiro neste aparelho` },
+  banner: { js: `// 0xViccari Last Check ${v} (MIT) - github.com/0xViccari/last-check - roda inteiro neste aparelho` },
 });
 console.log(`${path.join(saida, "security-test.web.js")}: ${Math.round(fs.statSync(path.join(saida, "security-test.web.js")).size / 1000)} KB`);

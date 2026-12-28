@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 912" width="420" height="912" role="img" aria-label="Resultado da ferramenta numa loja com defeitos de propósito">
 <style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;animation:a .25s both}@keyframes a{from{opacity:0}}@media(prefers-reduced-motion:reduce){text{animation:none}}</style>
 <rect width="420" height="912" rx="10" fill="#0d1117"/><circle cx="26" cy="22" r="6" fill="#ff5f57"/><circle cx="46" cy="22" r="6" fill="#febc2e"/><circle cx="66" cy="22" r="6" fill="#28c840"/>
-<text x="24" y="64" fill="#fff" style="animation-delay:0.00s">$ npx github:0xViccari/security-test</text>
+<text x="24" y="64" fill="#fff" style="animation-delay:0.00s">$ npx github:0xViccari/last-check</text>
 
 <text x="24" y="106" fill="#fff" font-weight="700" style="animation-delay:0.88s">minha-loja: vai pro ar?</text>
 <text x="24" y="127" fill="#9aa4b2" style="animation-delay:0.97s">Achei aqui: Next.js, Supabase, pagamento</text>

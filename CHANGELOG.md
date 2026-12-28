@@ -1,5 +1,9 @@
 # Versões
 
+## 2.0.0
+
+- **Novo nome: 0xViccari Last Check** (antes "Security Test"). Ele confere muito mais que segurança — chave, banco, preço, comissão, LGPD, SEO, aparência — e o nome passou a dizer isso. O repositório virou `github.com/0xViccari/last-check` (o GitHub redireciona os links antigos), e o comando agora é `npx github:0xViccari/last-check`. **O que a ferramenta faz não mudou** nesta versão: só o nome.
+
 ## 1.23.0
 
 - O bloco **pronto para colar na sua IA** (Claude Code, ChatGPT, Cursor) corrigir tudo agora aparece **sozinho** no terminal quando há o que resolver — sem precisar da flag `--ia`. No CI (sem terminal) continua quieto. O prompt ainda recusa gerar quando há ordem escondida no código, e agora pede para a IA apontar alarme falso. Link guiado para relatar alarme falso logo abaixo. `testes/oferece-ia.test.mjs`.
@@ -74,7 +78,7 @@ As ideias vieram do [security-audit-skill](https://github.com/cloudflare/securit
 
 - Arquivo que ficou sem ler aparece pelo nome. Achado que cita código que não existe é descartado. Arquivo que mudou depois da leitura volta para a fila.
 - Nada sai do seu computador por causa da ferramenta: ela não chama IA nenhuma. Achado de IA avisa, nunca trava. Repositório baixado por link não traz resposta pronta.
-- A pasta pode ir direto no comando: `npx github:0xViccari/security-test ./meu-projeto`.
+- A pasta pode ir direto no comando: `npx github:0xViccari/last-check ./meu-projeto`.
 - Alarme falso corrigido: a busca da pessoa numa rota não se mistura mais com a resposta de outra rota que usa o mesmo nome.
 
 ## 1.15.0 (27/12/2026)
@@ -191,4 +195,4 @@ As ideias vieram do [security-audit-skill](https://github.com/cloudflare/securit
 
 ## 1.0.0 a 1.6.1 (26/12/2026)
 
-- Primeira versão, injeções, relatório em HTML, ser achado, LGPD, aparência, diário e conferência de repositório pelo link. Detalhe de cada uma em [Releases](https://github.com/0xViccari/security-test/releases).
+- Primeira versão, injeções, relatório em HTML, ser achado, LGPD, aparência, diário e conferência de repositório pelo link. Detalhe de cada uma em [Releases](https://github.com/0xViccari/last-check/releases).

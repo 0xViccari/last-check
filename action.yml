@@ -1,4 +1,4 @@
-name: 0xViccari Security Test
+name: 0xViccari Last Check
 description: "The last check before you ship: secrets, open databases, injection, payments, privacy law and a test for every business rule. No dependencies."
 author: 0xViccari
 branding:

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * 0xViccari Security Test: a última conferência antes de publicar. Sem dependência, sem conta, sem IA, e o seu código não sai daqui.
+ * 0xViccari Last Check: a última conferência antes de publicar. Sem dependência, sem conta, sem IA, e o seu código não sai daqui.
  *
- *   npx github:0xViccari/security-test                     confere o projeto desta pasta
- *   npx github:0xViccari/security-test https://seusite.com  confere um site no ar
- *   npx github:0xViccari/security-test https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
- *   npx github:0xViccari/security-test exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
- *   npx github:0xViccari/security-test iniciar              cria o security-test.json com as regras do seu tipo de projeto
+ *   npx github:0xViccari/last-check                     confere o projeto desta pasta
+ *   npx github:0xViccari/last-check https://seusite.com  confere um site no ar
+ *   npx github:0xViccari/last-check https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
+ *   npx github:0xViccari/last-check exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
+ *   npx github:0xViccari/last-check iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
- *   npx github:0xViccari/security-test --a-fundo        prepara a segunda leitura: a sua IA lê porta por porta e a ferramenta confere o que ela disser
+ *   npx github:0xViccari/last-check --a-fundo        prepara a segunda leitura: a sua IA lê porta por porta e a ferramenta confere o que ela disser
  *
- *   npx github:0xViccari/security-test --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
+ *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
- *   npx github:0xViccari/security-test --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
+ *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
  *
  * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
@@ -104,11 +104,11 @@ if (soMapa) {
   process.exit(0);
 }
 
-diz(`\n${tinta("2", "0xViccari Security Test")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
+diz(`\n${tinta("2", "0xViccari Last Check")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
 let arquivos = [], projeto, doCodigo = [], base = null; const recados = [];
 if (!soSite) {
   const proj = exemplo ? new ProjetoMemoria(exemplo.textos) : new Projeto(raiz);
-  if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/security-test exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/security-test demo"), 2);
+  if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/last-check exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/last-check demo"), 2);
   arquivos = proj.arquivos; projeto = proj;
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
@@ -182,7 +182,7 @@ if (ofereceIa({ trava, avisa, temIa: tem("ia", "ai") || !!valor("ia", "ai"), tty
   const g = golpe(rel.itens);
   diz(`\n${tinta("1", g ? t("Atenção", "Careful") : t("Cole isto na sua IA (Claude Code, ChatGPT, Cursor) e peça para corrigir:", "Paste this into your AI (Claude Code, ChatGPT, Cursor) and ask it to fix:"))}`);
   diz(paraIa(nome, rel.itens));
-  if (!g) diz(tinta("2", t("Alarme falso? Conte em github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml", "False alarm? Tell us at github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml")));
+  if (!g) diz(tinta("2", t("Alarme falso? Conte em github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml", "False alarm? Tell us at github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml")));
 }
 if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`${deixou === 1 ? "É 1 arquivo" : `São ${deixou} arquivos`}. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} file${deixou === 1 ? "" : "s"} to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));

@@ -17,7 +17,7 @@ const p = projeto({ ...loja, "app/pagar.ts": `const chave = "${chave.stripe}"` }
 p.poe({ "app/pagar.ts": loja["app/pagar.ts"] }); p.grava("tirei a chave do código");
 
 const saidas = { pt: null, en: null };
-for (const [lang, arq, cmd, larg, cabe] of [["pt", "exemplo.svg", "npx github:0xViccari/security-test --so=seguranca", 840, 92], ["en", "example.svg", "npx github:0xViccari/security-test --only=security", 840, 92], ["pt", "exemplo-celular.svg", "npx github:0xViccari/security-test", 420, 44], ["en", "example-mobile.svg", "npx github:0xViccari/security-test", 420, 44]]) {
+for (const [lang, arq, cmd, larg, cabe] of [["pt", "exemplo.svg", "npx github:0xViccari/last-check --so=seguranca", 840, 92], ["en", "example.svg", "npx github:0xViccari/last-check --only=security", 840, 92], ["pt", "exemplo-celular.svg", "npx github:0xViccari/last-check", 420, 44], ["en", "example-mobile.svg", "npx github:0xViccari/last-check", 420, 44]]) {
   const pequena = larg < 600;
   saidas[lang] ??= p.roda(`--lang=${lang}`, "--so=seguranca", "--com-rede").texto.trimEnd().split("\n");
   const texto = saidas[lang].filter((l) => !pequena || !/^ {6}|^0xViccari/.test(l));

@@ -1,4 +1,6 @@
-# 0xViccari Security Test
+# 0xViccari Last Check
+
+![licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue) ![zero dependências](https://img.shields.io/badge/depend%C3%AAncias-zero-brightgreen) ![seu código não sai daqui](https://img.shields.io/badge/seu%20c%C3%B3digo-n%C3%A3o%20sai%20daqui-success)
 
 **[English](README.en.md)** · Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua
 
@@ -9,14 +11,14 @@
 Solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do seu aparelho. Ou, no terminal:
 
 ```
-npx github:0xViccari/security-test
+npx github:0xViccari/last-check
 ```
 
 Só segurança, sem lei nem busca: ponha `--so=seguranca` no fim.
 
 <picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Resultado numa loja feita com defeitos de propósito" src="docs/exemplo.svg"></picture>
 
-Sem projeto à mão? `npx github:0xViccari/security-test exemplo` roda numa loja com defeitos de propósito.
+Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda numa loja com defeitos de propósito.
 
 ## Comece pelo que você usa
 
@@ -24,28 +26,28 @@ Sem projeto à mão? `npx github:0xViccari/security-test exemplo` roda numa loja
 
 **Claude Code, Codex, Cursor.** Cole isto:
 
-> Rode npx github:0xViccari/security-test neste projeto. Explique em português cada item que travar, conserte e escreva os testes que faltam. Se achar chave vazada, me diga onde trocar antes de mexer no código.
+> Rode npx github:0xViccari/last-check neste projeto. Explique em português cada item que travar, conserte e escreva os testes que faltam. Se achar chave vazada, me diga onde trocar antes de mexer no código.
 
-Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/security-test`
+Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-check`
 
 **GitHub.** Roda a cada mudança, barra a que trouxer erro que trava e mostra o conserto na linha do código:
 
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.23.0
+- uses: 0xViccari/last-check@v2.0.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
 
 ```
-npx github:0xViccari/security-test https://github.com/dono/projeto
+npx github:0xViccari/last-check https://github.com/dono/projeto
 ```
 
 **O seu site no ar.** Só visita comum: não ataca e não envia formulário.
 
 ```
-npx github:0xViccari/security-test https://seusite.com
+npx github:0xViccari/last-check https://seusite.com
 ```
 
 ## A fundo, com a sua IA
@@ -53,7 +55,7 @@ npx github:0xViccari/security-test https://seusite.com
 Regra sozinha acha o erro escrito numa linha. O resto só acha quem entende o sistema: o convite que nunca é gasto, a rota que ficou fora da área da equipe.
 
 ```
-npx github:0xViccari/security-test --a-fundo
+npx github:0xViccari/last-check --a-fundo
 ```
 
 Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 20 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
@@ -65,7 +67,7 @@ Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. 
 A IA abre uma rota nova e ninguém percebe. O mapa percebe.
 
 ```
-npx github:0xViccari/security-test --mapa
+npx github:0xViccari/last-check --mapa
 ```
 
 Ele lista cada endereço e ação do sistema e diz o que viu conferindo quem chama: login, assinatura, chave ou nada. Guarde o `security-test-mapa.json` no Git. Dali em diante, a rodada comum avisa quando **uma entrada nova abre** ou **uma perde a conferência que tinha**.
@@ -77,7 +79,7 @@ Lê Next.js, SvelteKit, Nuxt, Express, Fastify, Hono, Supabase, Vercel, Cloudfla
 Ninguém para tudo para consertar 40 avisos antigos. Guarde os de hoje e barre só o que for novo.
 
 ```
-npx github:0xViccari/security-test --linha-de-base
+npx github:0xViccari/last-check --linha-de-base
 ```
 
 Ponha o `security-test-base.json` no Git. Ele guarda onde está cada falha, nunca o trecho do código.
@@ -100,7 +102,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/security-test@v1.23.0
+  - uses: 0xViccari/last-check@v2.0.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -125,7 +127,7 @@ Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi
 }
 ```
 
-`npx github:0xViccari/security-test iniciar` cria esse arquivo com as regras que combinam com o seu projeto. Com `--provar`, ele também roda os comandos escritos ali.
+`npx github:0xViccari/last-check iniciar` cria esse arquivo com as regras que combinam com o seu projeto. Com `--provar`, ele também roda os comandos escritos ali.
 
 ## O que ele confere
 
@@ -210,7 +212,7 @@ Sai com `1` quando algo trava.
 
 **Ele mostra a chave que achou?** Nunca. Mostra o serviço, o arquivo e o commit. Os arquivos `.env` são apontados pelo nome, sem abrir.
 
-**Deu alarme falso.** [Conte aqui](https://github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml), sem a chave. Alarme falso é defeito: ensina a ignorar aviso.
+**Deu alarme falso.** [Conte aqui](https://github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml), sem a chave. Alarme falso é defeito: ensina a ignorar aviso.
 
 **O que mudou?** [CHANGELOG.md](CHANGELOG.md). Quer ajudar? [CONTRIBUTING.md](CONTRIBUTING.md).
 

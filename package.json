@@ -1,6 +1,6 @@
 {
   "name": "0xviccari-security-test",
-  "version": "1.23.0",
+  "version": "2.0.0",
   "description": "A última conferência antes de publicar: segredos, dependências, descuidos por tipo de projeto, site no ar e o teste que prova cada regra do negócio. Sem dependência.",
   "type": "module",
   "bin": {
@@ -36,9 +36,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0xViccari/security-test.git"
+    "url": "git+https://github.com/0xViccari/last-check.git"
   },
-  "homepage": "https://github.com/0xViccari/security-test",
+  "homepage": "https://github.com/0xViccari/last-check",
   "author": "0xViccari",
   "license": "MIT"
 }
