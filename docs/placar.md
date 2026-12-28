@@ -57,9 +57,9 @@ Medido em 28/12/2026, com a 2.2.0, em 868 automações (`.github/workflows`) de 
 |---|---|
 | Projetos sem nenhuma acusação | 28 de 37 |
 | Trava | 1 |
-| Avisos | 10 |
+| Avisos | 9 |
 
-Li as 11 no arquivo de cada projeto e nenhuma dizia coisa errada. Isso só mede alarme falso: não sei quantas falhas passaram. A primeira versão das regras acusou coisa certa em 6 desses projetos, e outra IA, lendo o código, achou mais 5 casos. Cada um foi corrigido antes de lançar e virou teste.
+Li as 10 no arquivo de cada projeto e nenhuma dizia coisa errada. Isso só mede alarme falso: não sei quantas falhas passaram. A primeira versão das regras acusou coisa certa em 6 desses projetos, e outra IA, lendo o código, achou mais 8 casos. Cada um foi corrigido antes de lançar e virou teste.
 
 ## NodeGoat, da OWASP
 

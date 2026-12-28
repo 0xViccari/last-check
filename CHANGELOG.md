@@ -18,7 +18,7 @@
 - Título de issue dentro de `contains(...)` ou de uma comparação era acusado. O resultado é sim ou não, e isso não vira comando.
 - Em `pull_request` comum o GitHub já tira as chaves de quem é de fora: agora avisa, em vez de travar.
 
-Medido em 868 automações de 37 projetos conhecidos, como React, Next, Astro e Playwright: 11 acusações, lidas uma por uma ([placar](docs/placar.md)). Inspirado no [zizmor](https://github.com/zizmorcore/zizmor) (MIT), sem código copiado. Para a varredura completa de Actions, ele continua sendo a referência.
+Medido em 868 automações de 37 projetos conhecidos, como React, Next, Astro e Playwright: 10 acusações, lidas uma por uma ([placar](docs/placar.md)). Inspirado no [zizmor](https://github.com/zizmorcore/zizmor) (MIT), sem código copiado. Para a varredura completa de Actions, ele continua sendo a referência.
 
 ## 2.1.0
 

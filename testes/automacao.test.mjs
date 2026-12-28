@@ -35,6 +35,9 @@ const PARES = [
   ["ci-alvo", "trava", passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git checkout pr && npm test"), passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git diff main..pr --stat")],
   ["ci-alvo", "trava", passo("pull_request_target", "- run: echo \"PR de ${{ github.actor }}\"", "- uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- if: github.actor == 'fulana'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-alvo", "trava", passo("issue_comment", "- uses: actions/checkout@v7", "  with:", "    ref: refs/pull/${{ github.event.issue.number }}/merge"), passo("[pull_request, issue_comment]", "- if: github.event_name == 'pull_request'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
+  // Pular o robô não é conferir quem pede; só aceitar o próprio repositório, sim.
+  ["ci-alvo", "trava", passo("pull_request_target", "- if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'pula')", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
+  ["ci-texto", "trava", passo("issues", "- run: echo ${{ github.event.issue.body && github.event.issue.title }}"), passo("issues", "- run: echo \"${{ !github.event.issue.body && 'vazia' || 'ok' }} ${{ github.event.issue.title && 'tem' }}\"")],
   // `#` dentro de um bloco ou de aspas é texto; `script` dentro de `env:` é nome de variável
   ["ci-texto", "trava", passo("issues", "- run: |", "    echo \"Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}\""), passo("issues", "- env:", "    script: ${{ github.event.issue.title }}", "    run: ${{ github.event.issue.title }}", "  run: echo \"$script\"")],
   ["ci-texto", "trava", passo("issues", "- run: \"echo '#1 ${{ github.event.issue.title }}'\""), passo("issues", "- run: echo ${{ contains(github.event.issue.title, 'fix(api)') }} ${{ contains(fromJSON('[\"a\"]'), github.event.issue.title) }}")],
@@ -47,6 +50,7 @@ const PARES = [
   ["ci-contem", "avisa", passo("push", "- if: contains('refs/heads/main refs/heads/develop', github.ref)", "  run: date"), passo("push", "- if: contains(fromJSON('[\"refs/heads/main\"]'), github.ref)", "  run: date", "- if: contains(github.ref, 'release')", "  run: date")],
   ["ci-chaves", "avisa", passo("push", "- run: ./x", "  env:", "    TUDO: ${{ toJSON(secrets) }}"), passo("push", "- run: ./x", "  env:", "    UMA: ${{ secrets.UMA }}", "    MAPA: ${{ toJSON(matrix) }}")],
   ["ci-robo", "avisa", passo("pull_request_target", "- if: github.actor == 'dependabot[bot]'", "  run: gh pr merge --auto 1"), passo("pull_request_target", "- if: github.event.pull_request.user.login == 'dependabot[bot]'", "  run: gh pr merge --auto 1")],
+  ["ci-robo", "avisa", passo("pull_request_target", "- if: \"'renovate[bot]' == github.actor\"", "  run: gh pr review --approve 1"), passo("pull_request_target", "- if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'", "  run: gh pr review --approve 1")],
   ["ci-robo", "avisa", passo("pull_request", "- if: github.actor == 'dependabot[bot]'", "  run: gh pr merge --auto 1"), passo("pull_request", "- if: github.actor != 'dependabot[bot]'", "  run: npm test", "- if: github.actor == 'dependabot[bot]'", "  run: npm test")],
   ["ci-antigo", "avisa", "on: push\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n", "on: push\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: false\n"],
   // Etiqueta que muda de lugar
@@ -100,7 +104,20 @@ test("automação que começa depois de outra só pesa se a outra roda em pull r
   assert.equal(diz(depois("v4.2.2"), antes("[push, pull_request]")), "trava");
   assert.equal(diz(depois("v4.2.2"), antes("push")), "ok");
   assert.equal(diz(depois("v4"), antes("pull_request")), "ok"); // o checkout recusa sozinho
-  assert.equal(diz(depois("v4.2.2").replace("    steps:", "    if: github.event.workflow_run.event == 'push'\n    steps:"), antes("pull_request")), "ok");
+  const so = (cond) => diz(depois("v4.2.2").replace("    steps:", `    if: ${cond}\n    steps:`), antes("pull_request"));
+  assert.equal(so("github.event.workflow_run.event == 'push'"), "ok");
+  assert.equal(so("github.event.workflow_run.head_repository.full_name == github.repository"), "ok");
+  assert.equal(so("github.event.workflow_run.event == 'pull_request'"), "trava");
+  assert.equal(diz(depois("v4.2.2").replace("          ref:", "          repository: ${{ github.event.workflow_run.head_repository.full_name }}\n          ref:"), antes("pull_request")), "trava");
+});
+
+test("a conferência vale para o trabalho dela e para quem espera por ela", () => {
+  const baixa = "    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", topo = "on: pull_request_target\njobs:\n";
+  const porta = "  porta:\n    environment: revisao\n    steps:\n      - run: date\n";
+  assert.equal(codigoDeEstranho(`${topo}  testa:\n${baixa}  publica:\n    needs: testa\n    environment: loja\n    steps:\n      - run: ./x\n`), "trava");
+  for (const n of ["porta", "[porta, outra]", "\n      - outra\n      - porta"]) assert.equal(codigoDeEstranho(`${topo}${porta}  testa:\n    needs: ${n}\n${baixa}`), null, n);
+  assert.equal(codigoDeEstranho(`${topo}${porta}  meio:\n    needs: porta\n    steps:\n      - run: date\n  testa:\n    needs: meio\n${baixa}`), null);
+  assert.equal(codigoDeEstranho(`${topo}  a:\n    needs: b\n${baixa}  b:\n    needs: a\n    steps:\n      - run: date\n`), "trava"); // um espera o outro: não entra em laço
 });
 
 test("etiqueta só pesa no trabalho que tem chave, e o cofre inteiro não vai para a casa dos outros", () => {
