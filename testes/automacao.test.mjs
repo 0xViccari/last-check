@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { acoes, acoesComFalha, automacao, codigoDeEstranho, pega } from "../lib/automacao.mjs";
 import { opcoes, Relatorio } from "../lib/base.mjs";
 import { FALHA } from "../lib/falhas.mjs";
+import { projeto } from "./ajuda.mjs";
 
 opcoes.en = false;
 const A = ".github/workflows/a.yml", SHA = "0123456789abcdef0123456789abcdef01234567";
@@ -75,6 +76,15 @@ test("o arquivo de trava do GitHub resolve a etiqueta, e a ação do próprio do
   for (const r of ['"https://github.com/Alguem/loja"', '"github:alguem/loja"', '"alguem/loja"', '{"type":"git","url":"git+https://github.com/alguem/loja.git"}']) assert.equal(nivel(roda({ [A]: ruim, "package.json": `{"repository":${r}}` }), "ci-etiqueta"), undefined, r);
   assert.equal(nivel(roda({ [A]: ruim, "package.json": '{"repository":"github:outra/loja"}' }), "ci-etiqueta"), "avisa");
   assert.equal(codigoDeEstranho("on: push\n"), null);
+});
+
+test("sem dono no package.json, vale o endereço do git", () => {
+  const p = projeto({ [A]: PARES.find(([id]) => id === "ci-etiqueta")[2] });
+  try {
+    assert.equal(p.roda().nivel("ci-etiqueta"), "avisa");
+    p.git("remote", "add", "origin", "git@github.com:Alguem/loja.git");
+    assert.equal(p.roda().nivel("ci-etiqueta"), undefined);
+  } finally { p.fim(); }
 });
 
 test("fluxo chamado por outro vale pelo gatilho de quem chama", () => {

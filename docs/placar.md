@@ -49,6 +49,18 @@ Os 20 são de JavaScript, TypeScript, PHP, Python e Ruby. Nas 76 falhas reais qu
 
 A diferença entre 10 e 11 é pequena demais para dizer que o roteiro novo acha mais. A IA recebeu ordem de não usar memória de falha conhecida, mas não há como provar que não usou. As 9 que ela perdeu pediam conhecer a regra de fora do arquivo: como o navegador lê um endereço, como o Redis separa comandos, o que o OpenSSL aceita como chave.
 
+## Nas automações do GitHub
+
+Medido em 28/12/2026, com a 2.2.0, em 868 automações (`.github/workflows`) de 37 projetos conhecidos, como React, Next, Astro, Django e Playwright.
+
+| | |
+|---|---|
+| Projetos sem nenhuma acusação | 28 de 37 |
+| Trava | 1 |
+| Avisos | 10 |
+
+Li as 11 no arquivo de cada projeto e nenhuma dizia coisa errada. Isso só mede alarme falso: não sei quantas falhas passaram. A primeira versão das regras acusou coisa certa em 6 desses projetos, e outra IA, lendo o código, achou mais 5 casos. Cada um foi corrigido antes de lançar e virou teste.
+
 ## NodeGoat, da OWASP
 
 `npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
