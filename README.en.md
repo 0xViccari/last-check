@@ -27,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.20.0
+- uses: 0xViccari/security-test@v1.21.0
   with: { lang: en }
 ```
 
@@ -95,7 +95,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/security-test@v1.20.0
+  - uses: 0xViccari/security-test@v1.21.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -138,6 +138,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 
 - **Injection through a variable:** query, command, file path, address (SSRF), HTML (XSS) and redirects to another site, MCP servers included.
 - **The odd one out:** four routes check the login and the fifth, which deletes, does not.
+- **One person inside another's account:** the signed-in user kept in a variable everyone shares, or their reply sitting in the public cache.
 - **Payments:** unverified payment events, prices coming from the browser.
 - **Law:** who runs the site, privacy policy, trackers with no notice. Brazilian consumer rules apply only to Brazilian sites.
 - **Being found:** robots.txt, sitemap, llms.txt, title, description, a forgotten `noindex`, AI crawlers blocked by accident.
