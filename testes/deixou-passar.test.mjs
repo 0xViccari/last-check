@@ -168,6 +168,6 @@ test("arquivo feito para travar não prende as regras novas", async () => {
   for (const p of pedacos) for (const arq of ["app/api/a.ts", "a.py", "supabase/migrations/a.sql"]) {
     const s = `${arq.endsWith(".py") ? "nome = request.args.get('n')\nrender_template_string(x)\n" : "const { userId, b } = await req.json(); new URL(x); fetch(y);\n"}${p.repeat(Math.ceil(200_000 / p.length))}`, a = performance.now();
     await acha({ [arq]: s }, "x"); const ms = performance.now() - a;
-    assert.ok(ms < 5000, `${Math.round(ms)} ms em ${p.slice(0, 24)} (${arq})`);
+    assert.ok(ms < 3000, `${Math.round(ms)} ms em ${p.slice(0, 24)} (${arq})`);
   }
 });

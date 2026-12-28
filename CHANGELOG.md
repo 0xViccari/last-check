@@ -14,7 +14,8 @@
 **O que ela dizia errado e foi corrigido:**
 
 - Arquivo salvo no Windows escapava da regra do título de issue: a quebra de linha é outra.
-- `echo "Issue #${{ número }}: ${{ título }}"` escapava: o `#` no meio do texto era lido como comentário.
+- Num `run: |`, `echo "Issue #${{ número }}: ${{ título }}"` escapava: o `#` no meio do texto era lido como comentário.
+- Arquivo com o mesmo nome repetido milhares de vezes levava mais de 1 segundo numa regra só. Agora leva menos de um décimo disso.
 - Título de issue dentro de `contains(...)` ou de uma comparação era acusado. O resultado é sim ou não, e isso não vira comando.
 - Em `pull_request` comum o GitHub já tira as chaves de quem é de fora: agora avisa, em vez de travar.
 
