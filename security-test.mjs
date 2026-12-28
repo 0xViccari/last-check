@@ -118,7 +118,7 @@ if (!soSite) {
   if (escrita !== null) {
     base = le(escrita);
     if (!base) recados.push(t(`Não consegui ler ${BASE}: tudo conta como novo.`, `Could not read ${BASE}: everything counts as new.`));
-    const ramo = process.env.GITHUB_BASE_REF, destino = base ? doDestino(raiz, ramo) : undefined;
+    const ramo = guardaBase ? "" : process.env.GITHUB_BASE_REF, destino = base ? doDestino(raiz, ramo) : undefined;
     if (base && ramo && destino === undefined) recados.push(t(`Não achei o ramo ${limpo(ramo)} para ler o ${BASE} de lá, então tudo conta como novo. Baixe com fetch-depth: 0.`, `Could not find the ${limpo(ramo)} branch to read its ${BASE}, so everything counts as new. Check out with fetch-depth: 0.`));
         const la = destino ? le(destino) : null;
     if (base && destino !== undefined && !la) recados.push(t(`O ramo de destino ainda não tem um ${BASE} que sirva, e um PR não perdoa a si mesmo: tudo conta como novo. Leia o arquivo e, se concordar, é você quem aceita o PR.`, `The target branch has no usable ${BASE} yet, and a PR cannot forgive itself: everything counts as new. Read the file and, if you agree, merging is your call.`));

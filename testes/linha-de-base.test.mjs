@@ -10,6 +10,7 @@ import { chave as CHAVES, projeto } from "./ajuda.mjs";
 
 const CLI = fileURLToPath(new URL("../security-test.mjs", import.meta.url));
 const ruim = (tabela, x = "q") => `export async function ${x}(req, res) {\n  const r = await db.query("select * from ${tabela} where nome = '" + req.query.${x} + "'");\n  res.json(r);\n}\n`;
+delete process.env.GITHUB_BASE_REF; // estes testes também rodam dentro de um PR de verdade
 const PACOTE = { name: "loja", dependencies: {} };
 const texto = (p) => fs.readFileSync(path.join(p.raiz, BASE), "utf8");
 /** A base precisa da conferência inteira, e aqui não há rede: grava pela mesma função que o programa usa. */
@@ -98,6 +99,7 @@ test("pull request não perdoa a si mesmo: vale o arquivo do ramo de destino", (
   try {
     guarda(p); p.grava("base"); p.git("update-ref", "refs/remotes/origin/main", "HEAD");
     assert.equal(noPr().codigo, 0);
+    process.env.GITHUB_BASE_REF = "nao-existe"; assert.equal(guarda(p).codigo, 0, "guardar dentro de um PR lê o arquivo da pasta"); delete process.env.GITHUB_BASE_REF;
     // O PR abre uma falha e recria o arquivo do zero para escondê-la.
     p.poe({ "api/b.js": ruim("b") }); fs.rmSync(path.join(p.raiz, BASE)); guarda(p); p.grava("pr");
     assert.equal(p.roda().codigo, 0, "fora do PR o arquivo novo vale: por isso ele fica à vista no Git");
