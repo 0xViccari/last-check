@@ -27,7 +27,7 @@ To make it a habit: `npx skills add 0xViccari/security-test`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/security-test@v1.22.0
+- uses: 0xViccari/security-test@v1.23.0
   with: { lang: en }
 ```
 
@@ -95,7 +95,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/security-test@v1.22.0
+  - uses: 0xViccari/security-test@v1.23.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

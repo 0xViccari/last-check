@@ -1,5 +1,9 @@
 # Versões
 
+## 1.23.0
+
+- O bloco **pronto para colar na sua IA** (Claude Code, ChatGPT, Cursor) corrigir tudo agora aparece **sozinho** no terminal quando há o que resolver — sem precisar da flag `--ia`. No CI (sem terminal) continua quieto. O prompt ainda recusa gerar quando há ordem escondida no código, e agora pede para a IA apontar alarme falso. Link guiado para relatar alarme falso logo abaixo. `testes/oferece-ia.test.mjs`.
+
 ## 1.22.0
 
 - Nova regra de banco: função `SECURITY DEFINER` sem `set search_path` vira aviso (um esquema no caminho troca a tabela que a função usa). Inspirada no `supabase/splinter` (PostgreSQL License). Prova certa e errada em `testes/deixou-passar.test.mjs`.

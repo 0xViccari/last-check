@@ -28,7 +28,7 @@ import { loja } from "./lib/exemplo.mjs";
 import { cobra, pendentes, RESPOSTA, roteiro, ROTEIRO } from "./lib/fundo.mjs";
 import { compara, confereMapa, entradas, guarda, MAPA, NOME } from "./lib/mapa.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
-import { acao, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
+import { acao, golpe, ofereceIa, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
@@ -178,6 +178,12 @@ for (const r of recados) diz(tinta("33", r));
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
+if (ofereceIa({ trava, avisa, temIa: tem("ia", "ai") || !!valor("ia", "ai"), tty: process.stdout.isTTY })) {
+  const g = golpe(rel.itens);
+  diz(`\n${tinta("1", g ? t("Atenção", "Careful") : t("Cole isto na sua IA (Claude Code, ChatGPT, Cursor) e peça para corrigir:", "Paste this into your AI (Claude Code, ChatGPT, Cursor) and ask it to fix:"))}`);
+  diz(paraIa(nome, rel.itens));
+  if (!g) diz(tinta("2", t("Alarme falso? Conte em github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml", "False alarm? Tell us at github.com/0xViccari/security-test/issues/new?template=alarme-falso.yml")));
+}
 if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`${deixou === 1 ? "É 1 arquivo" : `São ${deixou} arquivos`}. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} file${deixou === 1 ? "" : "s"} to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
