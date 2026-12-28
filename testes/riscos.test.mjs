@@ -19,7 +19,7 @@ test("a loja de exemplo diz o risco de tudo que acusa, e o que só a pessoa reso
   for (const en of [false, true]) {
     opcoes.en = en;
     const l = loja(), rel = new Relatorio(); await confere(new ProjetoMemoria(l.textos), l.cfg, rel, { semRede: true });
-    const ruins = rel.itens.filter((i) => i.nivel !== "ok" && i.id !== "dependencias"); // "sem internet, não conferi" não é um problema achado
+    const ruins = rel.itens.filter((i) => i.nivel !== "ok" && !i.duvida); // "sem internet, não conferi" não é um problema achado
     assert.ok(ruins.length >= 4);
     for (const i of ruins) assert.ok(i.risco, i.id);
     assert.deepEqual(ruins.filter((i) => i.voce).map((i) => i.id), ["segredo-arquivos"]);
