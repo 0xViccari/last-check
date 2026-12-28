@@ -139,6 +139,29 @@ test("Husky instalado do jeito que o Husky ensina não é instalação escondida
   assert.equal((await acha(p("node -e \"require('child_process').execSync('husky');require('child_process').execSync('curl x')\""), "pacote-script")).nivel, "trava");
 });
 
+test("função inteira numa linha só também é lida, comando a comando", async () => {
+  const um = (miolo) => `import { db } from "@/lib/db";\nexport async function GET(req: Request) { ${miolo} return Response.json(r.rows); }\n`;
+  const f = "app/api/busca/route.ts", id = `inj:${f}:2`;
+  assert.ok(await acha({ [f]: um("const nome = new URL(req.url).searchParams.get(\"nome\"); const r = await db.query(`select * from produtos where nome = '${nome}'`);") }, id));
+  assert.equal(await acha({ [f]: um("const nome = new URL(req.url).searchParams.get(\"nome\"); const r = await db.query(\"select * from produtos where nome = $1\", [nome]);") }, id), undefined);
+  assert.equal(await acha({ [f]: um("const n = Number(new URL(req.url).searchParams.get(\"n\")); const r = await db.query(`select * from produtos limit ${n}`);") }, id), undefined);
+  const rel = new Relatorio();
+  await confere(new ProjetoMemoria({ [f]: um("const { a, b } = await req.json(); const r = await db.query(`select ${a}`); await db.query(`select ${b}`);") }), {}, rel, { semRede: true, semProvas: true });
+  assert.equal(rel.itens.filter((i) => i.id === id).length, 1, "uma linha, um aviso");
+});
+
+test("rota de admin que não pergunta nada a ninguém", async () => {
+  const f = "app/api/admin/apagar/route.ts", rota = (porta = "", topo = "") => `import { db } from "@/lib/db";\n${topo}\nexport async function POST(req: Request) {\n${porta}  const { id } = await req.json();\n  await db.query("delete from usuarios where id = $1", [id]);\n  return Response.json({ ok: true });\n}\n`;
+  assert.equal((await acha({ [f]: rota() }, "equipe-sem-cargo"))?.nivel, "avisa");
+  assert.equal((await acha({ "src/pages/api/admin/apagar.ts": rota() }, "equipe-sem-cargo"))?.nivel, "avisa");
+  for (const certa of [rota("  await exigeAdmin(req);\n"), rota("  if (req.headers.get('x-chave') !== process.env.CHAVE) return new Response('', { status: 401 });\n"), rota("  const eu = await getUser();\n  if (!eu) return new Response('', { status: 401 });\n  if (eu.papel !== 'chefe') return new Response('', { status: 403 });\n"),
+    "import { comPorta } from \"@/lib/porta\";\nexport const POST = comPorta(async (req) => { await db.query(\"delete from x\"); });\n"]) assert.equal(await acha({ [f]: certa }, "equipe-sem-cargo"), undefined, certa);
+  // Quem confere num arquivo só para o site inteiro não repete em cada rota.
+  assert.equal(await acha({ [f]: rota(), "middleware.ts": "export default clerkMiddleware();" }, "equipe-sem-cargo"), undefined);
+  // No Express a porta costuma estar no arquivo que junta as rotas: sem certeza, não acusa.
+  assert.equal(await acha({ "server/routes/admin/apagar.js": rota().replace("export async function POST", "router.post('/x', async function") }, "equipe-sem-cargo"), undefined);
+});
+
 test("arquivo feito para travar não prende as regras novas", async () => {
   const pedacos = ["if (a) { res.status(401)", "if (sig ? ", "const { a", "const { userId } = await req.json(); ", "create policy a on b ", "create function f(a int) as $$ security definer ", "@app.get('/')\ndef a(b", "x = f\"\"\"{nome}", "checkout.sessions.create({ metadata: {", ".update({ a: b, ", "data: { ...", "\"use server\"\n/*"];
   pedacos.push("cors({ origin: (o", "`https://${host}/a?token=", "if (a.credits < ", "const a = req.query.get('", "bcrypt.compare(", "spawn('a', [b, ", "PutObjectCommand({ a: ", "x = {k: v for k in request.GET");

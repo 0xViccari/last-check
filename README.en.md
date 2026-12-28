@@ -1,6 +1,6 @@
 # 0xViccari Last Check
 
-[![Tests](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Release](https://img.shields.io/github/v/release/0xViccari/last-check?color=blue)](https://github.com/0xViccari/last-check/releases) [![MIT license](https://img.shields.io/github/license/0xViccari/last-check?color=green)](LICENSE) ![zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen) [![Stars](https://img.shields.io/github/stars/0xViccari/last-check?style=flat&color=yellow)](https://github.com/0xViccari/last-check)
+[![Tests](https://github.com/0xViccari/last-check/actions/workflows/testes.yml/badge.svg)](https://github.com/0xViccari/last-check/actions/workflows/testes.yml) [![Release](docs/selos/version.svg)](https://github.com/0xViccari/last-check/releases) [![MIT license](docs/selos/license.svg)](LICENSE) ![zero dependencies](docs/selos/dependencies.svg)
 
 **[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
 
@@ -29,7 +29,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.0.1
+- uses: 0xViccari/last-check@v2.0.2
   with: { lang: en }
 ```
 
@@ -97,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.0.1
+  - uses: 0xViccari/last-check@v2.0.2
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
