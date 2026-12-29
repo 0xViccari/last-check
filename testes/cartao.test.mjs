@@ -79,3 +79,23 @@ test("a impressão tem capa inteira, marca e número em cada folha", () => {
   const e = readFileSync(new URL("../lib/relatorio-arte.mjs", import.meta.url), "utf8");
   assert.match(e, /@page\{size:A4[^}]*@top-left\{content:"0xViccari Last Check"/); assert.match(e, /counter\(page\) " \/ " counter\(pages\)/); assert.match(e, /@page:first\{margin:0/);
 });
+
+test("o papel é um documento para cliente: quem fez, para quem, o alcance e só o que foi medido", async () => {
+  const { relatorioHtml } = await import("../lib/relatorio-html.mjs"), i = (grupo, item, nivel) => ({ grupo, id: item, item, nivel, detalhe: "", conserto: nivel === "ok" ? "" : "Arrume." });
+  const itens = [i("Banco", "Tabela aberta", "trava"), i("Banco", "Cópia guardada", "ok"), i("Lei", "Sem termos", "avisa")], base = { nome: "loja", itens, trava: 1, avisa: 1, ok: 1 };
+  const papel = (o) => { const h = relatorioHtml({ ...base, ...o }); return h.slice(h.indexOf('<div class="papel">')); };
+  const com = papel({ por: "Ana <b>", cliente: "Padaria Sol" });
+  assert.match(com, /<dd class="p-por">Ana &lt;b&gt;<\/dd>/); assert.match(com, /<dd class="p-para">Padaria Sol<\/dd>/);
+  assert.match(com, /1 falha grave em aberto\./); assert.match(com, /Foram conferidos 3 pontos em 2 áreas/); assert.match(com, /Não coberto/); assert.match(com, /Passar diz o que foi conferido/);
+  assert.match(papel({}), /<dd class="p-por"><\/dd>/, "sem nome, a linha existe vazia e o estilo esconde");
+  assert.match(papel({ site: true }), /páginas públicas do site/); assert.doesNotMatch(com, /páginas públicas do site/);
+  assert.doesNotMatch(com, / k k\d/, "marcar na tela não muda o papel");
+  const limpo = relatorioHtml({ nome: "loja", itens: [itens[1]], trava: 0, avisa: 0, ok: 1 }); assert.match(limpo, /Nenhuma falha nos 1 pontos|Nenhuma falha no ponto/);
+});
+
+test("o pedido para a IA manda confirmar antes de mexer e testar pelo mesmo caminho", async () => {
+  const { paraIa } = await import("../lib/relatorio-html.mjs"), itens = [{ grupo: "Site", id: "x", item: "Link quebrado", nivel: "avisa", detalhe: "/a 404", conserto: "Conserte." }];
+  const site = paraIa("loja.com.br", itens, { site: true }), projeto = paraIa("loja", itens);
+  assert.match(site, /confirme que a falha existe/); assert.match(site, /viccari\.com\.br\/last-check/); assert.doesNotMatch(site, /npx/);
+  assert.match(projeto, /npx github:0xViccari\/last-check/); assert.match(projeto, /^## 1\. "Link quebrado" \(atenção\)$/m);
+});

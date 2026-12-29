@@ -62,6 +62,8 @@ export function janela(porta, { busca = (...a) => fetch(...a), passo = () => {} 
     if (!guardado.has(chave)) guarda([chave], [{ u, ...(o ? { o } : {}) }]);
     return guardado.get(chave);
   };
+  /** O servidor desfaz a compressão antes de entregar: o que chega aqui não diz se o site comprime. */
+  eu.abrir.jaAberto = true;
   /** O que a conferência vai pedir logo depois, tudo numa viagem. */
   eu.abrir.junto = async (us) => {
     const novos = [...new Set(us)].filter((u) => !guardado.has(u));
