@@ -20,19 +20,29 @@ Your code never leaves your machine. Only names and versions of packages and Git
 
 <a href="https://www.viccari.com.br/last-check-example"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/report.webp"><source media="(max-width: 600px)" srcset="docs/report-vivo-celular.webp"><img alt="The report on a demo shop, moving: it scans and says Not yet; a stranger walks off with the key; you mark it as fixed, a wall drops and the stranger bumps into it; once all are marked, the screen turns green and says: Run it again" src="docs/report-vivo.webp" width="100%"></picture></a>
 
-**[Open it and play →](https://www.viccari.com.br/last-check-example)** Mark what you fixed and the verdict changes. Yours comes out with `--html=report.html`: a single file, not one line of script. To print it or send it to a client, `--pdf=report.pdf`.
+**[Open it and play →](https://www.viccari.com.br/last-check-example)** Mark what you fixed and the verdict changes.
+
+Yours is a single file, without one line of script. The PDF is for printing or sending to a client.
+
+```
+npx github:0xViccari/last-check --html=report.html
+npx github:0xViccari/last-check --pdf=report.pdf
+```
 
 ### Passed? Show it
 
-<img alt="Card to post: Checked before I shipped. 43 points fine, nothing blocking" src="docs/card.webp" width="270" align="right">
+A card to post, and a badge for your README or your site's footer.
 
-`--card=card.png` makes an image to post. `--badge` writes one for your README and one for your site's footer.
+```
+npx github:0xViccari/last-check --card=card.png
+npx github:0xViccari/last-check --badge
+```
+
+<p align="center"><a href="https://github.com/0xViccari/last-check"><img alt="Card to post: Checked before I shipped. 43 points fine, nothing blocking" src="docs/card.webp" width="320"></a></p>
 
 [![Checked with 0xViccari Last Check](docs/selos/checked.svg)](https://github.com/0xViccari/last-check)
 
 Both only come out when nothing blocks, and carry neither the project name nor what is still open. They say you checked that day, not that you are secure.
-
-<br clear="right">
 
 <details><summary>What the terminal shows, on the same shop</summary>
 
@@ -40,7 +50,11 @@ Both only come out when nothing blocks, and carry neither the project name nor w
 
 </details>
 
-No project at hand? `npx github:0xViccari/last-check demo` runs on that shop, broken on purpose.
+No project at hand? Run it on that shop, broken on purpose:
+
+```
+npx github:0xViccari/last-check demo
+```
 
 ## Start from what you use
 
@@ -157,7 +171,11 @@ Here, every business rule points at the test that proves it. The test is gone, s
 }
 ```
 
-`npx github:0xViccari/last-check init` writes this file with the rules that fit your project. `--prove` also runs the commands you wrote there.
+This command writes the file with the rules that fit your project. `--prove` also runs the commands you wrote there.
+
+```
+npx github:0xViccari/last-check init
+```
 
 ## What it checks
 
