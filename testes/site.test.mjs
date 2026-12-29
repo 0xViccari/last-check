@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { automacao } from "../lib/automacao.mjs";
 import http from "node:http";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -62,11 +63,12 @@ test("arquivo de infra com segredo trava; painel aberto avisa", async () => {
 });
 
 test("arquivo enorme ou feito para travar não prende a conferência", () => {
-  const ruins = [`      - run: |\n${"          echo a   b   c\n".repeat(20000)}`, `${" ".repeat(50000)}run:`, "create table ".repeat(20000), "-----BEGIN PRIVATE KEY-----".repeat(5000), "postgres://" + "a".repeat(100000), "eyJ".repeat(50000), "//".repeat(80000), "/*".repeat(60000), "<!--".repeat(40000), "allow read ".repeat(20000), '"permissions": ['.repeat(5000) + '"manifest_version"', "sk-" + "a-".repeat(50000), "create policy a on b for all using ".repeat(4000)];
+  const ruins = [`on: push\n${"- uses: ".repeat(20000)}`, "if: ${{".repeat(20000), `on: push\njobs:\n${"  - if: ${{ a }}\n".repeat(20000)}`, `run: ${"${{ github.event.x == ".repeat(10000)}`, `      - run: |\n${"          echo a   b   c\n".repeat(20000)}`, `${" ".repeat(50000)}run:`, "create table ".repeat(20000), "-----BEGIN PRIVATE KEY-----".repeat(5000), "postgres://" + "a".repeat(100000), "eyJ".repeat(50000), "//".repeat(80000), "/*".repeat(60000), "<!--".repeat(40000), "allow read ".repeat(20000), '"permissions": ['.repeat(5000) + '"manifest_version"', "sk-" + "a-".repeat(50000), "create policy a on b for all using ".repeat(4000)];
   const nomes = [".github/workflows/a.yml", "supabase/migrations/1.sql", "a.js", "AndroidManifest.xml", "firestore.rules", "manifest.json", "Dockerfile", "a.py", "package.json", "docker-compose.yml", "Info.plist", "pubspec.yaml", "settings.py"];
   for (const s of ruins) {
     const a = performance.now();
-    segredosEm(s); regras({ arquivos: nomes, le: () => s, json: () => null, tem: () => false }, {}, new Relatorio());
+    const falso = { arquivos: nomes, le: () => s, json: () => null, tem: () => false };
+    segredosEm(s); regras(falso, {}, new Relatorio()); automacao(falso, {}, new Relatorio());
     const ms = performance.now() - a;
     assert.ok(ms < 4000, `${Math.round(ms)} ms em ${JSON.stringify(s.slice(0, 40))}`);
   }
