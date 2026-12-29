@@ -30,19 +30,29 @@ Só segurança, sem lei nem busca: `--so=seguranca`. Para fora vão só nomes e 
 
 <a href="https://www.viccari.com.br/last-check-exemplo"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/relatorio.webp"><source media="(max-width: 600px)" srcset="docs/relatorio-vivo-celular.webp"><img alt="O relatório de uma loja de exemplo se mexendo: ele varre e diz Ainda não; um estranho leva a chave; a pessoa marca que arrumou, uma parede desce e ele bate nela; com tudo marcado, a tela fica verde e pede: Rode de novo" src="docs/relatorio-vivo.webp" width="100%"></picture></a>
 
-**[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda. O seu sai com `--html=relatorio.html` ou no botão "Relatório interativo" da página: um arquivo só, sem uma linha de script. Para imprimir ou mandar a um cliente, `--pdf=relatorio.pdf`.
+**[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda.
+
+O seu sai no botão "Relatório interativo" da página ou pelo terminal: um arquivo só, sem uma linha de script. O PDF é para imprimir ou mandar a um cliente.
+
+```
+npx github:0xViccari/last-check --html=relatorio.html
+npx github:0xViccari/last-check --pdf=relatorio.pdf
+```
 
 ### Passou? Mostre
 
-<img alt="Cartão para postar: Conferi antes de publicar. 43 pontos certos, nada trava" src="docs/cartao.webp" width="270" align="right">
+Um cartão para postar e um selo para o README ou o rodapé do seu site.
 
-`--cartao=cartao.png` faz a imagem para postar. `--selo` escreve o do README e o do rodapé do seu site.
+```
+npx github:0xViccari/last-check --cartao=cartao.png
+npx github:0xViccari/last-check --selo
+```
+
+<p align="center"><a href="https://www.viccari.com.br/last-check"><img alt="Cartão para postar: Conferi antes de publicar. 43 pontos certos, nada trava" src="docs/cartao.webp" width="320"></a></p>
 
 [![Conferido com 0xViccari Last Check](docs/selos/conferido.svg)](https://www.viccari.com.br/last-check)
 
 Os dois só saem quando nada trava, e não levam o nome do projeto nem o que ficou em aberto. Dizem que você conferiu naquele dia, não que está seguro.
-
-<br clear="right">
 
 <details><summary>O que aparece no terminal, na mesma loja</summary>
 
@@ -50,7 +60,11 @@ Os dois só saem quando nada trava, e não levam o nome do projeto nem o que fic
 
 </details>
 
-Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda nessa loja, feita com defeitos de propósito.
+Sem projeto à mão? Rode nessa loja, feita com defeitos de propósito:
+
+```
+npx github:0xViccari/last-check exemplo
+```
 
 ## Comece pelo que você usa
 
@@ -169,7 +183,11 @@ No `security-test.json`, cada regra do negócio aponta para o teste que a prova.
 }
 ```
 
-`npx github:0xViccari/last-check iniciar` cria esse arquivo com as regras que combinam com o seu projeto. Com `--provar`, ele também roda os comandos escritos ali.
+Este comando cria o arquivo com as regras que combinam com o seu projeto. Com `--provar`, ele também roda os comandos escritos ali.
+
+```
+npx github:0xViccari/last-check iniciar
+```
 
 ## O que ele confere
 
