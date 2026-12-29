@@ -89,7 +89,7 @@ Medido em 29/12/2026, com a 2.5.0: script de endereço tomado, zip que grava for
 | Primeira leitura, antes de mexer | **6 de 12** | 0 |
 | Depois das regras que ela rendeu | 12 de 12 | 0 |
 
-O segundo número vale menos: as regras já conhecem os casos. A versão final também passou por outra IA, que leu a regra e tentou quebrar: trouxe oito trechos certos que ela acusaria e oito com falha que ela deixaria passar. Conferi um a um, corrigi e cada um virou teste. Por fim, eu mesmo escrevi 25 trechos certos: a versão quase pronta acusava cinco, a que saiu não acusa nenhum.
+O segundo número vale menos: as regras já conhecem os casos. A versão final também passou por outra IA, que leu a regra e tentou quebrar, em duas rodadas: trouxe 14 trechos certos que ela acusaria e 12 com falha que ela deixaria passar. Conferi um a um, corrigi e cada um virou teste. Por fim, eu mesmo escrevi 25 trechos certos: a versão quase pronta acusava cinco, a que saiu não acusa nenhum.
 
 **Em 33 projetos conhecidos**, com 96 mil arquivos, ela fez uma acusação: uma imagem do Flowise que leva o `.env` da raiz, se ele existir na hora de montar. Uma versão no meio do caminho acusou também o BookStack e o Hoppscotch, que faziam certo; os dois casos viraram teste. Isso só mede alarme falso: não sei quantas falhas passaram.
 

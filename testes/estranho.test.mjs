@@ -38,6 +38,7 @@ test("citar o nome, bloquear ou comentar não é carregar", () => {
     "velho.html": '<!-- <script src="https://polyfill.io/v3/polyfill.min.js"></script> -->',
     "velho.js": '// s.src = "https://polyfill.io/v3/polyfill.min.js";\nconst a = 1;',
     "outro.html": '<script src="https://meupolyfill.io/a.js"></script><script src="https://polyfill.io.exemplo.com/a.js"></script>',
+    "artigo.html": '<h1>O golpe</h1><pre><code>const s = document.createElement("script"); s.src = "https://cdn.polyfill.io/v3/polyfill.min.js";</code></pre>',
     "migra.js": 'const TROCA = {\n  "https://cdn.polyfill.io/v3/polyfill.min.js": "https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js",\n};\nexport const migra = (u) => TROCA[u] ?? u;',
     "testes/pagina.html": '<script src="https://polyfill.io/v3/polyfill.min.js"></script>',
   };
@@ -146,6 +147,7 @@ test("o .env dentro da imagem Docker: só acusa quando a imagem final leva a pas
   assert.equal(nivel(muda("COPY --from=monta /pronto /pronto"), "docker-env"), undefined);
   assert.equal(nivel(muda("COPY --from=monta /src/server.js /src/public ./"), "docker-env"), undefined);
   for (const c of ["COPY --from=monta /pronto /src ./", "COPY --from=monta \\\n  /src /srv", "COPY --from=monta / /", "COPY --from=monta --link /src/ ."]) assert.equal(nivel(muda(c), "docker-env"), "avisa", c);
+  assert.equal(nivel({ Dockerfile: "FROM node:24 AS m\nCOPY . /app\nRUN rm -f .env.example && npm run build\nFROM node:24\nCOPY --from=m /app /app\n", ...EX }, "docker-env"), "avisa", "apagou o exemplo, não o arquivo");
   // Apagar antes de copiar adianta; apagar na própria imagem, não.
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS m\nWORKDIR /app\nCOPY . .\nRUN rm -f .env && npm ci\nFROM node:24\nCOPY --from=m /app /app\n", ...EX }, "docker-env"), undefined);
   assert.equal(nivel({ Dockerfile: "FROM node:24\nWORKDIR /app\nCOPY . .\nRUN rm -f .env\n", ...EX }, "docker-env"), "avisa");
@@ -179,6 +181,9 @@ test("no ar: o endereço tomado aparece na página e dentro do código que ela b
   assert.equal(await ar('<script>const s = document.createElement("script"); s.src = "https://cdn.polyfill.io/v3/polyfill.min.js";</script>'), "cdn.polyfill.io");
   assert.deepEqual([...deOndePuxa(`<script>var s = document.createElement('script'); s.async = true; s.src = '//w.exemplo-sumido.com/w.js';</script>`, "https://ze.com.br", donos)], [["exemplo-sumido.com", "w.exemplo-sumido.com"]], "o jeito que o serviço manda colar");
   assert.deepEqual([...deOndePuxa(`<script>var s = document.createElement('script'); s.src = 'https://www.' + dono + '/w.js';</script>`, "https://ze.com.br", donos)], [], "endereço montado: não dá para saber");
+  assert.equal(await ar('<pre><code>const s = document.createElement("script"); s.src = "https://cdn.polyfill.io/v3/polyfill.min.js";</code></pre>'), undefined, "artigo que mostra o código");
+  assert.equal(await ar('<style>@import url("https://cdn.staticfile.net/a/animate.min.css");</style>'), "cdn.staticfile.net");
+  assert.deepEqual([...deOndePuxa('<pre>const s = document.createElement("script"); s.src = "https://cdn.exemplo-sumido.com/s.js";</pre><link rel="canonical" href="https://docs.exemplo-sumido.com/css/stylesheet/">', "https://ze.com.br", donos)], []);
   assert.deepEqual([...deOndePuxa(`<script>const embed = '<script src="https://cdn.exemplo-sumido.com/e.js"><\\/script>';</script><script src="https://a.invalid/x.js"></script>`, "https://ze.com.br", donos)], [], "código para copiar, dentro de um script");
 });
 
@@ -212,7 +217,16 @@ test("segue o valor, não a pergunta: buscar com um dado do visitante não é ab
     "f.js": 'const AdmZip = require("adm-zip");\napp.post("/z", (req, res) => {\n  for (const e of new AdmZip(req.file.path).getEntries()) {\n    const nome = e.entryName.split("/").pop();\n    fs.writeFileSync(path.join("up", nome), e.getData());\n  }\n});',
   };
   for (const [f, s] of Object.entries(zips)) assert.equal(nivel({ [f]: s }, "pacote-fora"), undefined, s);
+  Object.assign(zips, {
+    "g.py": 'import zipfile\ndef sobe():\n    with zipfile.ZipFile(request.files["p"]) as z:\n        for file in z.infolist():\n            file.filename = secure_filename(file.filename)\n            with open(os.path.join("up", file.filename), "wb") as d: d.write(z.read(file))',
+    "h.py": 'import zipfile\nbase = Path("up").resolve()\ndef sobe():\n    with zipfile.ZipFile(request.files["p"]) as z:\n        for info in z.infolist():\n            alvo = base / info.filename\n            alvo.resolve().relative_to(base)\n            alvo.write_bytes(z.read(info))',
+    "i.php": '<?php\n$zip->open($a);\n$nome = $zip->getNameIndex($i);\n$fp = fopen("zip://{$a}#{$nome}", "r");',
+  });
+  for (const f of ["g.py", "h.py", "i.php"]) assert.equal(nivel({ [f]: zips[f] }, "pacote-fora"), undefined, zips[f]);
   const soltos = {
+    "f.py": 'import tarfile\ndef sobe():\n    with tarfile.open(fileobj=request.files["p"]) as t: t.extractall("up", members=[m for m in t.getmembers() if m.name.endswith(".csv")])',
+    "g.py": 'import tarfile\ntitulo = sanitize_html(request.form["titulo"])\nwith tarfile.open(fileobj=request.files["p"]) as t: t.extractall("up")',
+    "h.php": '<?php\n$zip->open($a);\n$nome = $zip->getNameIndex($i);\n$fp = fopen("up/$nome", "wb");',
     "a.py": 'import zipfile\ndef sobe():\n    z = zipfile.ZipFile(request.files["f"])\n    for info in z.infolist():\n        nome = info.filename\n        with open(f"up/{nome}", "wb") as d: d.write(z.read(info))',
     "b.py": 'import zipfile\ndef sobe():\n    z = zipfile.ZipFile(request.files["f"])\n    lista = z.namelist()\n    for i, arq in enumerate(lista):\n        with open("up/" + arq, "wb") as d: d.write(z.read(arq))',
     "c.py": 'import tarfile\ndef sobe():\n    t = tarfile.open(fileobj=request.files["f"])\n    for m in t:\n        with open(os.path.join("up", m.name), "wb") as d: d.write(t.extractfile(m).read())',
@@ -226,7 +240,7 @@ test("cada problema novo tem nome, risco e as duas línguas", () => {
   assert.equal(risco("inj:objeto")?.length, 2);
 });
 test("texto feito para travar é lido em pouco tempo", () => {
-  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;", "a.b(", "x[", "f(x[a](", "for a in b", "a = b\n", "copy($a.md5(", "pickle.loads(a.b(", "x = a(\n", "safe_", "createElement('script')"]) {
+  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;", "a.b(", "x[", "f(x[a](", "for a in b", "a = b\n", "copy($a.md5(", "pickle.loads(a.b(", "x = a(\n", "safe_", "createElement('script')", "<style>", "<link ", "<link rel="]) {
     const s = `import "adm-zip"; request.files UploadFile $_FILES\n${p.repeat(200_000 / p.length)}`, ini = performance.now();
     roda({ "a.js": s, "b.py": s, "c.php": s, "d.go": s, "e.html": s, Dockerfile: s, ".env.example": "A=" }); tomados(s); deOndePuxa(s, "https://a.com", donos);
     assert.ok(performance.now() - ini < 5000, `${JSON.stringify(p)}: ${Math.round(performance.now() - ini)} ms`);
