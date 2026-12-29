@@ -9,6 +9,7 @@ export const SELOS = {
   "versao.svg": ["versão", version], "version.svg": ["version", version],
   "licenca.svg": ["licença", "MIT"], "license.svg": ["license", "MIT"],
   "dependencias.svg": ["dependências", "zero"], "dependencies.svg": ["dependencies", "zero"],
+  "conferido.svg": ["conferido com", "0xViccari Last Check"], "checked.svg": ["checked with", "0xViccari Last Check"],
 };
 const larga = (s) => Math.round([...s].reduce((t, c) => t + (/[il.1]/.test(c) ? 4 : /[mMT]/.test(c) ? 9 : 6.7), 0)) + 14;
 export function selo([nome, valor]) {

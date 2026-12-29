@@ -116,7 +116,7 @@ test("marcar o que já foi arrumado funciona sem script: cada caixa tem o seu ca
   for (let i = 1; i <= 5; i++) {
     assert.ok(h.includes(`for="m${i}"`), `sem botão ${i}`);
     assert.ok(estilo.includes(`:root:has(#m${i}:checked) .k${i}`), `sem regra ${i}`);
-    assert.equal(h.split(` k${i}"`).length - 1, 2, `quadradinho e cartão ${i}`);
+    assert.equal(h.split(` k${i}"`).length - 1, 3, `quadradinho, cartão e linha da capa ${i}`);
   }
   assert.match(h, /Só uma nova conferência diz se ficou certo/); // marcar não é prova, e o relatório diz isso
   assert.equal(hasDentroDeHas(estilo.replace(/data:font[^)]*/, "")), "");

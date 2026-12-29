@@ -30,7 +30,19 @@ Só segurança, sem lei nem busca: `--so=seguranca`. Para fora vão só nomes e 
 
 <a href="https://www.viccari.com.br/last-check-exemplo"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/relatorio.webp"><source media="(max-width: 600px)" srcset="docs/relatorio-vivo-celular.webp"><img alt="O relatório de uma loja de exemplo se mexendo: ele varre e diz Ainda não; um estranho leva a chave; a pessoa marca que arrumou, uma parede desce e ele bate nela; com tudo marcado, a tela fica verde e pede: Rode de novo" src="docs/relatorio-vivo.webp" width="100%"></picture></a>
 
-**[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda. O seu sai com `--html=relatorio.html` ou no botão "Baixar o relatório" da página: um arquivo só, sem uma linha de script, que abre no celular e vira PDF.
+**[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda. O seu sai com `--html=relatorio.html` ou no botão "Relatório interativo" da página: um arquivo só, sem uma linha de script. Para imprimir ou mandar a um cliente, `--pdf=relatorio.pdf`.
+
+### Passou? Mostre
+
+<img alt="Cartão para postar: Conferi antes de publicar. 43 pontos certos, nada trava" src="docs/cartao.webp" width="270" align="right">
+
+`--cartao=cartao.png` faz a imagem para postar. `--selo` escreve o do README e o do rodapé do seu site.
+
+[![Conferido com 0xViccari Last Check](docs/selos/conferido.svg)](https://www.viccari.com.br/last-check)
+
+Os dois só saem quando nada trava, e não levam o nome do projeto nem o que ficou em aberto. Dizem que você conferiu naquele dia, não que está seguro.
+
+<br clear="right">
 
 <details><summary>O que aparece no terminal, na mesma loja</summary>
 
@@ -55,7 +67,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.7.0
+- uses: 0xViccari/last-check@v2.8.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -132,7 +144,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.7.0
+  - uses: 0xViccari/last-check@v2.8.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -211,7 +223,9 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 | Opção | O que faz |
 |---|---|
 | `--ia[=arquivo]` | a lista do que falta, na ordem, para colar na sua IA |
-| `--html=arquivo` | relatório de um arquivo só, que abre no celular e vira PDF |
+| `--html=arquivo` | relatório interativo, num arquivo só, que abre no celular |
+| `--pdf=arquivo` | o mesmo relatório para imprimir ou mandar, com capa. Usa o Chrome, o Edge ou o Brave que você já tem |
+| `--cartao=arquivo.png`, `--selo` | a imagem para postar e o selo do README e do site: [só quando nada trava](#passou-mostre) |
 | `--entrega` | a [folha para o seu cliente](#entregar-para-um-cliente): só sai sem falha grave aberta |
 | `--so=seguranca` | deixa de fora busca, lei e aparência |
 | `--provar` | roda os testes apontados |
@@ -252,7 +266,7 @@ Abra o arquivo, preencha os campos e salve como PDF. Com falha grave aberta ela 
 
 ## Perguntas
 
-**O que sai do meu computador?** Só o nome e a versão dos pacotes, e o nome das ações do GitHub que você usa, para a base aberta [osv.dev](https://osv.dev). No terminal, o nome do pacote que ainda não está no arquivo de trava também vai ao npm ou ao PyPI, para saber se existe. Quando confere um site no ar, também pergunta ao DNS público sobre o domínio e sobre os endereços de onde a página puxa scripts. Com `--offline`, nada.
+**O que sai do meu computador?** No teste de um site pela página, o servidor dela abre as páginas públicas do endereço que você digitou e não guarda nada. No resto: só o nome e a versão dos pacotes, e o nome das ações do GitHub que você usa, para a base aberta [osv.dev](https://osv.dev). No terminal, o nome do pacote que ainda não está no arquivo de trava também vai ao npm ou ao PyPI, para saber se existe. Quando confere um site no ar, também pergunta ao DNS público sobre o domínio e sobre os endereços de onde a página puxa scripts. Com `--offline`, nada.
 
 **Ele mostra a chave que achou?** Nunca. Mostra o serviço, o arquivo e o commit. Os arquivos `.env` são apontados pelo nome, sem abrir.
 

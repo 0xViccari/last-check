@@ -1,5 +1,15 @@
 # Versões
 
+## 2.8.0
+
+**A página testa o seu site, o relatório vira PDF de verdade e quem passa pode mostrar.**
+
+- **Site no ar, pela página:** cole `seusite.com.br` em [viccari.com.br/last-check](https://www.viccari.com.br/last-check). São as conferências do terminal, no mesmo motor, em segundos. O navegador não deixa uma página ler o site de outra pessoa, então o servidor dela abre só as páginas públicas, e a conferência roda no seu aparelho.
+- **O que a página não faz:** procurar `.env`, `.git`, cópia do banco e painel aberto. Um estranho usaria isso para vasculhar o site dos outros. Para o seu, rode no terminal.
+- **Site que recusa a visita não ganha resultado:** a página diz que não deu para ver, em vez de "nada trava".
+- **`--pdf=arquivo`:** capa de folha inteira com o veredito e o que fazer primeiro, marca e número em cada página. Usa o Chrome, o Edge ou o Brave que já está no computador; sem nenhum deles, deixa o relatório pronto para "Salvar como PDF".
+- **`--cartao=arquivo.png` e `--selo`:** a imagem para postar e o selo para o README ou o rodapé do site. Só saem quando nada trava, e não levam o nome do projeto nem o que ficou em aberto.
+
 ## 2.7.0
 
 **Um relatório que se mexe inteiro, sem uma linha de script.** O de `--html` e o do botão "Baixar o relatório" foram refeitos. Mexa num pronto: [português](https://www.viccari.com.br/last-check-exemplo) · [inglês](https://www.viccari.com.br/last-check-example).

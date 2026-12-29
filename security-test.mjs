@@ -16,7 +16,7 @@
  *
  *   npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"   a folha para o seu cliente: o que foi conferido, o que está aberto e o que passa para o nome dele
  *
- * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
+ * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório interativo) · --pdf=arquivo (o mesmo, para imprimir ou mandar) · --cartao=arquivo.png (imagem para postar) · --selo (para o README ou o rodapé do site) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
@@ -32,6 +32,8 @@ import { cobra, pendentes, RESPOSTA, roteiro, ROTEIRO } from "./lib/fundo.mjs";
 import { compara, confereMapa, entradas, guarda, MAPA, NOME } from "./lib/mapa.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
 import { acao, golpe, ofereceIa, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
+import { cartao, podeMostrar, seloReadme, seloSite } from "./lib/cartao.mjs";
+import { emPdf, emPng } from "./lib/papel.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
@@ -206,11 +208,30 @@ if (tem("ia", "ai") || valor("ia", "ai")) {
   const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens), arq = valor("ia", "ai");
   if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
+const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, versao: VERSAO, exemplo: !!exemplo });
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, versao: VERSAO, exemplo: !!exemplo }));
-  diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
+  fs.writeFileSync(arq, relatorio());
+  diz(tinta("2", t(`Relatório em ${arq}. Abra no navegador. Para imprimir ou mandar: --pdf.`, `Report at ${arq}. Open it in your browser. To print or send it: --pdf.`)));
 }
+if (valor("pdf")) {
+  const arq = path.resolve(valor("pdf")), html = relatorio();
+  if (emPdf(html, arq)) diz(tinta("2", t(`PDF em ${arq}.`, `PDF at ${arq}.`)));
+  else { const reserva = `${arq.replace(/\.pdf$/i, "")}.html`; fs.writeFileSync(reserva, html); diz(tinta("33", t(`Não achei Chrome, Edge nem Brave para fazer o PDF. O relatório ficou em ${reserva}: abra e use "Salvar como PDF".`, `No Chrome, Edge or Brave found to make the PDF. The report is at ${reserva}: open it and use "Save as PDF".`))); }
+}
+const aMostra = !!valor("cartao", "card") || tem("selo", "badge");
+if (aMostra && (exemplo || !podeMostrar(rel.itens))) diz(tinta("33", exemplo ? t("O cartão e o selo saem do seu projeto, não da loja de exemplo.", "The card and the badge come from your project, not from the example shop.") : t("O cartão e o selo saem quando nada trava: mostrar agora contaria a todos que há uma porta aberta.", "The card and the badge come out when nothing blocks: showing them now would tell everyone a door is open.")));
+else if (aMostra) {
+  const arq = valor("cartao", "card") && path.resolve(valor("cartao", "card"));
+  if (arq) {
+    const svg = cartao({ itens: linhas });
+    if (/\.svg$/i.test(arq)) fs.writeFileSync(arq, svg);
+    const saiu = /\.svg$/i.test(arq) || emPng(svg, arq), reserva = `${arq.replace(/\.png$/i, "")}.svg`;
+    if (!saiu) fs.writeFileSync(reserva, svg);
+    diz(tinta("2", saiu ? t(`Cartão para postar em ${arq}. Ele não leva o nome do projeto.`, `Card to post at ${arq}. It does not carry the project name.`) : t(`Não achei Chrome, Edge nem Brave para fazer a imagem. O desenho ficou em ${reserva}.`, `No Chrome, Edge or Brave found to make the image. The drawing is at ${reserva}.`)));
+  }
+  if (tem("selo", "badge")) diz(`\n${tinta("1", t("Para o README:", "For the README:"))}\n${seloReadme()}\n\n${tinta("1", t("Para o rodapé do site:", "For your site's footer:"))}\n${seloSite()}`);
+} else if (process.stdout.isTTY && !exemplo && !deFora && podeMostrar(rel.itens)) diz(tinta("2", t("Quer mostrar? --cartao faz a imagem para postar, --selo faz o do README.", "Want to show it? --card makes an image to post, --badge makes the README one.")));
 if (entrega) {
   const arq = path.resolve(entrega), presa = impede(rel.itens).length;
   // Com falha grave aberta a folha não sai, nem a que ficou na linha de base: seria o papel dizendo ao cliente que está pronto.
