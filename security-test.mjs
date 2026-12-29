@@ -208,7 +208,7 @@ if (tem("ia", "ai") || valor("ia", "ai")) {
 }
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
-  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora }));
+  fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, versao: VERSAO, exemplo: !!exemplo }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
 if (entrega) {
