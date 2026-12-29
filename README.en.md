@@ -29,7 +29,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.2.0
+- uses: 0xViccari/last-check@v2.3.0
   with: { lang: en }
 ```
 
@@ -97,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.2.0
+  - uses: 0xViccari/last-check@v2.3.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -154,6 +154,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | **Keys it knows** | OpenAI, Anthropic, Gemini, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, webhook secrets, database passwords and private keys |
 | **What AI gets wrong while looking right** | A route that refuses and carries on, server actions with no sign-in, the customer id coming from the browser, the whole request saved to the database, plan or price picked by the browser, optional payment signature, open AI routes, AI-written SQL, passwords checked without `await`, orders marked paid from the address, negative quantities, balances spent twice, sign-in links built from the request `host` |
 | **AI instructions** | Skills, `CLAUDE.md`, `AGENTS.md`, Cursor and Copilot rules: invisible or commented-out orders, hidden downloads, secrets sent away, orders to keep things from you, MCP servers given another service's key, lookalike extensions, projects that run when opened, permission prompts switched off |
+| **The AI inside your app** | Use with no per-person limit, tool loops with no maximum number of rounds, model or instructions picked by the visitor, search and chat history that show one customer's text to another |
 | **Database** | Supabase without RLS, open policies, permissions people can edit, `security definer` or `verify_jwt = false` functions that never check the caller, views that bypass RLS; Firebase rules that are open or trust an unverified email |
 | **Packages** | npm, pnpm, Yarn, Bun, Deno, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET and Gradle |
 | **Mobile** | Debuggable Android builds, plain http on Android and iOS, `.env` bundled in a Flutter app |

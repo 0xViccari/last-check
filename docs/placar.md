@@ -61,6 +61,23 @@ Medido em 28/12/2026, com a 2.2.0, em 868 automações (`.github/workflows`) de 
 
 Li as 10 no arquivo de cada projeto e nenhuma dizia coisa errada. Isso só mede alarme falso: não sei quantas falhas passaram. A primeira versão das regras acusou coisa certa em 6 desses projetos, e outra IA, lendo o código, achou mais 8 casos. Cada um foi corrigido antes de lançar e virou teste.
 
+## A IA dentro do app
+
+Medido em 28/12/2026, com a 2.3.0.
+
+**Às cegas.** Outra IA escreveu 12 apps pequenos com uma falha cada e 12 certos, em Next.js, Express, Hono, Supabase e FastAPI, sem saber o que a ferramenta procura.
+
+| | Falhas achadas | Alarme falso nos 12 certos |
+|---|---|---|
+| Primeira leitura, antes de mexer | **6 de 12** | 0 |
+| Depois das regras que ela rendeu | 10 de 12 | 0 |
+
+O segundo número vale menos: as regras já conhecem os casos. As duas que ainda passam são o texto enviado sem limite de tamanho e a resposta guardada que serve para todos os clientes.
+
+**Em 50 projetos públicos que usam IA**, as regras novas fizeram 5 acusações, em 4 projetos. Li cada uma no código e nenhuma dizia coisa errada. Dois exemplos oficiais estão entre eles: num, o modelo vem do navegador sem lista do que vale; no outro, o laço de ferramentas não tem número máximo de voltas. Isso só mede alarme falso: não sei quantas falhas passaram.
+
+A regra do limite de uso é tímida de propósito. Uma palavra sobre cota em qualquer arquivo do projeto já basta para ela calar.
+
 ## NodeGoat, da OWASP
 
 `npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`

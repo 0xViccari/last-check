@@ -56,7 +56,7 @@ test("o nome do problema diz o problema, e todo id que acusa tem nome", async ()
     if (/regras|codigo/.test(f)) for (const m of s.matchAll(/^ {2}\[[A-Z]+, "([a-z][\w-]+)",/gm)) ids.add(m[1]);
   }
   assert.ok(ids.size > 60, `só achei ${ids.size}`);
-  for (const id of ids) if (!JA_DIZ.test(id) && !["dependencias", "codigo", "injecao", "ia-instrucoes"].includes(id)) assert.ok(FALHA[id], `falta o nome do problema: ${id}`);
+  for (const id of ids) if (!JA_DIZ.test(id) && !["dependencias", "codigo", "injecao", "ia-instrucoes", "ia-gasto"].includes(id)) assert.ok(FALHA[id], `falta o nome do problema: ${id}`);
   for (const [id, par] of Object.entries(FALHA)) assert.equal(par.length, 2, id);
 });
 

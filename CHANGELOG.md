@@ -1,5 +1,19 @@
 # Versões
 
+## 2.3.0
+
+**A IA dentro do seu app.** Quem põe IA num app paga por cada pedido, e o código que a IA escreve quase nunca lembra disso. Cada conferência tem o par certo, que não pode ser acusado, em `testes/ia.test.mjs`.
+
+- **Uso sem limite por pessoa:** a rota pede login, mas nada no projeto conta os pedidos. Uma pessoa só, com um robô, gasta a sua fatura. Basta um sinal de limite em qualquer arquivo para ela calar.
+- **A IA chamando a si mesma sem parar:** laço de ferramentas em que só a IA decide a hora de sair.
+- **O visitante manda na IA:** o modelo, a instrução ou o tamanho da resposta vêm do navegador, sem lista do que vale.
+- **Busca que mistura clientes:** a IA procura nos textos de todo mundo, e não só nos de quem perguntou. Vale para função do Supabase que passa por cima da RLS, SQL e Drizzle no código, Pinecone, Chroma e Qdrant. Também acusa quando o filtro existe, mas usa o id que veio do navegador.
+- **Conversa lida por outra pessoa:** a lista de mensagens criada no topo do arquivo é uma só para o servidor inteiro, e o número da conversa que vem no pedido abre as mensagens sem ninguém perguntar de quem ela é.
+
+**Prova às cegas:** outra IA escreveu 12 apps com falha e 12 certos, sem saber o que a ferramenta procura. Na primeira leitura ela achou 6 das 12 e não acusou nenhum certo. Depois das regras que isso rendeu, acha 10. Ainda passam: texto enviado à IA sem limite de tamanho e resposta guardada que serve para todos.
+
+Medido também em 50 projetos públicos que usam IA: 5 acusações, conferidas uma por uma no código ([placar](docs/placar.md)).
+
 ## 2.2.0
 
 **As automações do GitHub.** Em 2026 trocaram o código do Trivy e de outras ações muito usadas por um que copiava chaves. Quem usava `@v1` baixou sem saber. Cada conferência tem o par certo, que não pode ser acusado, em `testes/automacao.test.mjs`.

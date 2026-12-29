@@ -49,6 +49,35 @@ The 20 are in JavaScript, TypeScript, PHP, Python and Ruby. On the 76 real flaws
 
 The gap between 10 and 11 is too small to say the new script finds more. The AI was told not to rely on memory of known flaws, but there is no way to prove it did not. The 9 it missed needed a rule from outside the file: how a browser reads an address, how Redis splits commands, what OpenSSL accepts as a key.
 
+## In GitHub automations
+
+Measured on 2026-12-28, with 2.2.0, on 868 automations (`.github/workflows`) from 37 well-known projects, such as React, Next, Astro, Django and Playwright.
+
+| | |
+|---|---|
+| Projects with nothing reported | 28 of 37 |
+| Blockers | 1 |
+| Warnings | 9 |
+
+I read all 10 in each project's file and none said anything wrong. This only measures false alarms: I do not know how many flaws got through. The first version of the rules accused correct code in 6 of these projects, and another AI, reading the code, found 8 more cases. Each was fixed before release and became a test.
+
+## The AI inside the app
+
+Measured on 2026-12-28, with 2.3.0.
+
+**Blind.** Another AI wrote 12 small apps with one flaw each and 12 correct ones, in Next.js, Express, Hono, Supabase and FastAPI, without knowing what the tool looks for.
+
+| | Flaws found | False alarms on the 12 correct |
+|---|---|---|
+| First reading, before touching anything | **6 of 12** | 0 |
+| After the rules it led to | 10 of 12 | 0 |
+
+The second number is worth less: the rules already know the cases. The two that still get through are text sent with no size limit and a stored answer shared by every customer.
+
+**On 50 public projects that use AI**, the new rules raised 5 points, in 4 projects. I read each one in the code and none said anything wrong. Two official examples are among them: in one, the model comes from the browser with no list of what is allowed; in the other, the tool loop has no maximum number of rounds. This only measures false alarms: I do not know how many flaws got through.
+
+The usage-limit rule is shy on purpose. One word about a quota in any project file is enough to keep it quiet.
+
 ## OWASP NodeGoat
 
 `npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
