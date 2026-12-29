@@ -45,7 +45,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.3.0
+- uses: 0xViccari/last-check@v2.4.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -112,7 +112,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.3.0
+  - uses: 0xViccari/last-check@v2.4.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -191,6 +191,7 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 |---|---|
 | `--ia[=arquivo]` | a lista do que falta, na ordem, para colar na sua IA |
 | `--html=arquivo` | relatório de um arquivo só, que abre no celular e vira PDF |
+| `--entrega` | a [folha para o seu cliente](#entregar-para-um-cliente): só sai sem falha grave aberta |
 | `--so=seguranca` | deixa de fora busca, lei e aparência |
 | `--provar` | roda os testes apontados |
 | `--tudo` | mostra também o que está certo |
@@ -210,6 +211,16 @@ Sai com `1` quando algo trava.
 ```json
 { "aceitos": { "stripe:src/antigo.ts": "chave trocada em 20/12" }, "dependenciasAceitas": { "pacote": "não usamos a parte com falha" } }
 ```
+
+## Entregar para um cliente
+
+Fez um site ou sistema para alguém? A folha de entrega diz, em linguagem de cliente, o que foi conferido, o que ainda está aberto e o que passa para o nome dele: domínio, hospedagem, código, cópia dos dados, contas pagas e quem chamar.
+
+```bash
+npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"
+```
+
+Abra o arquivo, preencha os campos e salve como PDF. Com falha grave aberta ela não sai, nem se a falha estiver guardada na linha de base. Ela também não diz que o sistema está seguro: diz o que foi olhado naquele dia.
 
 ## O que ele não faz
 

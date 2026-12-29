@@ -1,5 +1,14 @@
 # Versões
 
+## 2.4.0
+
+**A folha para o seu cliente.** Quem faz site e sistema com IA entrega o endereço e pronto. O cliente fica sem saber o que foi conferido, em nome de quem está o domínio e quem ele chama quando parar.
+
+- `--entrega --cliente="Padaria Sol" --por="Ana"` grava uma página só, que abre no celular e vira PDF: o que passa para o nome do cliente, com campo para preencher, o que ainda está aberto e o que foi conferido.
+- **Não sai com falha grave aberta.** Vale também para a falha guardada na linha de base: ela continua aberta, e o cliente não pode receber um papel dizendo o contrário.
+- **Só com a conferência inteira.** Com `--offline`, `--so` ou `--sem-historico` ela avisa e não grava.
+- Mostra o motivo de cada aviso que quem fez decidiu aceitar. Não mostra nome de arquivo, código nem conserto técnico, e não diz que o sistema está seguro.
+
 ## 2.3.0
 
 **A IA dentro do seu app.** Quem põe IA num app paga por cada pedido, e o código que a IA escreve quase nunca lembra disso. Cada conferência tem o par certo, que não pode ser acusado, em `testes/ia.test.mjs`.
