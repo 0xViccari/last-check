@@ -10,6 +10,8 @@
 - **Objeto do visitante que roda ao ser aberto:** `pickle`, `joblib`, `yaml.load` sem o carregador seguro, `unserialize` do PHP, `Marshal` do Ruby e `node-serialize`, quando o conteúdo vem do pedido. Conteúdo assinado por você passa. Trava.
 - **`.env` dentro da imagem Docker:** `COPY . .` leva o arquivo de senhas, e quem baixar a imagem lê. Ela segue as etapas: levar só a pasta pronta passa. Avisa.
 
+Projeto grande também termina antes: as consultas à base de falhas agora vão juntas, e não em fila.
+
 **Prova às cegas:** outra IA escreveu 12 projetos com falha e 12 certos, sem saber o que a ferramenta procura. Na primeira leitura ela achou 6 das 12 e não acusou nenhum certo. Depois das regras que isso rendeu, acha as 12. Em 33 projetos conhecidos, com 96 mil arquivos, fez uma acusação, e ela está certa. Os detalhes estão no [placar](docs/placar.md).
 
 ## 2.4.0
