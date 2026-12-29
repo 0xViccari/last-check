@@ -29,7 +29,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.3.0
+- uses: 0xViccari/last-check@v2.4.0
   with: { lang: en }
 ```
 
@@ -97,7 +97,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.3.0
+  - uses: 0xViccari/last-check@v2.4.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -174,6 +174,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 |---|---|
 | `--ai[=file]` | the list of what is missing, in order, ready to paste into your AI |
 | `--html=file` | a one-file report that opens on a phone and saves as PDF |
+| `--handover` | the [sheet for your client](#handing-over-to-a-client): only comes out with no serious finding open |
 | `--only=security` | leaves out search, law and appearance |
 | `--prove` | runs the tests you pointed at |
 | `--all` | also lists what is fine |
@@ -186,6 +187,16 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 Exits with `1` when something blocks.
 
 </details>
+
+## Handing over to a client
+
+Built a site or system for someone? The handover sheet says, in plain language, what was checked, what is still open and what moves to the client's name: domain, hosting, code, data backup, paid accounts and who to call.
+
+```bash
+npx github:0xViccari/last-check --handover --client="Sun Bakery" --by="Ana"
+```
+
+Open the file, fill in the fields and save it as PDF. With a serious finding open it does not come out, not even if that finding is saved in the baseline. It never says the system is secure: it says what was looked at on that day.
 
 ## What it does not do
 

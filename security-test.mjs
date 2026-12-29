@@ -14,6 +14,8 @@
  *
  *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
  *
+ *   npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"   a folha para o seu cliente: o que foi conferido, o que está aberto e o que passa para o nome dele
+ *
  * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório para PDF) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
@@ -25,6 +27,7 @@ import { anotacoes } from "./lib/anotacoes.mjs";
 import { argumentos, emIngles, emPortugues } from "./lib/argumentos.mjs";
 import { agrupa, confere } from "./lib/confere.mjs";
 import { loja } from "./lib/exemplo.mjs";
+import { folhaDeEntrega, impede } from "./lib/entrega.mjs";
 import { cobra, pendentes, RESPOSTA, roteiro, ROTEIRO } from "./lib/fundo.mjs";
 import { compara, confereMapa, entradas, guarda, MAPA, NOME } from "./lib/mapa.mjs";
 import { ProjetoMemoria } from "./lib/memoria.mjs";
@@ -74,6 +77,10 @@ const soMapa = tem("mapa", "map");
 if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const guardaBase = tem("linha-de-base", "baseline"), parcial = tem("offline", "sem-rede", "sem-historico", "no-history") || !!valor("so", "only");
 if (guardaBase && (enderecos.length || ordem)) fim(t("--linha-de-base roda dentro da pasta do projeto, sem endereço junto.", "--baseline runs inside the project folder, with no address."), 2);
+const entrega = valor("entrega", "handover"), paraQuem = valor("cliente", "client"), deQuem = valor("por", "by");
+if (entrega && (enderecos.length || ordem || guardaBase)) fim(t("--entrega roda dentro da pasta do projeto, sem endereço junto. O site no ar entra pelo campo \"site\" do security-test.json.", "--handover runs inside the project folder, with no address. The live site comes from the \"site\" field of security-test.json."), 2);
+if (entrega && parcial) fim(t("--entrega precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--handover needs the full check: drop --offline, --no-history and --only."), 2);
+if (!entrega && (paraQuem || deQuem)) fim(t("--cliente e --por só valem junto de --entrega.", "--client and --by only work with --handover."), 2);
 if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--baseline needs the full check: drop --offline, --no-history and --only."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
@@ -204,9 +211,19 @@ if (valor("html", "relatorio", "report")) {
   fs.writeFileSync(arq, relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora }));
   diz(tinta("2", t(`Relatório em ${arq} — abra no navegador e use "Salvar como PDF".`, `Report at ${arq} — open it in your browser and use "Save as PDF".`)));
 }
+if (entrega) {
+  const arq = path.resolve(entrega), presa = impede(rel.itens).length;
+  // Com falha grave aberta a folha não sai, nem a que ficou na linha de base: seria o papel dizendo ao cliente que está pronto.
+  if (presa) diz(tinta("31", t(`A folha de entrega não saiu: ${presa === 1 ? "1 falha grave ainda está aberta" : `${presa} falhas graves ainda estão abertas`}. Resolva e rode de novo.`, `No handover sheet: ${presa === 1 ? "1 serious finding is" : `${presa} serious findings are`} still open. Fix and run again.`)));
+  else {
+    const q = tipos(projeto), motivos = [cfg.aceitos, cfg.dependenciasAceitas].flatMap((o) => Object.values(o ?? {})).filter((m) => typeof m === "string" && m.trim());
+    fs.writeFileSync(arq, folhaDeEntrega({ nome, itens: linhas, cliente: paraQuem, por: deQuem, aceitos: motivos, noAr: locais, tem: { pagamento: !!q.pagamento, ia: !!q.ia } }));
+    diz(tinta("2", t(`Folha de entrega em ${arq}. Abra, preencha os campos e salve como PDF para o cliente.`, `Handover sheet at ${arq}. Open it, fill in the fields and save it as PDF for your client.`)));
+  }
+}
 if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, antigas, vereda, recados }));
 // O GitHub conta os caminhos a partir da raiz do repositório, que na Action é a pasta de onde se roda.
 const rumo = path.relative(process.cwd(), raiz), daqui = repo || rumo.startsWith("..") || path.isAbsolute(rumo) ? "" : rumo;
 if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: daqui })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
 if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, daqui)) diz(a);
-process.exitCode = trava ? 1 : 0;
+process.exitCode = trava || (entrega && impede(rel.itens).length) ? 1 : 0;
