@@ -89,7 +89,7 @@ Measured on 2026-12-29, with 2.5.0: scripts from a hijacked address, zips that w
 | First reading, before touching anything | **6 of 12** | 0 |
 | After the rules it led to | 12 of 12 | 0 |
 
-The second number is worth less: the rules already know the cases. Another AI also read the rules and tried to break them. It brought eight correct snippets they would flag and eight flawed ones they would miss. I checked each one, fixed it, and each became a test.
+The second number is worth less: the rules already know the cases. Another AI also read the rules and tried to break them. It brought eight correct snippets they would flag and eight flawed ones they would miss. I checked each one, fixed it, and each became a test. Last, I wrote 25 correct snippets myself: the nearly finished version flagged five, the released one flags none.
 
 **On 33 well-known projects**, 96 thousand files, it raised one point: a Flowise image that takes the root `.env` along, if there is one at build time. A version along the way also flagged BookStack and Hoppscotch, which had done it correctly; both cases became tests. This only measures false alarms: I do not know how many flaws got through.
 

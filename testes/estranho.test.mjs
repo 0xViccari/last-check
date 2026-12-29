@@ -182,12 +182,51 @@ test("no ar: o endereço tomado aparece na página e dentro do código que ela b
   assert.deepEqual([...deOndePuxa(`<script>const embed = '<script src="https://cdn.exemplo-sumido.com/e.js"><\\/script>';</script><script src="https://a.invalid/x.js"></script>`, "https://ze.com.br", donos)], [], "código para copiar, dentro de um script");
 });
 
+test("segue o valor, não a pergunta: buscar com um dado do visitante não é abrir o dado do visitante", () => {
+  const certos = {
+    "a.py": 'import pickle\ndef x():\n    chave = request.args["k"]\n    dado = cache.get(chave)\n    return pickle.loads(dado)',
+    "b.py": 'import pickle\ndef x(request):\n    linha = Sessao.objects.get(id=request.GET["id"])\n    return pickle.loads(linha.dados)',
+    "c.py": 'import pickle\ndef x():\n    pid = request.args["id"]\n    linha = db.execute("select b from t where id = ?", (pid,)).fetchone()\n    return pickle.loads(linha[0])',
+    "d.php": '<?php\n$usuario = $_POST["u"];\n$dados = unserialize($redis->get("s:" . $usuario));',
+    "e.php": '<?php\n$id = $_GET["id"];\n$linha = buscaLinha($id);\n$d = unserialize($linha);',
+    "f.rb": "def x\n  u = User.find(params[:id])\n  Marshal.load(u.blob)\nend",
+  };
+  for (const [f, s] of Object.entries(certos)) assert.equal(objeto(f, s), undefined, s);
+  const ruins = {
+    "a.py": 'import pickle\ndef x():\n    data = request.get_json()\n    return pickle.loads(base64.b64decode(data["estado"]))',
+    "b.py": 'import pickle\ndef x():\n    data = request.json\n    bruto = data.get("estado").encode()\n    return pickle.loads(b64decode(bruto))',
+    "c.py": 'import pickle\ndef x():\n    bruto = base64.b64decode(\n        request.cookies["carrinho"]\n    )\n    return pickle.loads(bruto)',
+    "d.php": '<?php\n$corpo = json_decode(file_get_contents("php://input"), true);\n$c = unserialize(base64_decode($_COOKIE["c"]));',
+    "e.php": '<?php\n$d = unserialize(file_get_contents($_FILES["f"]["tmp_name"]));',
+    "f.php": "<?php\n$d = unserialize(file_get_contents('php://input'));",
+    "g.rb": "def x\n  bruto = Base64.strict_decode64(cookies[:sessao])\n  Marshal.load(bruto)\nend",
+  };
+  for (const [f, s] of Object.entries(ruins)) assert.equal(objeto(f, s), "trava", s);
+
+  const zips = {
+    "a.py": 'import zipfile\ndef sobe():\n    z = zipfile.ZipFile(request.files["f"])\n    for info in z.infolist():\n        nome = f"{uuid4()}.csv"\n        with open(os.path.join("up", nome), "wb") as d: d.write(z.read(info))',
+    "b.py": 'import zipfile\ndef sobe(f: UploadFile):\n    with zipfile.ZipFile(f.file) as z:\n        for name in z.namelist():\n            s3.put_object(Bucket="b", Key=name, Body=z.read(name))',
+    "c.php": '<?php\n$zip->open($a);\n$nome = $zip->getNameIndex($i);\n$id = md5($nome);\nfile_put_contents("up/$id.bin", $zip->getFromIndex($i));',
+    "d.php": '<?php\n$zip->open($a);\n$nome = $zip->getNameIndex($i);\nfile_put_contents("up/" . md5($nome), $zip->getFromIndex($i));',
+    "e.js": 'const AdmZip = require("adm-zip");\napp.post("/z", (req, res) => {\n  for (const e of new AdmZip(req.file.path).getEntries()) {\n    const id = hash(e.entryName);\n    fs.writeFileSync(path.join("up", id), e.getData());\n  }\n});',
+    "f.js": 'const AdmZip = require("adm-zip");\napp.post("/z", (req, res) => {\n  for (const e of new AdmZip(req.file.path).getEntries()) {\n    const nome = e.entryName.split("/").pop();\n    fs.writeFileSync(path.join("up", nome), e.getData());\n  }\n});',
+  };
+  for (const [f, s] of Object.entries(zips)) assert.equal(nivel({ [f]: s }, "pacote-fora"), undefined, s);
+  const soltos = {
+    "a.py": 'import zipfile\ndef sobe():\n    z = zipfile.ZipFile(request.files["f"])\n    for info in z.infolist():\n        nome = info.filename\n        with open(f"up/{nome}", "wb") as d: d.write(z.read(info))',
+    "b.py": 'import zipfile\ndef sobe():\n    z = zipfile.ZipFile(request.files["f"])\n    lista = z.namelist()\n    for i, arq in enumerate(lista):\n        with open("up/" + arq, "wb") as d: d.write(z.read(arq))',
+    "c.py": 'import tarfile\ndef sobe():\n    t = tarfile.open(fileobj=request.files["f"])\n    for m in t:\n        with open(os.path.join("up", m.name), "wb") as d: d.write(t.extractfile(m).read())',
+    "d.php": '<?php\n$zip->open($a);\n$nome = $zip->getNameIndex($i);\n$alvo = $pasta . "/" . str_replace("//", "/", $nome);\nfile_put_contents($alvo, $zip->getFromIndex($i));',
+    "e.js": 'const AdmZip = require("adm-zip");\napp.post("/z", (req, res) => {\n  for (const e of new AdmZip(req.file.path).getEntries()) {\n    const alvo = path.resolve(path.join("up", e.entryName));\n    fs.writeFileSync(alvo, e.getData());\n  }\n});',
+  };
+  for (const [f, s] of Object.entries(soltos)) assert.equal(nivel({ [f]: s }, "pacote-fora"), "avisa", s);
+});
 test("cada problema novo tem nome, risco e as duas línguas", () => {
   for (const id of ["script-tomado", "script-sem-dono", "pacote-fora", "docker-env"]) { assert.equal(FALHA[id]?.length, 2, id); assert.equal(risco(id)?.length, 2, id); }
   assert.equal(risco("inj:objeto")?.length, 2);
 });
 test("texto feito para travar é lido em pouco tempo", () => {
-  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;"]) {
+  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;", "a.b(", "x[", "f(x[a](", "for a in b", "a = b\n", "copy($a.md5(", "pickle.loads(a.b(", "x = a(\n", "safe_", "createElement('script')"]) {
     const s = `import "adm-zip"; request.files UploadFile $_FILES\n${p.repeat(200_000 / p.length)}`, ini = performance.now();
     roda({ "a.js": s, "b.py": s, "c.php": s, "d.go": s, "e.html": s, Dockerfile: s, ".env.example": "A=" }); tomados(s); deOndePuxa(s, "https://a.com", donos);
     assert.ok(performance.now() - ini < 5000, `${JSON.stringify(p)}: ${Math.round(performance.now() - ini)} ms`);
