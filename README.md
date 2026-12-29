@@ -8,25 +8,29 @@
 
 **[▶ Testar no navegador](https://www.viccari.com.br/last-check)** · **[English](README.en.md)**
 
-<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Exemplo do relatório do Last Check numa loja com falhas de propósito" src="docs/exemplo.svg" width="860"></picture></a>
+<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/capa-celular.svg"><img alt="Fez com IA? Teste antes de publicar. Uma loja com três falhas: chave do Stripe no código, pedidos abertos a estranhos e preço escolhido pelo cliente. Resolvidas as três, o veredito muda de Ainda não para Vai pro ar." src="docs/capa.svg" width="860"></picture></a>
 
 </div>
 
 **Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua**
 
-**Fez com IA? Teste antes de publicar.** Ele acha a chave vazada, o banco aberto e o preço que o cliente consegue mudar. Diz o que um estranho faria com cada um e como arrumar.
+Ele acha a chave vazada, o banco aberto e o preço que o cliente consegue mudar. Diz o que um estranho faria com cada um e como arrumar.
 
 ### [Testar no navegador →](https://www.viccari.com.br/last-check)
 
-Solte a pasta, o zip ou cole o link do GitHub. O projeto não sai do seu aparelho. Ou, no terminal:
+Solte a pasta, o zip ou cole o link do GitHub. O seu código não sai do aparelho. Ou, no terminal, com o Node 20 ou mais novo:
 
 ```
 npx github:0xViccari/last-check
 ```
 
-Só segurança, sem lei nem busca: ponha `--so=seguranca` no fim.
+Só segurança, sem lei nem busca: `--so=seguranca`. Para fora vão só nomes e versões, de pacotes e de ações do GitHub ([o que sai](#perguntas)); com `--offline`, nada.
+
+<details><summary>O que aparece no terminal, numa loja com defeitos de propósito</summary>
 
 <picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Resultado numa loja feita com defeitos de propósito" src="docs/exemplo.svg"></picture>
+
+</details>
 
 Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda numa loja com defeitos de propósito.
 
@@ -45,7 +49,8 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.5.0
+- uses: 0xViccari/last-check@v2.6.0
+  with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -60,6 +65,15 @@ npx github:0xViccari/last-check https://github.com/dono/projeto
 npx github:0xViccari/last-check https://seusite.com
 ```
 
+## Já usa Gitleaks ou Semgrep? Continue usando
+
+Eles conhecem mais chaves e mais padrões de código. Este olha o que costuma ficar no meio:
+
+- **A rota que abriu ontem.** Ele guarda [o mapa das entradas](#o-mapa-das-entradas) e avisa quando uma nova abre ou perde o login.
+- **A ordem escondida para a sua IA**, numa skill, num `CLAUDE.md` ou num projeto que você ia abrir.
+- **A regra do negócio sem prova.** "O cliente B não abre o pedido do cliente A" aponta para [o teste que prova](#a-regra-que-importa-pede-prova). O teste sumiu: trava.
+- **O que já está no ar.** Arquivo interno que abre, chave dentro do JavaScript, script de endereço que mudou de dono.
+
 ## A fundo, com a sua IA
 
 Regra sozinha acha o erro escrito numa linha. O resto só acha quem entende o sistema: o convite que nunca é gasto, a rota que ficou fora da área da equipe.
@@ -70,7 +84,7 @@ npx github:0xViccari/last-check --a-fundo
 
 Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 20 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
 
-Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20. [Como medi, e o que isso não garante](docs/placar.md).
+Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20, e nenhum dos 20 lugares que só pareciam errados foi acusado. [Como medi, e o que isso não garante](docs/placar.md).
 
 ## O mapa das entradas
 
@@ -99,7 +113,7 @@ Ponha o `security-test-base.json` no Git. Ele guarda onde está cada falha, nunc
 - **Alguns nunca entram:** chave no código, golpe contra a sua IA e regra marcada como obrigatória sem teste.
 - **Nada some.** Toda rodada diz quantas antigas seguem abertas, e `--tudo` mostra quais.
 
-A conferência que olha o arquivo inteiro guarda o arquivo: uma segunda falha igual ali dentro não aparece como nova. Na injeção, cada linha conta.
+Quando a conferência olha o arquivo inteiro, uma segunda falha do mesmo tipo no mesmo arquivo não aparece como nova. Na injeção, vale linha por linha.
 
 ## Na aba Security do GitHub
 
@@ -112,7 +126,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.5.0
+  - uses: 0xViccari/last-check@v2.6.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -125,7 +139,7 @@ Em repositório privado, o GitHub pede o Code Security, que é pago. Sem ele, a 
 
 Leitor de código acha chave vazada. Não acha que **o cliente B abre o pedido do cliente A**, nem que **o mesmo aviso de pagamento credita duas vezes**. Isso só um teste prova.
 
-Aqui, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi pulado ou falhou: trava.
+No `security-test.json`, cada regra do negócio aponta para o teste que a prova. O teste sumiu, foi pulado ou falhou: trava.
 
 ```json
 {
@@ -207,7 +221,7 @@ Sai com `1` quando algo trava.
 
 </details>
 
-**Achado que você já resolveu:** ponha em `aceitos`, com o motivo. Sem motivo escrito, ninguém lembra por quê.
+**Achado que você já resolveu:** ponha em `aceitos`, no `security-test.json`, com o motivo. Sem motivo escrito, ninguém lembra por quê.
 
 ```json
 { "aceitos": { "stripe:src/antigo.ts": "chave trocada em 20/12" }, "dependenciasAceitas": { "pacote": "não usamos a parte com falha" } }

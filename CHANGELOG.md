@@ -1,5 +1,13 @@
 # Versões
 
+## 2.6.0
+
+**A Action no seu ritmo, e um README que mostra em vez de despejar.**
+
+- **`so: seguranca` na Action:** só segurança, sem lei, busca e aparência. Para quem já tem outra ferramenta e quer só o que falta. Valor errado para com erro, em vez de conferir outra coisa calada.
+- **`offline: true` na Action:** a parte do projeto não usa a internet. O endereço em `site`, se houver, continua sendo visitado.
+- **README:** capa nova, com três falhas de uma loja sendo resolvidas; a saída do terminal aparece uma vez só, para quem quiser abrir; o que ele soma a Gitleaks e Semgrep; e o que sai do seu aparelho dito logo no começo.
+
 ## 2.5.0
 
 **O que chega de um estranho.** Cinco conferências sobre o que o seu app aceita de fora sem perguntar, e uma coisa que sai junto sem querer. Cada uma tem o par certo, que não pode ser acusado, em `testes/estranho.test.mjs`.
