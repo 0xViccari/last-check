@@ -78,6 +78,23 @@ O segundo número vale menos: as regras já conhecem os casos. As duas que ainda
 
 A regra do limite de uso é tímida de propósito. Uma palavra sobre cota em qualquer arquivo do projeto já basta para ela calar.
 
+## O que vem de um estranho
+
+Medido em 29/12/2026, com a 2.5.0: script de endereço tomado, zip que grava fora da pasta, objeto do visitante que roda ao ser aberto e `.env` dentro da imagem Docker.
+
+**Às cegas.** Outra IA escreveu 12 projetos pequenos com uma falha cada e 12 certos, em Node, Python, PHP e Go, sem saber o que a ferramenta procura.
+
+| | Falhas achadas | Alarme falso nos 12 certos |
+|---|---|---|
+| Primeira leitura, antes de mexer | **6 de 12** | 0 |
+| Depois das regras que ela rendeu | 12 de 12 | 0 |
+
+O segundo número vale menos: as regras já conhecem os casos. A versão final também passou por outra IA, que leu a regra e tentou quebrar: trouxe oito trechos certos que ela acusaria e oito com falha que ela deixaria passar. Conferi um a um, corrigi e cada um virou teste.
+
+**Em 33 projetos conhecidos**, com 96 mil arquivos, ela fez uma acusação: uma imagem do Flowise que leva o `.env` da raiz, se ele existir na hora de montar. Uma versão no meio do caminho acusou também o BookStack e o Hoppscotch, que faziam certo; os dois casos viraram teste. Isso só mede alarme falso: não sei quantas falhas passaram.
+
+**Em nove projetos públicos com falha de verdade**, ela achou `pickle` ou `unserialize` lendo o pedido em cinco, script de endereço tomado em dois e tar sem conferência em dois. Achou também a falha plantada em quatro projetos de treino: RailsGoat, PyGoat, DVNA e Juice Shop. Todos eu procurei de propósito, então isso não diz quantas ela acha num projeto qualquer.
+
 ## NodeGoat, da OWASP
 
 `npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
@@ -122,6 +139,7 @@ A regra do limite de uso é tímida de propósito. Uma palavra sobre cota em qua
 | Pacotes com falha grave | `package-lock.json` | ✕ trava |
 | Busca montada com texto | `routes/search.ts` | ! avisa |
 | Consulta do Mongo montada com texto | `routes/trackOrder.ts`, `routes/showProductReviews.ts` | ! avisa |
+| Zip enviado que grava fora da pasta | `routes/fileUpload.ts` | ! avisa |
 | Texto do visitante roda como código | `routes/userProfile.ts`, `routes/captcha.ts` | ! avisa |
 | O servidor abre o endereço que o visitante manda | `routes/profileImageUrlUpload.ts` | **não acha**: há uma conferência no caminho, que não protege |
 | Mudar a avaliação de outra pessoa | `routes/updateProductReviews.ts` | **não acha no código**; rodando na pasta, pede o teste que prova |

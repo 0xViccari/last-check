@@ -22,6 +22,8 @@ test("script de endereço tomado: acusa quem carrega, em qualquer tipo de págin
     "src/carrega.js": "const s = document.createElement('script'); s.src = 'https://cdn.staticfile.org/jquery/3.6.0/jquery.min.js';",
     "vue.config.js": 'const cdn = { js: ["https://cdn.bootcdn.net/ajax/libs/vue/3.2.0/vue.global.js"] };',
     "tema.css": "@import url(https://cdn.staticfile.net/animate.css/4.1.1/animate.min.css);",
+    "estilos/base.scss": "@import url(https://cdn.staticfile.net/animate.css/4.1.1/animate.min.css);",
+    "estilos/tema.less": "@import url('https://cdn.staticfile.net/animate.css/4.1.1/animate.min.css');",
     "mkdocs.yml": "extra_javascript:\n  - https://polyfill.io/v3/polyfill.min.js?features=es6\n",
   };
   for (const [f, s] of Object.entries(ruins)) assert.equal(nivel({ [f]: s }, "script-tomado"), "trava", f);
@@ -36,6 +38,7 @@ test("citar o nome, bloquear ou comentar não é carregar", () => {
     "velho.html": '<!-- <script src="https://polyfill.io/v3/polyfill.min.js"></script> -->',
     "velho.js": '// s.src = "https://polyfill.io/v3/polyfill.min.js";\nconst a = 1;',
     "outro.html": '<script src="https://meupolyfill.io/a.js"></script><script src="https://polyfill.io.exemplo.com/a.js"></script>',
+    "migra.js": 'const TROCA = {\n  "https://cdn.polyfill.io/v3/polyfill.min.js": "https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js",\n};\nexport const migra = (u) => TROCA[u] ?? u;',
     "testes/pagina.html": '<script src="https://polyfill.io/v3/polyfill.min.js"></script>',
   };
   for (const [f, s] of Object.entries(bons)) assert.equal(nivel({ [f]: s }, "script-tomado"), undefined, f);
@@ -50,7 +53,7 @@ test("zip que grava fora da pasta: o nome do arquivo de dentro vai direto para o
   assert.equal(nivel({ "api/zip.ts": 'import { unzipSync } from "fflate";\nexport async function POST(req: Request) {\n  const files = unzipSync(new Uint8Array(await req.arrayBuffer()));\n  for (const [nome, dado] of Object.entries(files)) await fs.writeFile(path.join(PASTA, nome), dado);\n}' }, "pacote-fora"), "avisa");
   // Confere a pasta, usa só o nome final, sorteia o nome ou deixa a biblioteca cuidar.
   for (const meio of ['    const alvo = path.resolve("up", entry.entryName);\n    if (!alvo.startsWith(RAIZ + path.sep)) continue;\n    fs.writeFileSync(alvo, entry.getData());', '    fs.writeFileSync(path.join("up", path.basename(entry.entryName)), entry.getData());',
-    '    if (entry.entryName.includes("..")) throw new Error("não");\n    fs.writeFileSync(path.join("up", entry.entryName), entry.getData());', '    fs.writeFileSync(path.join("up", crypto.randomUUID()), entry.getData());', '    guarda(entry.entryName, entry.getData());', '    fs.writeFileSync("lista.txt", String(entry.entryName));']) assert.equal(nivel({ "server.js": adm(meio) }, "pacote-fora"), undefined, meio);
+    '    if (entry.entryName.includes("..")) throw new Error("não");\n    fs.writeFileSync(path.join("up", entry.entryName), entry.getData());', '    fs.writeFileSync(path.join("up", crypto.randomUUID()), entry.getData());', '    if (!PODE.has(entry.entryName)) continue;\n    fs.writeFileSync(path.join("up", entry.entryName), entry.getData());', '    guarda(entry.entryName, entry.getData());', '    fs.writeFileSync("lista.txt", String(entry.entryName));']) assert.equal(nivel({ "server.js": adm(meio) }, "pacote-fora"), undefined, meio);
   assert.equal(nivel({ "server.js": `${REQ}import JSZip from "jszip";\nconst z = await JSZip.loadAsync(req.file.buffer);\nz.forEach((nome, a) => fs.writeFileSync(path.join("up", nome), a));` }, "pacote-fora"), undefined);
   // Ferramenta do dono, que abre o próprio pacote.
   assert.equal(nivel({ "scripts/baixa.js": 'import AdmZip from "adm-zip";\nfor (const entry of new AdmZip("tema.zip").getEntries()) fs.writeFileSync(path.join("tema", entry.entryName), entry.getData());' }, "pacote-fora"), undefined);
@@ -69,11 +72,27 @@ test("zip e tar no Python, no PHP e no Go", () => {
   assert.equal(nivel({ "app.py": zip("name") }, "pacote-fora"), "avisa");
   assert.equal(nivel({ "app.py": zip("os.path.basename(name)") }, "pacote-fora"), undefined);
   const php = (nome) => `<?php\n$zip->open($_FILES['z']['tmp_name']);\nfor ($i = 0; $i < $zip->numFiles; $i++) {\n  $nome = $zip->getNameIndex($i);\n  file_put_contents('up/' . ${nome}, $zip->getFromIndex($i));\n}`;
+  // O jeito mais comum: o destino numa variável, e o nome do pacote limpo, mas não o de dentro.
+  const guarda = (antes, x) => `import os, zipfile\nfrom pathlib import Path\ndef sobe():\n    f = request.files["z"]\n    ${antes}\n    with zipfile.ZipFile(f) as z:\n        for item in z.namelist():\n${x}`;
+  for (const x of ['            alvo = os.path.join("up", item)\n            with open(alvo, "wb") as d: d.write(z.read(item))', '            alvo = Path("up") / item\n            alvo.write_bytes(z.read(item))', '            (PASTA / item).write_bytes(z.read(item))'])
+    for (const antes of ["pass", "f.save(secure_filename(f.filename))".replace("f.filename", "file.filename"), 'PASTA = Path("up").resolve()']) assert.equal(nivel({ "app.py": guarda(antes, x) }, "pacote-fora"), "avisa", antes + x);
+  for (const x of ['            alvo = os.path.join("up", secure_filename(item))\n            with open(alvo, "wb") as d: d.write(z.read(item))', '            alvo = (PASTA / item).resolve()\n            if not alvo.is_relative_to(PASTA): continue\n            alvo.write_bytes(z.read(item))', '            alvo = os.path.join("up", item)\n            print(alvo)'])
+    assert.equal(nivel({ "app.py": guarda("pass", x) }, "pacote-fora"), undefined, x);
+  assert.equal(nivel({ "app.py": py(`    pasta = Path("up").resolve()\n    with tarfile.open(fileobj=f) as t: t.extractall(pasta)`) }, "pacote-fora"), "avisa", "arrumar a pasta não olha o que vem dentro");
   assert.equal(nivel({ "sobe.php": php("$nome") }, "pacote-fora"), "avisa");
   assert.equal(nivel({ "sobe.php": php("basename($nome)") }, "pacote-fora"), undefined);
+  assert.equal(nivel({ "sobe.php": php("FilePathNormalizer::normalize($nome)") }, "pacote-fora"), undefined, "caso real do BookStack: a função recusa ../");
+  assert.equal(nivel({ "sobe.php": php("$this->safePath($nome)") }, "pacote-fora"), undefined);
+  const php2 = (x) => `<?php\n$zip->open($_FILES['z']['tmp_name']);\n$nome = $zip->getNameIndex(0);\n${x}`;
+  assert.equal(nivel({ "sobe.php": php2("$alvo = $pasta . '/' . $nome;\nfile_put_contents($alvo, $zip->getFromIndex(0));") }, "pacote-fora"), "avisa");
+  assert.equal(nivel({ "sobe.php": php2('copy("zip://$tmp#$nome", "up/" . $nome);') }, "pacote-fora"), "avisa");
+  assert.equal(nivel({ "sobe.php": php2('copy("zip://$tmp#$nome", "up/foto.png");') }, "pacote-fora"), undefined);
+  assert.equal(nivel({ "sobe.php": php2('file_put_contents("/var/log/zips.log", "$nome\\n", FILE_APPEND);') }, "pacote-fora"), undefined, "só anota o nome");
   assert.equal(nivel({ "sobe.php": "<?php\n$zip->open($_FILES['z']['tmp_name']);\n$zip->extractTo('up');" }, "pacote-fora"), undefined);
   const go = (x) => `package main\nimport (\n\t"archive/zip"\n\t"net/http"\n)\nfunc sobe(w http.ResponseWriter, r *http.Request) {\n\tfor _, f := range z.File {\n\t\talvo := filepath.Join("up", f.Name)\n${x}\t\tos.Create(alvo)\n\t}\n}`;
   assert.equal(nivel({ "main.go": go("") }, "pacote-fora"), "avisa");
+  assert.equal(nivel({ "main.go": go("\t\ttmp := filepath.Base(file.Filename)\n") }, "pacote-fora"), "avisa", "limpou o nome do zip, não o de dentro");
+  assert.equal(nivel({ "main.go": go("\t\talvo = filepath.Join(\"up\", filepath.Base(f.Name))\n") }, "pacote-fora"), undefined);
   assert.equal(nivel({ "main.go": go("\t\tif !filepath.IsLocal(f.Name) { continue }\n") }, "pacote-fora"), undefined);
 });
 
@@ -82,6 +101,19 @@ test("objeto pronto vindo do pedido trava; assinado, seguro ou do próprio siste
   for (const x of ["    eu = pickle.loads(base64.b64decode(request.cookies.get('eu')))", "    dado = request.data\n    eu = pickle.loads(dado)", "    c = request.cookies['eu']\n    cru = base64.b64decode(c)\n    eu = pickle.loads(cru)", "    cfg = yaml.load(request.data, Loader=yaml.Loader)", "    cfg = yaml.unsafe_load(request.files['c'].read())"]) assert.equal(objeto("app.py", py(x)), "trava", x);
   assert.equal(objeto("api.py", "import pickle\n@app.post('/m')\nasync def modelo(file: UploadFile):\n    dado = await file.read()\n    return pickle.loads(dado).predict()\n"), "trava");
   for (const x of ["    cfg = yaml.load(request.data, Loader=yaml.SafeLoader)", "    cfg = yaml.safe_load(request.data)", "    with open('modelo.pkl', 'rb') as f:\n        m = pickle.load(f)\n    return m.predict(request.json)", "    cru = request.cookies['eu']\n    if not hmac.compare_digest(assina(cru), sig): abort(403)\n    eu = pickle.loads(cru)", "    eu = pickle.loads(cache.get('eu'))\n    x = request.args.get('x')", "    # pickle.loads(request.data)\n    return request.data"]) assert.equal(objeto("app.py", py(x)), undefined, x);
+  assert.equal(objeto("api.py", "import yaml\n@app.post('/p')\nasync def importa(config: UploadFile = File(...)):\n    texto = await config.read()\n    return yaml.load(texto, Loader=yaml.Loader)\n"), "trava");
+  assert.equal(objeto("api.py", "import pickle\n@app.post('/p')\ndef importa(modelo: Annotated[UploadFile, File()]):\n    return pickle.load(modelo.file)\n"), "trava");
+  for (const l of ["Loader=yaml.CLoader", "yaml.Loader", "Loader=Loader", "Loader=yaml.CUnsafeLoader"]) assert.equal(objeto("cfg.py", `import yaml\ndef le():\n    return yaml.load(request.data, ${l})\n`), "trava", l);
+  for (const l of ["Loader=yaml.CSafeLoader", "yaml.SafeLoader", "Loader=SafeLoader", "Loader=yaml.BaseLoader"]) assert.equal(objeto("cfg.py", `import yaml\ndef le():\n    return yaml.load(request.data, ${l})\n`), undefined, l);
+  const no = (x) => `import s from "node-serialize";\napp.post("/p", (req, res) => {\n  ${x}\n  res.json(s.unserialize(data));\n});\n`;
+  assert.equal(objeto("p.js", no("const { data } = req.body;")), "trava");
+  assert.equal(objeto("p.js", no("const { nome, data = '' } = req.query;")), "trava");
+  assert.equal(objeto("p.js", no("const { data } = await banco.sessao.findFirst();")), undefined);
+  assert.equal(objeto("p.js", 'const s = require("node-serialize");\napp.post("/p", (req, res) => {\n  res.json(s.unserialize(req.files.p.data.toString()));\n});\n'), "trava");
+  // O pedido escolhe qual, mas o arquivo é do sistema.
+  assert.equal(objeto("ml.py", "import joblib\ndef prever():\n    v = request.args.get('v', 'v1')\n    arq = MODELOS.get(v, MODELOS['v1'])\n    return joblib.load(arq).predict([[1]])\n"), undefined);
+  assert.equal(objeto("ml.py", "import pickle\ndef ve():\n    return pickle.loads(redis.get(request.args['k']))\n"), undefined);
+  assert.equal(objeto("prefs.php", "<?php\nfunction le() {\n  $o = ['allowed_classes' => false];\n  $c = $_COOKIE['p'] ?? '';\n  return unserialize($c, $o);\n}"), undefined);
   // A variável de outra função não é esta.
   assert.equal(objeto("app.py", "import pickle\ndef a():\n    dado = request.data\n    return dado\n\ndef b():\n    dado = redis.get('x')\n    return pickle.loads(dado)\n"), undefined);
   assert.equal(objeto("carrinho.php", "<?php\n$c = base64_decode($_COOKIE['carrinho']);\n$itens = unserialize($c);"), "trava");
@@ -105,6 +137,22 @@ test("o .env dentro da imagem Docker: só acusa quando a imagem final leva a pas
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS monta\nCOPY . .\nRUN npm run build\nFROM nginx\nCOPY --from=monta /app/dist /usr/share/nginx/html\n", ...EX }, "docker-env"), undefined);
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS base\nCOPY . .\nFROM base AS final\nCMD node a.js\n", ...EX }, "docker-env"), "avisa");
   assert.equal(nivel({ Dockerfile: "FROM node:24\nCOPY package.json ./\nCOPY src ./src\n", ...EX }, "docker-env"), undefined);
+  // A etapa final leva a pasta de montagem inteira, com o .env dentro.
+  const etapas = (copia) => ({ Dockerfile: `FROM node:24 AS monta\nWORKDIR /app\nCOPY . .\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /srv\n${copia}\n`, ...EX });
+  for (const c of ["COPY --from=monta /app ./", "COPY --from=monta --chown=node:node /app/ .", "COPY --from=0 /app/. ./"]) assert.equal(nivel(etapas(c), "docker-env"), "avisa", c);
+  for (const c of ["COPY --from=monta /app/dist ./dist", "COPY --from=monta /app/package.json ./", "COPY --from=outra /app ./"]) assert.equal(nivel(etapas(c), "docker-env"), undefined, c);
+  // Caso real do Hoppscotch: o projeto caiu numa pasta, e a imagem final leva outra, criada na mesma etapa.
+  const muda = (fim) => ({ Dockerfile: `FROM node:24 AS base\nWORKDIR /src\nCOPY . .\nFROM base AS monta\nRUN pnpm deploy /pronto\nWORKDIR /pronto\nFROM node:24-alpine\n${fim}\n`, ...EX });
+  assert.equal(nivel(muda("COPY --from=monta /pronto /pronto"), "docker-env"), undefined);
+  assert.equal(nivel(muda("COPY --from=monta /src/server.js /src/public ./"), "docker-env"), undefined);
+  for (const c of ["COPY --from=monta /pronto /src ./", "COPY --from=monta \\\n  /src /srv", "COPY --from=monta / /", "COPY --from=monta --link /src/ ."]) assert.equal(nivel(muda(c), "docker-env"), "avisa", c);
+  // Apagar antes de copiar adianta; apagar na própria imagem, não.
+  assert.equal(nivel({ Dockerfile: "FROM node:24 AS m\nWORKDIR /app\nCOPY . .\nRUN rm -f .env && npm ci\nFROM node:24\nCOPY --from=m /app /app\n", ...EX }, "docker-env"), undefined);
+  assert.equal(nivel({ Dockerfile: "FROM node:24\nWORKDIR /app\nCOPY . .\nRUN rm -f .env\n", ...EX }, "docker-env"), "avisa");
+  assert.equal(nivel({ Dockerfile: "FROM node:24\nCOPY --exclude=.env* . /app\n", ...EX }, "docker-env"), undefined);
+  // O README manda criar o arquivo; citar o nome não basta.
+  for (const x of ["1. Crie o arquivo `.env` na raiz com `JWT_SECRET`.", "Create a `.env` file in the project root:", "cp .env.exemplo .env"]) assert.equal(nivel({ Dockerfile: D, "README.md": x }, "docker-env"), "avisa", x);
+  for (const x of ["O `.env` não vai para o git.", "Copy `packages/api/.env` first.", "Create `.env.production` on the server."]) assert.equal(nivel({ Dockerfile: D, "README.md": x }, "docker-env"), undefined, x);
   assert.equal(nivel({ "apps/api/Dockerfile": D, "apps/api/.env.example": "A=", ".dockerignore": ".env\n" }, "docker-env"), undefined);
   assert.equal(nivel({ ".devcontainer/Dockerfile": D, ...EX }, "docker-env"), undefined);
 });
@@ -127,6 +175,11 @@ test("no ar: o endereço tomado aparece na página e dentro do código que ela b
   assert.equal(await ar('<script src="https://polyfill.io/v3/polyfill.min.js"></script>'), "polyfill.io");
   assert.equal(await ar("", ['e.src="https://cdn.bootcss.com/jquery/3.4.1/jquery.min.js"']), "cdn.bootcss.com");
   assert.equal(await ar("<p>O polyfill.io foi vendido.</p>"), undefined);
+  assert.equal(await ar('<script id="__NEXT_DATA__" type="application/json">{"post":{"tirado":"https://cdn.polyfill.io/v3/polyfill.min.js"}}</script>'), undefined, "texto de um artigo");
+  assert.equal(await ar('<script>const s = document.createElement("script"); s.src = "https://cdn.polyfill.io/v3/polyfill.min.js";</script>'), "cdn.polyfill.io");
+  assert.deepEqual([...deOndePuxa(`<script>var s = document.createElement('script'); s.async = true; s.src = '//w.exemplo-sumido.com/w.js';</script>`, "https://ze.com.br", donos)], [["exemplo-sumido.com", "w.exemplo-sumido.com"]], "o jeito que o serviço manda colar");
+  assert.deepEqual([...deOndePuxa(`<script>var s = document.createElement('script'); s.src = 'https://www.' + dono + '/w.js';</script>`, "https://ze.com.br", donos)], [], "endereço montado: não dá para saber");
+  assert.deepEqual([...deOndePuxa(`<script>const embed = '<script src="https://cdn.exemplo-sumido.com/e.js"><\\/script>';</script><script src="https://a.invalid/x.js"></script>`, "https://ze.com.br", donos)], [], "código para copiar, dentro de um script");
 });
 
 test("cada problema novo tem nome, risco e as duas línguas", () => {
@@ -134,7 +187,7 @@ test("cada problema novo tem nome, risco e as duas línguas", () => {
   assert.equal(risco("inj:objeto")?.length, 2);
 });
 test("texto feito para travar é lido em pouco tempo", () => {
-  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;"]) {
+  for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;"]) {
     const s = `import "adm-zip"; request.files UploadFile $_FILES\n${p.repeat(200_000 / p.length)}`, ini = performance.now();
     roda({ "a.js": s, "b.py": s, "c.php": s, "d.go": s, "e.html": s, Dockerfile: s, ".env.example": "A=" }); tomados(s); deOndePuxa(s, "https://a.com", donos);
     assert.ok(performance.now() - ini < 5000, `${JSON.stringify(p)}: ${Math.round(performance.now() - ini)} ms`);

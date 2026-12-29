@@ -45,7 +45,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.4.0
+- uses: 0xViccari/last-check@v2.5.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -112,7 +112,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.4.0
+  - uses: 0xViccari/last-check@v2.5.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -175,7 +175,8 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 | **Celular** | Android em modo de depuração, conversa sem https no Android e no iPhone, `.env` dentro do app Flutter |
 | **Programa de computador** | Electron com acesso ao sistema, sem isolamento ou sem proteção; Tauri sem política |
 | **Extensão de navegador** | Permissão para todos os sites, `unsafe-eval` |
-| **Servidor** | Django e Flask em depuração, certificado sem conferência, `phpinfo()`, chave dentro da imagem Docker, banco do Docker aberto na internet, Next tratando imagem de qualquer site |
+| **Servidor** | Django e Flask em depuração, certificado sem conferência, `phpinfo()`, chave dentro da imagem Docker, banco do Docker aberto na internet, Next tratando imagem de qualquer site, zip enviado que grava fora da pasta, objeto do visitante que roda ao ser aberto (`pickle`, `unserialize`), `.env` dentro da imagem Docker |
+| **Código de fora** | Script de endereço que foi tomado (`polyfill.io` e a família dele) e script de um domínio que não existe mais, que qualquer um pode registrar |
 | **GitHub Actions** | Código de estranho rodando com as suas chaves, título de issue ou mensagem de commit virando comando, ação invadida ou com falha conhecida, ação de terceiro que pode mudar sozinha, condição que sempre dá sim, senha escrita, todas as chaves num passo só |
 | **Instalação** | Projeto que baixa e roda algo escondido no `npm install` |
 | **Site no ar** | https, certificado perto de vencer, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco), painel aberto, chave no código que o navegador baixa, links quebrados, endereço inventado que abre, foto do link, SPF e DMARC, subdomínio abandonado |
@@ -231,7 +232,7 @@ Abra o arquivo, preencha os campos e salve como PDF. Com falha grave aberta ela 
 
 ## Perguntas
 
-**O que sai do meu computador?** Só o nome e a versão dos pacotes, e o nome das ações do GitHub que você usa, para a base aberta [osv.dev](https://osv.dev). No terminal, o nome do pacote que ainda não está no arquivo de trava também vai ao npm ou ao PyPI, para saber se existe. Quando confere um site no ar, também pergunta ao DNS público sobre o domínio. Com `--offline`, nada.
+**O que sai do meu computador?** Só o nome e a versão dos pacotes, e o nome das ações do GitHub que você usa, para a base aberta [osv.dev](https://osv.dev). No terminal, o nome do pacote que ainda não está no arquivo de trava também vai ao npm ou ao PyPI, para saber se existe. Quando confere um site no ar, também pergunta ao DNS público sobre o domínio e sobre os endereços de onde a página puxa scripts. Com `--offline`, nada.
 
 **Ele mostra a chave que achou?** Nunca. Mostra o serviço, o arquivo e o commit. Os arquivos `.env` são apontados pelo nome, sem abrir.
 
