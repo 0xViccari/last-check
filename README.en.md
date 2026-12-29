@@ -28,7 +28,7 @@ Your code never leaves your machine. Only names and versions of packages and Git
 
 **[Open it and play →](https://www.viccari.com.br/last-check-example)** Mark what you fixed and the verdict changes.
 
-Yours is a single file, without one line of script. The PDF is for printing or sending to a client.
+Yours is a single file, with the request for your AI one tap away from being copied. The PDF is for printing or sending to a client.
 
 ```
 npx github:0xViccari/last-check --html=report.html
@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.10.0
+- uses: 0xViccari/last-check@v2.11.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -167,7 +167,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.10.0
+  - uses: 0xViccari/last-check@v2.11.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

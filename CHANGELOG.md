@@ -1,5 +1,14 @@
 # Versões
 
+## 2.11.0
+
+**Botão de copiar o pedido para a IA, e menos alarme falso.**
+
+- **"Copiar o pedido para a minha IA" na primeira tela do relatório,** e um botão que acompanha a leitura do bloco. É o único script do arquivo: ele não fala com a internet, e o próprio relatório barra qualquer outro. Onde script não roda, como na prévia de um e-mail, o botão vira um atalho até o texto.
+- **Painel, robô ou programa só seu:** `"interno": "o motivo"` no `security-test.json` deixa a conferência só na segurança, sem cobrar busca, termos nem aparência.
+- **A conferência de script do site diz o que é.** "Script de fora pode rodar" aparecia também para quem só aceitava script escrito na própria página. O texto e o conserto agora separam os dois casos.
+- **Menos alarme falso:** programa de teste chamado `testar-*`, modelo de e-mail do Supabase cobrado como página, código de verificação de domínio lido como troca de senha, chave inventada em teste, `app.` ou `painel.` cobrado por estar fora da busca, nome de arquivo que o código já confere, CPF escrito com etiqueta no meio, letra de logotipo contada como fonte, página com várias telas acusada de repetir o H1 e RLS ligada num laço com os nomes das tabelas escritos.
+
 ## 2.10.0
 
 **A mesma resposta por qualquer entrada, skill lida a fundo e fantasmas na grade.**
