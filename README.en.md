@@ -55,7 +55,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.8.0
+- uses: 0xViccari/last-check@v2.9.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -132,7 +132,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.8.0
+  - uses: 0xViccari/last-check@v2.9.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -210,7 +210,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 |---|---|
 | `--ai[=file]` | the list of what is missing, in order, ready to paste into your AI |
 | `--html=file` | the interactive report, in one file that opens on a phone |
-| `--pdf=file` | the same report to print or send, with a cover. Uses the Chrome, Edge or Brave you already have |
+| `--pdf=file` | the report to hand over: cover, summary, status by area, risk and fix. Add `--by="Your name" --client="Client name"` to put both on the cover. Uses the Chrome, Edge or Brave you already have |
 | `--card=file.png`, `--badge` | the image to post and the badge for your README and site: [only when nothing blocks](#passed-show-it) |
 | `--handover` | the [sheet for your client](#handing-over-to-a-client): only comes out with no serious finding open |
 | `--only=security` | leaves out search, law and appearance |

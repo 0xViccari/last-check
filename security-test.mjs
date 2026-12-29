@@ -16,7 +16,7 @@
  *
  *   npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"   a folha para o seu cliente: o que foi conferido, o que está aberto e o que passa para o nome dele
  *
- * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório interativo) · --pdf=arquivo (o mesmo, para imprimir ou mandar) · --cartao=arquivo.png (imagem para postar) · --selo (para o README ou o rodapé do site) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
+ * Opções: --tudo (lista também o que está certo) · --ia[=arquivo] (o que corrigir, pronto para colar na sua IA) · --provar (roda os testes apontados) · --so=seguranca (sem busca, lei e aparência) · --offline · --sem-historico · --pasta=… · --json=arquivo · --html=arquivo (relatório interativo) · --pdf=arquivo (para entregar: com --por e --cliente os nomes vão na capa) · --cartao=arquivo.png (imagem para postar) · --selo (para o README ou o rodapé do site) · --sarif=arquivo (aba Security do GitHub) · --diario[=arquivo] (uma linha por rodada, para acompanhar a evolução) · --lang=pt|en
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
@@ -82,7 +82,7 @@ if (guardaBase && (enderecos.length || ordem)) fim(t("--linha-de-base roda dentr
 const entrega = valor("entrega", "handover"), paraQuem = valor("cliente", "client"), deQuem = valor("por", "by");
 if (entrega && (enderecos.length || ordem || guardaBase)) fim(t("--entrega roda dentro da pasta do projeto, sem endereço junto. O site no ar entra pelo campo \"site\" do security-test.json.", "--handover runs inside the project folder, with no address. The live site comes from the \"site\" field of security-test.json."), 2);
 if (entrega && parcial) fim(t("--entrega precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--handover needs the full check: drop --offline, --no-history and --only."), 2);
-if (!entrega && (paraQuem || deQuem)) fim(t("--cliente e --por só valem junto de --entrega.", "--client and --by only work with --handover."), 2);
+if (!entrega && !valor("pdf") && !valor("html", "relatorio", "report") && (paraQuem || deQuem)) fim(t("--cliente e --por só valem junto de --pdf, --html ou --entrega.", "--client and --by only work with --pdf, --html or --handover."), 2);
 if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--baseline needs the full check: drop --offline, --no-history and --only."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
@@ -190,7 +190,7 @@ diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", 
 if (ofereceIa({ trava, avisa, temIa: tem("ia", "ai") || !!valor("ia", "ai"), tty: process.stdout.isTTY })) {
   const g = golpe(rel.itens);
   diz(`\n${tinta("1", g ? t("Atenção", "Careful") : t("Cole isto na sua IA (Claude Code, ChatGPT, Cursor) e peça para corrigir:", "Paste this into your AI (Claude Code, ChatGPT, Cursor) and ask it to fix:"))}`);
-  diz(paraIa(nome, rel.itens));
+  diz(paraIa(nome, rel.itens, { site: !!soSite }));
   if (!g) diz(tinta("2", t("Alarme falso? Conte em github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml", "False alarm? Tell us at github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml")));
 }
 if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`${deixou === 1 ? "É 1 arquivo" : `São ${deixou} arquivos`}. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} file${deixou === 1 ? "" : "s"} to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
@@ -205,10 +205,10 @@ if (tem("diario", "log") || valor("diario", "log")) {
   diz(tinta("2", t(`Diário em ${alvo} (uma linha por rodada${novo ? "; ponha no .gitignore" : ""}).`, `Diary at ${alvo} (one line per run${novo ? "; add it to .gitignore" : ""}).`)));
 }
 if (tem("ia", "ai") || valor("ia", "ai")) {
-  const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens), arq = valor("ia", "ai");
+  const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens, { site: !!soSite }), arq = valor("ia", "ai");
   if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
-const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, versao: VERSAO, exemplo: !!exemplo });
+const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, site: !!soSite, versao: VERSAO, exemplo: !!exemplo, por: deQuem || "", cliente: paraQuem || "" });
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
   fs.writeFileSync(arq, relatorio());

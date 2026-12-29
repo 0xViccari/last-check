@@ -70,7 +70,8 @@ test("um quadradinho por conferência, e cada falha leva para o cartão dela", (
   for (let i = 0; i < 9; i++) r.nota("Injeção", `i${i}`, `Falha ${i}`, i % 2 ? "avisa" : "trava", `a${i}.js`, "Arrume.");
   for (let i = 0; i < 30; i++) r.nota("Segredos", `s${i}`, `Certo ${i}`, "ok");
   const h = relatorioHtml({ nome: "x", itens: r.itens, trava: 5, avisa: 4, ok: 30 });
-  assert.equal(h.match(/<g class="q /g).length, 39);
+  assert.equal(h.match(/<g class="q /g).length, 78, "39 na tela e 39 no papel");
+  const papel = h.slice(h.indexOf('<div class="papel">')); assert.deepEqual([...new Set([...papel.matchAll(/href="#(p\d+)"/g)].map((m) => m[1]))].sort(), [...papel.matchAll(/ id="(p\d+)"/g)].map((m) => m[1]).sort());
   const vai = [...h.matchAll(/href="#(f\d+)"/g)].map((m) => m[1]), tem = [...h.matchAll(/ id="(f\d+)"/g)].map((m) => m[1]);
   assert.equal(tem.length, 9); assert.deepEqual([...new Set(vai)].sort(), [...tem].sort());
 });
@@ -116,7 +117,7 @@ test("marcar o que já foi arrumado funciona sem script: cada caixa tem o seu ca
   for (let i = 1; i <= 5; i++) {
     assert.ok(h.includes(`for="m${i}"`), `sem botão ${i}`);
     assert.ok(estilo.includes(`:root:has(#m${i}:checked) .k${i}`), `sem regra ${i}`);
-    assert.equal(h.split(` k${i}"`).length - 1, 3, `quadradinho, cartão e linha da capa ${i}`);
+    assert.equal(h.split(` k${i}"`).length - 1, 2, `quadradinho e cartão ${i}: o papel mostra o que foi medido, não o que foi marcado`);
   }
   assert.match(h, /Só uma nova conferência diz se ficou certo/); // marcar não é prova, e o relatório diz isso
   assert.equal(hasDentroDeHas(estilo.replace(/data:font[^)]*/, "")), "");

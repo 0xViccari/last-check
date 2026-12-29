@@ -67,7 +67,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.8.0
+- uses: 0xViccari/last-check@v2.9.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -144,7 +144,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.8.0
+  - uses: 0xViccari/last-check@v2.9.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -224,7 +224,7 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 |---|---|
 | `--ia[=arquivo]` | a lista do que falta, na ordem, para colar na sua IA |
 | `--html=arquivo` | relatório interativo, num arquivo só, que abre no celular |
-| `--pdf=arquivo` | o mesmo relatório para imprimir ou mandar, com capa. Usa o Chrome, o Edge ou o Brave que você já tem |
+| `--pdf=arquivo` | o relatório para entregar: capa, resumo, situação por área, risco e correção. Com `--por="Seu nome" --cliente="Nome do cliente"` os dois vão na capa. Usa o Chrome, o Edge ou o Brave que você já tem |
 | `--cartao=arquivo.png`, `--selo` | a imagem para postar e o selo do README e do site: [só quando nada trava](#passou-mostre) |
 | `--entrega` | a [folha para o seu cliente](#entregar-para-um-cliente): só sai sem falha grave aberta |
 | `--so=seguranca` | deixa de fora busca, lei e aparência |

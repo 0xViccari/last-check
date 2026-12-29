@@ -92,3 +92,18 @@ test("DNS público responde na forma do Node: texto partido, nome que não exist
   assert.deepEqual(await d.resolveTxt("a.com"), [["v=spf1 include:x", " ~all"]]); assert.deepEqual(await d.resolveCname("b.a.com"), ["loja.github.io"]);
   for (const [n, code] of [["morto.com", "ENOTFOUND"], ["vazio.com", "ENODATA"], ["ruim.com", "ESERVFAIL"]]) await assert.rejects(() => d.resolveNs(n), { code });
 });
+
+test("a janela entrega aberto o que veio comprimido: sobre compressão a página não opina", async () => {
+  const cheia = HOME.replace("</body>", `<p>${"texto da loja ".repeat(1000)}</p></body>`), semCabecalho = { s: 200, h: [["content-type", "text/html"]], t: cheia };
+  const r = await testa(mundo({ "https://loja.com.br/": semCabecalho, "https://loja.com.br/contato": html("<html>fale</html>") }));
+  assert.equal(r.itens.find((i) => i.id === "compressao"), undefined);
+  assert.doesNotMatch(r.ia, /comprimir/);
+});
+
+test("e-mail protegido pela Cloudflare não é link quebrado, na página e no terminal", async () => {
+  const casa = HOME.replace("</body>", `<a href="/cdn-cgi/l/email-protection#13707c7d">E-mail</a><a href="/cdn-cgi/l/email-protection">[email&#160;protected]</a></body>`);
+  const m = mundo({ "https://loja.com.br/": html(casa), "https://loja.com.br/contato": html("<html>fale</html>") }), r = await testa(m), l = r.itens.find((i) => i.id === "link-quebrado");
+  assert.equal(l.nivel, "ok"); assert.ok(!m.pedidos.some((u) => u.includes("/cdn-cgi/")), "nem pede o endereço");
+  const some = await testa(mundo({ "https://loja.com.br/": html(HOME) }));
+  assert.equal(some.itens.find((i) => i.id === "link-quebrado").nivel, "avisa", "link quebrado de verdade continua aparecendo");
+});

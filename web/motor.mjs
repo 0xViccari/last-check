@@ -19,7 +19,7 @@ function entrega(rel, nome, mais) {
     primeiro: prioridades(rel.itens).map((i) => ({ id: i.id, nivel: i.nivel, item: i.item, acao: acao(i), detalhe: i.detalhe })),
     itens: itens.map(({ grupo, id, item, nivel, detalhe, conserto, risco, voce }) => ({ grupo, id, item, nivel, detalhe, conserto, risco, voce })),
     mostrar: podeMostrar(rel.itens) && !mais.exemplo ? { cartao: cartao({ itens }), selo: seloSite(), readme: seloReadme(), legenda: legenda() } : null,
-    ia: paraIa(nome, rel.itens), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!mais.deFora, versao: typeof LC_VERSAO === "string" ? LC_VERSAO : "", exemplo: !!mais.exemplo }),
+    ia: paraIa(nome, rel.itens, { site: !!mais.site }), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!mais.deFora, site: !!mais.site, versao: typeof LC_VERSAO === "string" ? LC_VERSAO : "", exemplo: !!mais.exemplo }),
   };
 }
 /** Site no ar: a página não alcança o site de outra pessoa sozinha, então o servidor dela (`p.janela`) abre e o motor confere aqui. */

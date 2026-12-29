@@ -1,5 +1,14 @@
 # Versões
 
+## 2.9.0
+
+**Dois alarmes falsos a menos, PDF para entregar a um cliente e pedido pronto para a sua IA.**
+
+- **Alarme falso corrigido, "o servidor manda tudo sem comprimir":** aparecia em qualquer site testado pela página. O servidor que abre o site desfaz a compressão antes de entregar, então dali não dá para saber. Agora só o terminal opina sobre isso.
+- **Alarme falso corrigido, "link quebrado na home" em `/cdn-cgi/l/email-protection`:** é o e-mail que a Cloudflare protege de robô. Para o visitante ele abre. Valia para a página e para o terminal.
+- **O PDF virou um documento:** capa com data, quem fez e para quem (`--por="Seu nome" --cliente="Nome do cliente"`), resumo, situação por área, o que o teste cobre e não cobre, risco e correção de cada ponto. Mostra o que foi medido: marcar "já arrumei" na tela não muda o papel.
+- **O pedido para a IA manda confirmar antes de mexer,** separa cada ponto em achado e correção, e pede a prova no fim. Quem testou um site é mandado de volta para o mesmo teste, e não para o terminal.
+
 ## 2.8.0
 
 **A página testa o seu site, o relatório vira PDF de verdade e quem passa pode mostrar.**
