@@ -16,13 +16,19 @@ Security only, no legal or search checks: add `--only=security`. Or [run it in y
 
 Your code never leaves your machine. Only names and versions of packages and GitHub actions do, to look up known flaws; with `--offline`, nothing.
 
-<details><summary>The output, on a shop with deliberate flaws</summary>
+### The report you get
+
+<a href="https://www.viccari.com.br/last-check-example"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/report.webp"><source media="(max-width: 600px)" srcset="docs/report-vivo-celular.webp"><img alt="The report on a demo shop, moving: it scans and says Not yet; a stranger walks off with the key; you mark it as fixed, a wall drops and the stranger bumps into it; once all are marked, the screen turns green and says: Run it again" src="docs/report-vivo.webp" width="100%"></picture></a>
+
+**[Open it and play →](https://www.viccari.com.br/last-check-example)** Mark what you fixed and the verdict changes. Yours comes out with `--html=report.html`: a single file, not one line of script, that opens on a phone and prints to PDF.
+
+<details><summary>What the terminal shows, on the same shop</summary>
 
 <picture><source media="(max-width: 600px)" srcset="docs/example-mobile.svg"><img alt="Output on a shop with deliberate flaws" src="docs/example.svg"></picture>
 
 </details>
 
-No project at hand? `npx github:0xViccari/last-check demo` runs on a shop with deliberate flaws.
+No project at hand? `npx github:0xViccari/last-check demo` runs on that shop, broken on purpose.
 
 ## Start from what you use
 
@@ -37,7 +43,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.6.0
+- uses: 0xViccari/last-check@v2.7.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -114,7 +120,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.6.0
+  - uses: 0xViccari/last-check@v2.7.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

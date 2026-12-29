@@ -1,5 +1,17 @@
 # Versões
 
+## 2.7.0
+
+**Um relatório que se mexe inteiro, sem uma linha de script.** O de `--html` e o do botão "Baixar o relatório" foram refeitos. Mexa num pronto: [português](https://www.viccari.com.br/last-check-exemplo) · [inglês](https://www.viccari.com.br/last-check-example).
+
+- **Ele varre na sua frente:** cada conferência é um quadradinho, e o veredito só cai no fim.
+- **A falha encenada:** um estranho entra pelo buraco e leva o que é seu. Marcou "Já arrumei", a parede desce e ele bate nela.
+- **O veredito conta com você:** "Ainda não" vira "Faltam 3", "Falta 1" e, no fim, "Rode de novo". Marcar não é prova: só uma nova conferência diz se ficou certo, e o relatório avisa isso.
+- **Cada falha num cartão:** o que um estranho faz de um lado, como arrumar do outro.
+- **Golpe contra a sua IA não tem caixinha para marcar.** Ali só cabe o aviso de não instalar.
+- **No papel ele fica parado:** as caixas saem abertas e nenhum cartão parte ao meio.
+- **Um arquivo só, com 80 KB,** que não busca nada na internet. Dá para pausar, funciona pelo teclado e respeita quem pediu menos movimento no aparelho.
+
 ## 2.6.0
 
 **A Action no seu ritmo, e um README que mostra em vez de despejar.**

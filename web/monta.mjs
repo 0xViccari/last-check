@@ -10,6 +10,7 @@ const { build } = await import(process.env.ESBUILD ? pathToFileURL(path.join(pro
 const semNode = path.join(AQUI, "sem-node.mjs");
 await build({
   entryPoints: [path.join(AQUI, "motor.mjs")], outfile: path.join(saida, "security-test.web.js"), bundle: true, minify: true, format: "iife", target: "es2022", charset: "utf8", legalComments: "none",
+  define: { LC_VERSAO: JSON.stringify(v) },
   alias: Object.fromEntries(["fs", "path", "child_process"].map((m) => [`node:${m}`, semNode])),
   banner: { js: `// 0xViccari Last Check ${v} (MIT) - github.com/0xViccari/last-check - roda inteiro neste aparelho` },
 });

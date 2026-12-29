@@ -26,13 +26,19 @@ npx github:0xViccari/last-check
 
 Só segurança, sem lei nem busca: `--so=seguranca`. Para fora vão só nomes e versões, de pacotes e de ações do GitHub ([o que sai](#perguntas)); com `--offline`, nada.
 
-<details><summary>O que aparece no terminal, numa loja com defeitos de propósito</summary>
+### O relatório que você recebe
+
+<a href="https://www.viccari.com.br/last-check-exemplo"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/relatorio.webp"><source media="(max-width: 600px)" srcset="docs/relatorio-vivo-celular.webp"><img alt="O relatório de uma loja de exemplo se mexendo: ele varre e diz Ainda não; um estranho leva a chave; a pessoa marca que arrumou, uma parede desce e ele bate nela; com tudo marcado, a tela fica verde e pede: Rode de novo" src="docs/relatorio-vivo.webp" width="100%"></picture></a>
+
+**[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda. O seu sai com `--html=relatorio.html` ou no botão "Baixar o relatório" da página: um arquivo só, sem uma linha de script, que abre no celular e vira PDF.
+
+<details><summary>O que aparece no terminal, na mesma loja</summary>
 
 <picture><source media="(max-width: 600px)" srcset="docs/exemplo-celular.svg"><img alt="Resultado numa loja feita com defeitos de propósito" src="docs/exemplo.svg"></picture>
 
 </details>
 
-Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda numa loja com defeitos de propósito.
+Sem projeto à mão? `npx github:0xViccari/last-check exemplo` roda nessa loja, feita com defeitos de propósito.
 
 ## Comece pelo que você usa
 
@@ -49,7 +55,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.6.0
+- uses: 0xViccari/last-check@v2.7.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -126,7 +132,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.6.0
+  - uses: 0xViccari/last-check@v2.7.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

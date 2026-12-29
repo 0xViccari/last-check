@@ -30,7 +30,7 @@ export async function trabalha(p, passo = () => {}, busca) {
     nome, trava, avisa, ok, achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, perdoados, golpe: golpe(rel.itens),
     primeiro: prioridades(rel.itens).map((i) => ({ id: i.id, nivel: i.nivel, item: i.item, acao: acao(i), detalhe: i.detalhe })),
     itens: itens.map(({ grupo, id, item, nivel, detalhe, conserto, risco, voce }) => ({ grupo, id, item, nivel, detalhe, conserto, risco, voce })),
-    ia: paraIa(nome, rel.itens), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!e.deFora }),
+    ia: paraIa(nome, rel.itens), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!e.deFora, versao: typeof LC_VERSAO === "string" ? LC_VERSAO : "", exemplo: p.tipo === "exemplo" }),
   };
 }
 export { DEFEITOS };
