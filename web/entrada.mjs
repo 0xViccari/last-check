@@ -92,7 +92,7 @@ export function linkDoGitHub(s) {
   return m && !/^\.+$/.test(m[2]) ? { dono: m[1], projeto: m[2], ramo: m[3] ?? "HEAD" } : null;
 }
 /** Num projeto grande não dá para ler tudo pelo link: o que decide vem antes. */
-const ORDEM = [TRAVA, /(^|\/)(?:package|composer|manifest|vercel|firebase|tauri\.conf|database\.rules)\.json$|\.(?:rules|toml|gitignore)$|Dockerfile|compose[\w.-]*\.ya?ml$|^\.github\/workflows\/|(^|\/)(?:SKILL|CLAUDE|AGENTS?|GEMINI)\.md$|(^|\/)\.(?:cursorrules|windsurfrules|clinerules)$|(^|\/)\.(?:claude|cursor|vscode|windsurf|codex|gemini|agents)\//, /\.sql$|(^|\/)(?:api|server|functions|routes|actions|middleware|webhooks?|lib|supabase|skills)(?:\/|\.)/, /\.html?$|robots|sitemap|llms\.txt|priva|termo|terms|layout|footer/i, /\.(?:[mc]?[jt]sx?|vue|svelte|astro|py|php|rb|go|dart|java|kt|cs|swift)$/];
+const ORDEM = [TRAVA, /(^|\/)(?:package|composer|manifest|vercel|firebase|tauri\.conf|database\.rules)\.json$|\.(?:rules|toml|gitignore|dockerignore)$|Dockerfile|compose[\w.-]*\.ya?ml$|^\.github\/workflows\/|(^|\/)(?:SKILL|CLAUDE|AGENTS?|GEMINI)\.md$|(^|\/)\.(?:cursorrules|windsurfrules|clinerules)$|(^|\/)\.(?:claude|cursor|vscode|windsurf|codex|gemini|agents)\//, /\.sql$|(^|\/)(?:api|server|functions|routes|actions|middleware|webhooks?|lib|supabase|skills)(?:\/|\.)/, /\.html?$|^readme\.md$|robots|sitemap|llms\.txt|priva|termo|terms|layout|footer/i, /\.(?:[mc]?[jt]sx?|vue|svelte|astro|py|php|rb|go|dart|java|kt|cs|swift)$/];
 const vez = (f) => { const i = ORDEM.findIndex((re) => re.test(f)); return i < 0 ? ORDEM.length : i; };
 
 export async function doGitHub(link, passo, busca = fetch) {

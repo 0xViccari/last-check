@@ -1,5 +1,19 @@
 # Versões
 
+## 2.5.0
+
+**O que chega de um estranho.** Cinco conferências sobre o que o seu app aceita de fora sem perguntar, e uma coisa que sai junto sem querer. Cada uma tem o par certo, que não pode ser acusado, em `testes/estranho.test.mjs`.
+
+- **Script de endereço tomado:** `polyfill.io`, `bootcdn.net`, `bootcss.com`, `staticfile.org` e os outros do mesmo grupo mudaram de dono e trocaram o código que entregavam. As IAs aprenderam com páginas antigas e ainda escrevem esses endereços: em [junho de 2026](https://rdi.berkeley.edu/blog/polyfill), pesquisadores de Berkeley testaram quatro modelos e todos escreveram ao menos um. Trava, no código e no site no ar.
+- **Script de um domínio que não existe mais:** quem registrar o nome passa a rodar código na sua página. Só trava quando o DNS do seu computador e um público dizem a mesma coisa.
+- **Zip enviado que grava fora da pasta:** o nome de cada arquivo é escolhido por quem mandou, e `../../server.js` troca o que encontrar. Node, Python, PHP e Go. Avisa.
+- **Objeto do visitante que roda ao ser aberto:** `pickle`, `joblib`, `yaml.load` sem o carregador seguro, `unserialize` do PHP, `Marshal` do Ruby e `node-serialize`, quando o conteúdo vem do pedido. Conteúdo assinado por você passa. Trava.
+- **`.env` dentro da imagem Docker:** `COPY . .` leva o arquivo de senhas, e quem baixar a imagem lê. Ela segue as etapas: levar só a pasta pronta passa. Avisa.
+
+Projeto grande também termina antes: as consultas à base de falhas agora vão juntas, e não em fila.
+
+**Prova às cegas:** outra IA escreveu 12 projetos com falha e 12 certos, sem saber o que a ferramenta procura. Na primeira leitura ela achou 6 das 12 e não acusou nenhum certo. Depois das regras que isso rendeu, acha as 12. Em 33 projetos conhecidos, com 96 mil arquivos, fez uma acusação, e ela está certa. Os detalhes estão no [placar](docs/placar.md).
+
 ## 2.4.0
 
 **A folha para o seu cliente.** Quem faz site e sistema com IA entrega o endereço e pronto. O cliente fica sem saber o que foi conferido, em nome de quem está o domínio e quem ele chama quando parar.

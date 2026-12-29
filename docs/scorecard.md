@@ -78,6 +78,23 @@ The second number is worth less: the rules already know the cases. The two that 
 
 The usage-limit rule is shy on purpose. One word about a quota in any project file is enough to keep it quiet.
 
+## What comes from a stranger
+
+Measured on 2026-12-29, with 2.5.0: scripts from a hijacked address, zips that write outside their folder, visitor objects that run when opened and `.env` inside the Docker image.
+
+**Blind.** Another AI wrote 12 small projects with one flaw each and 12 correct ones, in Node, Python, PHP and Go, without knowing what the tool looks for.
+
+| | Flaws found | False alarms on the 12 correct |
+|---|---|---|
+| First reading, before touching anything | **6 of 12** | 0 |
+| After the rules it led to | 12 of 12 | 0 |
+
+The second number is worth less: the rules already know the cases. Another AI also read the rules and tried to break them, in two rounds. It brought 14 correct snippets they would flag and 12 flawed ones they would miss. I checked each one, fixed it, and each became a test. Last, I wrote 25 correct snippets myself: the nearly finished version flagged five, the released one flags none.
+
+**On 33 well-known projects**, 96 thousand files, it raised one point: a Flowise image that takes the root `.env` along, if there is one at build time. A version along the way also flagged BookStack and Hoppscotch, which had done it correctly; both cases became tests. This only measures false alarms: I do not know how many flaws got through.
+
+**On nine public projects with real flaws**, it found `pickle` or `unserialize` reading the request in five, scripts from a hijacked address in two, and unchecked tar files in two. It also found the planted flaw in four training projects: RailsGoat, PyGoat, DVNA and Juice Shop. I went looking for all of them, so this does not tell how many it finds in any given project.
+
 ## OWASP NodeGoat
 
 `npx github:0xViccari/last-check https://github.com/OWASP/NodeGoat`
@@ -122,6 +139,7 @@ The usage-limit rule is shy on purpose. One word about a quota in any project fi
 | Packages with serious holes | `package-lock.json` | ✕ blocks |
 | Search built from text | `routes/search.ts` | ! warns |
 | Mongo query built from text | `routes/trackOrder.ts`, `routes/showProductReviews.ts` | ! warns |
+| Uploaded zip that writes outside its folder | `routes/fileUpload.ts` | ! warns |
 | Visitor text runs as code | `routes/userProfile.ts`, `routes/captcha.ts` | ! warns |
 | The server opens an address the visitor sends | `routes/profileImageUrlUpload.ts` | **missed**: there is a check on the way, but it does not protect |
 | Changing someone else's review | `routes/updateProductReviews.ts` | **not found in code**; when run in the folder, it asks for the test that proves it |
