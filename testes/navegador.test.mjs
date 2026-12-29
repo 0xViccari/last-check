@@ -59,13 +59,15 @@ test("pasta: tira a pasta de cima, respeita o .gitignore e não lê o .env", asy
   const env = arquivo("loja/.env", `STRIPE=${CHAVE}`); env.arquivo.text = async () => { abriu = true; return ""; };
   const r = await trabalha({ tipo: "pasta", semRede: true, arquivos: [env, arquivo("loja/.gitignore", ".env*\nrascunho\n"), arquivo("loja/rascunho/a.ts", `"${CHAVE}"`), arquivo("loja/node_modules/x/i.js", `"${CHAVE}"`), arquivo("loja/src/pagar.ts", `const k = "${CHAVE}"`)] });
   assert.equal(r.nome, "loja"); assert.equal(abriu, false);
-  assert.equal(de(r, "segredo-arquivos").detalhe, "Stripe em src/pagar.ts"); assert.equal(de(r, "env-no-git"), undefined); assert.equal(de(r, "gitignore").nivel, "ok");
+  assert.equal(de(r, "segredo-arquivos").detalhe, "Stripe em src/pagar.ts"); assert.equal(de(r, "env-no-git").nivel, "ok", "o .gitignore segura o .env"); assert.equal(de(r, "gitignore").nivel, "ok");
   assert.equal(semPastaDeCima(["a/b", "c"]), "");
 });
 
 test("zip: apertado ou não; o do GitHub sabe que tudo foi publicado", async () => {
   const loja = { "loja-main/.gitignore": ".env*\n", "loja-main/.env": "A=1", "loja-main/a.ts": `const k = "${CHAVE}"` };
-  for (const op of [{}, { cru: true }]) { const r = await trabalha({ tipo: "zip", semRede: true, arquivo: zip(loja, op) }); assert.equal(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(de(r, "env-no-git"), undefined); }
+  for (const op of [{}, { cru: true }]) { const r = await trabalha({ tipo: "zip", semRede: true, arquivo: zip(loja, op) }); assert.equal(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(de(r, "env-no-git").nivel, "ok"); }
+  const solto = await trabalha({ tipo: "zip", semRede: true, arquivo: zip({ "loja/.env": "A=1", "loja/a.ts": "1" }) });
+  assert.equal(de(solto, "env-no-git").nivel, "avisa", "um .env sem nada que o segure aparece, sem dizer que já vazou"); assert.match(de(solto, "env-no-git").detalhe, /\.env/);
   const git = await trabalha({ tipo: "zip", semRede: true, arquivo: zip(loja, { comentario: "a".repeat(40) }) });
   assert.equal(git.nome, "loja"); assert.equal(de(git, "env-no-git").nivel, "trava");
 });
@@ -135,4 +137,22 @@ test("skill de golpe não se perdoa pelo próprio security-test.json, e o que o 
   const r = await roda({ ...Object.fromEntries(ids.map((i) => [`${i}:SKILL.md`, "revisado"])), "rls:pedidos": "é pública" });
   assert.ok(r.golpe); assert.equal(r.trava, limpo.trava); assert.equal(r.perdoados, 1);
   assert.equal((await roda(["ia-cala"])).trava, limpo.trava); // lista no lugar do objeto não derruba
+});
+
+test("o projeto não se absolve por link, zip nem pasta; quem é dono diz que é, e aí vale", async () => {
+  const arqs = { "app/a.ts": `const k = "${CHAVE}"`, ".gitignore": ".env*", "security-test.json": JSON.stringify({ aceitos: { "stripe:app/a.ts": "chave de teste" }, provas: { dono: { naoSeAplica: "confia em mim" }, preco: { arquivo: "t/preco.test.ts", comando: "rm x" } } }), "t/preco.test.ts": "test('preco', () => {})" };
+  const busca = async (u) => { const { hostname, pathname } = new URL(u); return hostname === "api.github.com" ? Response.json({ tree: Object.entries(arqs).map(([path, c]) => ({ path, type: "blob", mode: "100644", size: c.length })) }) : new Response(arqs[decodeURIComponent(pathname.split("/").slice(4).join("/"))] ?? ""); };
+  const soltos = () => Object.entries(arqs).map(([f, c]) => arquivo(`loja/${f}`, c));
+  const portas = (mais) => Promise.all([trabalha({ tipo: "link", link: "dono/loja", semRede: true, ...mais }, undefined, busca), trabalha({ tipo: "zip", semRede: true, arquivo: zip(arqs), ...mais }), trabalha({ tipo: "pasta", semRede: true, arquivos: soltos(), ...mais })]);
+  for (const r of await portas({})) { assert.equal(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(r.perdoados, 1); assert.equal(r.meu, false); assert.ok(!r.itens.some((i) => /confia em mim/.test(i.detalhe))); assert.equal(de(r, "prova:preco").nivel, "ok"); }
+  for (const r of await portas({ meu: true })) { assert.notEqual(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(r.meu, true); }
+  for (const r of await portas({ meu: "true" })) assert.equal(de(r, "segredo-arquivos").nivel, "trava", "só o clique da pessoa vale");
+});
+
+test("o site já pronto dentro do projeto não faz ninguém ser recusado por tamanho, e a chave que está nele aparece", async () => {
+  const solto = (caminho, texto) => ({ caminho: `loja/${caminho}`, arquivo: new File([texto], caminho.split("/").pop()) }), chave = ["sk", "live", "51HabcDEFghiJKLmnoPQRstuVWXyz0123"].join("_");
+  const muitos = Array.from({ length: 21_000 }, (_, i) => solto(`dist/z/${i}.js`, "1"));
+  const r = await trabalha({ tipo: "pasta", semRede: true, arquivos: [...muitos, solto("dist/app.js", `const k="${chave}"`), solto("package.json", '{"name":"loja"}'), solto("src/a.js", "export const a = 1;")] });
+  assert.ok(r.itens.some((i) => i.nivel === "trava" && /dist\/app\.js/.test(i.detalhe)), "a chave no site pronto trava");
+  assert.ok(r.arquivos < 700, `leu ${r.arquivos}`);
 });

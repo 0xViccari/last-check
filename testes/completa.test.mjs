@@ -10,7 +10,7 @@ import { defeitos, escondida, paginaNoAr } from "../lib/pagina.mjs";
 import { privacidadeNoAr } from "../lib/privacidade.mjs";
 import { regras } from "../lib/regras.mjs";
 import { acao, paraIa, prioridades } from "../lib/relatorio-html.mjs";
-import { projeto } from "./ajuda.mjs";
+import { projeto, rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const roda = (fn, arquivos, cfg = {}) => { const rel = new Relatorio(); fn({ arquivos: Object.keys(arquivos), le: (f) => arquivos[f], json: (f) => { try { return JSON.parse(arquivos[f]); } catch { return null; } }, tem: (re) => Object.keys(arquivos).some((f) => re.test(f)) }, cfg, rel); return rel.itens; };
@@ -66,10 +66,9 @@ const PAGINA = [
   ["vazia", pag('<div id="root"></div><script type="module" src="/a.js"></script>'), pag('<div id="root"><h1>Clínica Odonto</h1><p>Implantes em Curitiba com hora marcada pela internet.</p></div><script src="/a.js"></script>')],
 ];
 for (const [k, ruim, bom] of PAGINA) test(`página, ${k}: acusa e deixa passar o certo`, () => { assert.ok(defeitos(ruim, { host: "ze.com.br" })[k]); assert.equal(defeitos(bom, { host: "ze.com.br" })[k], undefined); });
-test("página enorme ou feita para travar não prende a conferência", () => {
+test("página enorme ou feita para travar não prende a conferência", async () => {
   for (const s of ["<a href=".repeat(60_000), "<button>".repeat(40_000), '<script type="application/ld+json">'.repeat(20_000), "<label for='".repeat(40_000), "<!--".repeat(100_000), "<img ".repeat(100_000), `<div id="root">${" ".repeat(400_000)}`]) {
-    const a = performance.now(); defeitos(s); leis({ html: s, loja: true }, {}, new Relatorio()); const ms = performance.now() - a;
-    assert.ok(ms < 4000, `${Math.round(ms)} ms em ${s.slice(0, 20)}`);
+    await rapido(4000, s.slice(0, 20), () => { defeitos(s); leis({ html: s, loja: true }, {}, new Relatorio()); });
   }
 });
 

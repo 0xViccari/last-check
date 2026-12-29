@@ -8,17 +8,23 @@
 
 **[▶ Testar no navegador](https://www.viccari.com.br/last-check)** · **[English](README.en.md)**
 
-<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/capa-celular.svg"><img alt="Fez com IA? Teste antes de publicar. Uma loja com três falhas: chave do Stripe no código, pedidos abertos a estranhos e preço escolhido pelo cliente. Resolvidas as três, o veredito muda de Ainda não para Vai pro ar." src="docs/capa.svg" width="860"></picture></a>
+<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/capa-celular.svg"><img alt="Fez com IA? Teste antes de publicar. O teste percorre uma loja e para em três falhas: chave exposta, banco aberto e preço que o cliente muda. Resolvidas as três, o veredito passa de Ainda não para Vai pro ar." src="docs/capa.svg" width="860"></picture></a>
 
 </div>
 
 **Grátis · Sem conta · Sem dependência · IA só se você quiser, e é a sua**
 
-Ele acha a chave vazada, o banco aberto e o preço que o cliente consegue mudar. Diz o que um estranho faria com cada um e como arrumar.
+Funcionar e estar seguro parecem a mesma coisa na tela. A diferença costuma ser um destes três:
+
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **A chave que vazou.** Quem abre o código do seu site gasta na sua conta.
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **O banco aberto.** Qualquer pessoa lê os pedidos dos seus clientes.
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **O preço que vem do navegador.** O cliente escolhe quanto paga.
+
+Ele acha os três e confere mais de 100 outros pontos. Em cada um, diz o que um estranho faria e como arrumar.
 
 ### [Testar no navegador →](https://www.viccari.com.br/last-check)
 
-Solte a pasta, o zip ou cole o link do GitHub. O seu código não sai do aparelho. Ou, no terminal, com o Node 20 ou mais novo:
+Cole o endereço do site ou o link do GitHub, ou solte a pasta ou o zip. O seu código não sai do aparelho. Ou, no terminal, com o Node 20 ou mais novo:
 
 ```
 npx github:0xViccari/last-check
@@ -66,6 +72,8 @@ Sem projeto à mão? Rode nessa loja, feita com defeitos de propósito:
 npx github:0xViccari/last-check exemplo
 ```
 
+<p align="center"><img src="docs/trilha.svg" width="860" alt=""></p>
+
 ## Comece pelo que você usa
 
 **Lovable, Bolt, v0.** Baixe o projeto em zip e solte na [página](https://www.viccari.com.br/last-check). O botão "Copiar para a minha IA" leva a lista pronta para ela consertar.
@@ -81,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.9.0
+- uses: 0xViccari/last-check@v2.10.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -96,6 +104,19 @@ npx github:0xViccari/last-check https://github.com/dono/projeto
 ```
 npx github:0xViccari/last-check https://seusite.com
 ```
+
+Tem o código e o site? Teste os dois. Chave no código, pacote com falha e banco aberto só aparecem nos arquivos. Certificado, velocidade e e-mail falso no seu nome, só no ar.
+
+## Por que dá para confiar
+
+| O que decidi | Por quê |
+|---|---|
+| **Zero dependência** | Ferramenta de segurança não pode trazer mais uma porta para dentro. |
+| **A mesma resposta em toda entrada** | Link, zip, pasta e terminal passam pelos mesmos cenários a cada mudança: 113, contando os de site no ar. |
+| **Projeto de estranho não se absolve** | Ele pode marcar o próprio erro como alarme falso. Aqui conta do mesmo jeito. |
+| **"Não deu para conferir" aparece** | Silêncio não é aprovação. |
+| **Alarme falso é defeito** | Quando apareceu no meu próprio site, a correção saiu na versão seguinte. |
+| **Ele nunca diz que você está seguro** | Diz o que olhou, o que não olhou e [o que já deixou passar](docs/placar.md). |
 
 ## Já usa Gitleaks ou Semgrep? Continue usando
 
@@ -158,7 +179,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.9.0
+  - uses: 0xViccari/last-check@v2.10.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -294,4 +315,10 @@ Abra o arquivo, preencha os campos e salve como PDF. Com falha grave aberta ela 
 
 ## Quem fez
 
-[0xViccari](https://www.viccari.com.br). Nasceu como a porta que todo site meu atravessa antes de publicar, usada junto com o [AFK](https://afk.ia.br), o meu sistema de IA que trabalha no computador do dono. Livre (MIT), funciona sozinho.
+Sou o [0xViccari](https://www.viccari.com.br). Faço sites e sistemas com IA, e esta é a porta que cada um atravessa antes de publicar. Não fazia sentido guardar só para mim.
+
+- **Quer que eu use o seu sistema antes dos seus clientes?** É [um serviço meu](https://www.viccari.com.br/last-check): entro como dois clientes diferentes e tento o que o teste não vê.
+- **Quer a IA trabalhando no seu computador?** É o [AFK](https://afk.ia.br).
+- **Ajudou?** Deixe uma estrela aqui em cima. É ela que faz o próximo achar a ferramenta antes de publicar.
+
+Livre (MIT).

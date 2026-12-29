@@ -5,6 +5,7 @@ import { opcoes, Relatorio } from "../lib/base.mjs";
 import { confere } from "../lib/confere.mjs";
 import { contaNoCache, pessoaNaMemoria } from "../lib/divide.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
+import { rapido } from "./ajuda.mjs";
 
 const pega = (regra, casos) => { for (const [nome, f, s] of casos) assert.equal(regra(s, f), true, nome); };
 const passa = (regra, casos) => { for (const [nome, f, s] of casos) assert.equal(regra(s, f), false, nome); };
@@ -96,12 +97,11 @@ test("as duas aparecem no relatório, com arquivo e conserto, em português e em
   opcoes.en = false;
 });
 
-test("texto hostil não prende a leitura", () => {
-  const t0 = Date.now(), lixo = `let currentUser;\n${"  currentUser = ".repeat(20000)}\n${"(".repeat(50000)}\n${"const a = {".repeat(20000)}`;
+test("texto hostil não prende a leitura", () => rapido(3000, "texto hostil", () => {
+  const lixo = `let currentUser;\n${"  currentUser = ".repeat(20000)}\n${"(".repeat(50000)}\n${"const a = {".repeat(20000)}`;
   pessoaNaMemoria(lixo, "server/a.js"); contaNoCache(`getUser(\n${lixo}`, "server/a.js"); pessoaNaMemoria(`from flask import a\n${"  global usuario\n".repeat(5000)}`, "a.py");
   for (const p of ["\n", "let user;\n", "  user = req.user;\n", "const user = {\n", "  global user\n"]) for (const f of ["server/a.js", "a.py"]) {
     const muito = p.repeat(200_000 / p.length);
     pessoaNaMemoria(muito, f); contaNoCache(muito, f); pessoaNaMemoria(`from flask import a\nlet user;\n${muito}`, f);
   }
-  assert.ok(Date.now() - t0 < 3000, `${Date.now() - t0} ms`);
-});
+}));

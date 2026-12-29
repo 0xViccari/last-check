@@ -17,3 +17,8 @@ test("o README não depende de serviço de fora para os selos, e toda imagem del
     for (const [, v] of t.matchAll(/last-check@v(\d+\.\d+\.\d+)/g)) assert.equal(v, version, `${f}: versão antiga na Action`);
   }
 });
+
+test("o motor pronto para o navegador é o desta versão", () => {
+  const feito = fs.readFileSync(new URL("../web/pronto/security-test.web.js", import.meta.url), "utf8").slice(0, 200);
+  assert.ok(feito.includes(`Last Check ${version} `), "rode node web/monta.mjs antes de lançar");
+});

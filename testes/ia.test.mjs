@@ -6,6 +6,7 @@ import { FALHA } from "../lib/falhas.mjs";
 import { ia } from "../lib/ia.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { risco } from "../lib/riscos.mjs";
+import { rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const roda = (textos, cfg = {}) => { const rel = new Relatorio(); ia(new ProjetoMemoria(textos), cfg, rel); return rel; };
@@ -161,11 +162,10 @@ test("cada regra nova diz a falha e o risco, nas duas línguas", () => {
   }
 });
 
-test("arquivo feito para travar não prende", () => {
+test("arquivo feito para travar não prende", async () => {
   const pedacos = ["while (true) { ", "do { ", "for (;;) ", "create function a(", "create table a (user_id ", "const { model } = await req.json(); ", "metadata: { a, ", ".query({ topK ", "while a:\n", "streamText({ ", "as $$ <=> ", "body.model ", "const body = await req.json(); ", "function a(b) { ", "const a = async (b) => { ", "def a(b):\n  ", "select a <=> ", "const a = pgTable(\"a\", { ", ".select( ", "req.body.model ", "messages.push( tool_calls ", "const a = [", "  a.push({ role: ", "const { conversationId, userId } = await req.json(); ", ".message.findMany({ where: { "];
   for (const p of pedacos) for (const f of [R, "a.py", "supabase/migrations/a.sql"]) {
-    const topo = f.endsWith(".py") ? "import chromadb\nclient.messages.create(\n" : f.endsWith(".sql") ? "a <=> b;\n" : "streamText({ messages }); pinecone; metadata: { userId };\n", a = performance.now();
-    roda({ [f]: topo + p.repeat(Math.ceil(200_000 / p.length)), "lib/x.ts": "streamText({}); embedding" }); const ms = performance.now() - a;
-    assert.ok(ms < 1500, `${Math.round(ms)} ms em ${p} (${f})`);
+    const topo = f.endsWith(".py") ? "import chromadb\nclient.messages.create(\n" : f.endsWith(".sql") ? "a <=> b;\n" : "streamText({ messages }); pinecone; metadata: { userId };\n";
+    await rapido(1500, `${p} (${f})`, () => roda({ [f]: topo + p.repeat(Math.ceil(200_000 / p.length)), "lib/x.ts": "streamText({}); embedding" }));
   }
 });

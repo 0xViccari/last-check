@@ -8,6 +8,7 @@ import { FALHA } from "../lib/falhas.mjs";
 import { injecoes } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { risco } from "../lib/riscos.mjs";
+import { rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const roda = (textos, cfg = {}, tamanhos = {}) => { const rel = new Relatorio(), p = new ProjetoMemoria(textos, { tamanhos }); estranho(p, cfg, rel); injecoes(p, cfg, rel); return rel; };
@@ -239,10 +240,9 @@ test("cada problema novo tem nome, risco e as duas línguas", () => {
   for (const id of ["script-tomado", "script-sem-dono", "pacote-fora", "docker-env"]) { assert.equal(FALHA[id]?.length, 2, id); assert.equal(risco(id)?.length, 2, id); }
   assert.equal(risco("inj:objeto")?.length, 2);
 });
-test("texto feito para travar é lido em pouco tempo", () => {
+test("texto feito para travar é lido em pouco tempo", async () => {
   for (const p of ["//polyfill.io/", "//a.a.a.", "&lt;script ", 'pickle.loads(request.data', "unserialize($_COOKIE", "x = x\n", "COPY . .\n", "FROM a AS a\n", "COPY --from=a /app .\n", "<script>", "$a = $nome;", "<script a", "entry.path,", 'require("adm-zip");writeFile(', "tarfile.open(", "const a = b;", "a.b(", "x[", "f(x[a](", "for a in b", "a = b\n", "copy($a.md5(", "pickle.loads(a.b(", "x = a(\n", "safe_", "createElement('script')", "<style>", "<link ", "<link rel="]) {
-    const s = `import "adm-zip"; request.files UploadFile $_FILES\n${p.repeat(200_000 / p.length)}`, ini = performance.now();
-    roda({ "a.js": s, "b.py": s, "c.php": s, "d.go": s, "e.html": s, Dockerfile: s, ".env.example": "A=" }); tomados(s); deOndePuxa(s, "https://a.com", donos);
-    assert.ok(performance.now() - ini < 5000, `${JSON.stringify(p)}: ${Math.round(performance.now() - ini)} ms`);
+    const s = `import "adm-zip"; request.files UploadFile $_FILES\n${p.repeat(200_000 / p.length)}`;
+    await rapido(5000, JSON.stringify(p), () => { roda({ "a.js": s, "b.py": s, "c.php": s, "d.go": s, "e.html": s, Dockerfile: s, ".env.example": "A=" }); tomados(s); deOndePuxa(s, "https://a.com", donos); });
   }
 });

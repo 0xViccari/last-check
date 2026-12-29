@@ -56,7 +56,7 @@ test("o nome do problema diz o problema, e todo id que acusa tem nome", async ()
     if (/regras|codigo/.test(f)) for (const m of s.matchAll(/^ {2}\[[A-Z]+, "([a-z][\w-]+)",/gm)) ids.add(m[1]);
   }
   assert.ok(ids.size > 60, `só achei ${ids.size}`);
-  for (const id of ids) if (!JA_DIZ.test(id) && !["dependencias", "codigo", "injecao", "ia-instrucoes", "ia-gasto"].includes(id)) assert.ok(FALHA[id], `falta o nome do problema: ${id}`);
+  for (const id of ids) if (!JA_DIZ.test(id) && !["dependencias", "codigo", "injecao", "ia-instrucoes", "ia-gasto", "skill-programas", "skill-permissao", "skill-enderecos"].includes(id)) assert.ok(FALHA[id], `falta o nome do problema: ${id}`);
   for (const [id, par] of Object.entries(FALHA)) assert.equal(par.length, 2, id);
 });
 
@@ -136,7 +136,9 @@ test("Supabase: sem as tabelas não diz que está certo; contato de gente aberto
 });
 
 test(".gitignore: projeto recém-criado avisa; com .env para proteger, trava", async () => {
-  assert.equal((await olha({ ".gitignore": "*.local\n", "a.js": "1" }, { veioDoGit: false })).de("gitignore").nivel, "avisa");
+  assert.equal((await olha({ ".gitignore": "*.local\n", "package.json": "{}", "a.js": "1" }, { veioDoGit: false })).de("gitignore").nivel, "avisa");
+  assert.equal((await olha({ ".gitignore": "*.local\n", "a.js": "const k = process.env.CHAVE" }, { veioDoGit: false })).de("gitignore").nivel, "avisa");
+  assert.equal((await olha({ ".gitignore": "", "LEIA.md": "só texto", "a.js": "1" }, { veioDoGit: false })).de("gitignore"), undefined, "pasta de textos não tem .env para vazar");
   assert.equal((await olha({ ".gitignore": "dist\n", ".env": "", "a.js": "1" }, { veioDoGit: false })).de("gitignore").nivel, "trava");
   const publicado = await olha({ ".gitignore": "dist\n", ".env": "", "a.js": "1" });
   assert.equal(publicado.de("env-no-git").nivel, "trava");

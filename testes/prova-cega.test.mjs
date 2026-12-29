@@ -9,6 +9,7 @@ import { injecoes } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { regras } from "../lib/regras.mjs";
 import { risco } from "../lib/riscos.mjs";
+import { rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const L = (...x) => x.join("\n");
@@ -232,8 +233,7 @@ par("Django: aviso de pagamento sem conferência", "avisos/views.py", chegou([])
 test("todo aviso novo tem nome e risco", () => {
   for (const id of ["cargo-no-pedido", "link-eterno", "senha-na-lista", "cupom-sem-limite", "csrf-desligado", "login-so-email", "cargo-de-fora", "senha-no-log", "filtro-mongo", "segredo-na-resposta", "segredo-escrito", "balde-publico", "pago-sem-prova", "cookie-solto", "senha-rapida", "codigo-na-resposta", "equipe-sem-cargo", "sem-dono", "senha-crua", "troca-de-senha", "sorteio-fraco", "pasta-exposta"]) { assert.equal(FALHA[id]?.length, 2, id); assert.ok(risco(id), id); }
 });
-test("arquivo grande e torto não prende a leitura", () => {
-  const t0 = Date.now(), lixo = `const { a, total } = req.body; ${"update( select ${a} from `x` + \"y\" ".repeat(8000)}`;
+test("arquivo grande e torto não prende a leitura", () => rapido(6000, "arquivo torto", () => {
+  const lixo = `const { a, total } = req.body; ${"update( select ${a} from `x` + \"y\" ".repeat(8000)}`;
   ids({ "server/api/pedidos.js": lixo, "server/x.py": `q = request.args.get('q')\n${'f"select {q} " \n'.repeat(8000)}`, "y.php": "<?php function a($id) { $total = $request->input('total'); ".repeat(6000), "m.html": "{{ a.b |{!! a <%- ".repeat(12000), "b.py": "@app.get('/a')\ndef a(b: str, c=Depends(".repeat(6000), "c.py": "def a(request):\n    a = b\n".repeat(8000), "server/routes/c.js": "const { password } = req.body; 12 a = cookies ".repeat(5000), "x.php": `<?php $a = $_GET['a']; ${'"select $a from " . '.repeat(8000)}` });
-  assert.ok(Date.now() - t0 < 6000, `${Date.now() - t0} ms`);
-});
+}));

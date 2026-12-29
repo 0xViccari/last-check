@@ -130,3 +130,8 @@ test("golpe contra a sua IA não se resolve marcando caixinha, e projeto limpo n
   const limpo = new Relatorio(); limpo.nota("Banco", "b", "Tudo trancado", "ok");
   assert.doesNotMatch(relatorioHtml({ nome: "x", itens: limpo.itens, trava: 0, avisa: 0, ok: 1 }), /type="checkbox"|Já arrumei/);
 });
+
+test("o relatório diz o que o projeto é e o que ficou de fora, na tela e no papel", () => {
+  const de = (x) => relatorioHtml({ nome: "x", itens: [{ grupo: "Segredos", id: "a", item: "b", nivel: "ok", detalhe: "", conserto: "" }], trava: 0, avisa: 0, ok: 1, oQueE: x });
+  assert.equal(de("Skill para IA: 2 textos <b>").split("Skill para IA: 2 textos &lt;b&gt;").length, 3); assert.doesNotMatch(de(""), /class="que"/);
+});

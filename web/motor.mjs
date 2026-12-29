@@ -4,8 +4,8 @@ import { opcoes, Relatorio } from "../lib/base.mjs";
 import { cartao, legenda, podeMostrar, seloReadme, seloSite } from "../lib/cartao.mjs";
 import { agrupa, confere } from "../lib/confere.mjs";
 import { DEFEITOS, loja } from "../lib/exemplo.mjs";
-import { emPortugues } from "../lib/argumentos.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
+import { doProprioProjeto } from "../lib/perdao.mjs";
 import { acao, golpe, paraIa, prioridades, relatorioHtml } from "../lib/relatorio-html.mjs";
 import { site } from "../lib/site.mjs";
 import { daPastaSolta, doGitHub, doZip, Recusa } from "./entrada.mjs";
@@ -19,7 +19,7 @@ function entrega(rel, nome, mais) {
     primeiro: prioridades(rel.itens).map((i) => ({ id: i.id, nivel: i.nivel, item: i.item, acao: acao(i), detalhe: i.detalhe })),
     itens: itens.map(({ grupo, id, item, nivel, detalhe, conserto, risco, voce }) => ({ grupo, id, item, nivel, detalhe, conserto, risco, voce })),
     mostrar: podeMostrar(rel.itens) && !mais.exemplo ? { cartao: cartao({ itens }), selo: seloSite(), readme: seloReadme(), legenda: legenda() } : null,
-    ia: paraIa(nome, rel.itens, { site: !!mais.site }), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!mais.deFora, site: !!mais.site, versao: typeof LC_VERSAO === "string" ? LC_VERSAO : "", exemplo: !!mais.exemplo }),
+    ia: paraIa(nome, rel.itens, { site: !!mais.site }), html: relatorioHtml({ nome, itens, trava, avisa, ok, noAr: !!mais.deFora, site: !!mais.site, oQueE: mais.oQueE ?? "", versao: typeof LC_VERSAO === "string" ? LC_VERSAO : "", exemplo: !!mais.exemplo }),
   };
 }
 /** Site no ar: a página não alcança o site de outra pessoa sozinha, então o servidor dela (`p.janela`) abre e o motor confere aqui. */
@@ -48,17 +48,12 @@ export async function trabalha(p, passo = () => {}, busca) {
     : p.tipo === "zip" ? await doZip(p.arquivo, lendo) : p.tipo === "link" ? await doGitHub(p.link, lendo, busca) : await daPastaSolta(p.arquivos, lendo);
   const proj = new ProjetoMemoria(e.textos, e);
   if (!proj.arquivos.length) throw new Recusa("vazio");
-  // Projeto dos outros não traz a própria absolvição: a configuração dele não vale.
-  let cfg = e.cfg ?? {};
-  if (!e.deFora && !e.cfg && e.textos["security-test.json"]) try { cfg = emPortugues(JSON.parse(e.textos["security-test.json"])); } catch { cfg = {}; }
-  // Aqui não dá para saber de quem é o zip. Golpe contra a IA não se perdoa sozinho, e o que o projeto manda ignorar fica à vista.
-  const perdao = cfg.aceitos && typeof cfg.aceitos === "object" && !Array.isArray(cfg.aceitos) ? cfg.aceitos : {};
-  cfg.aceitos = Object.fromEntries(Object.entries(perdao).filter(([k]) => !/^ia-/.test(k)));
-  const perdoados = Object.keys(cfg.aceitos).length + Object.keys(cfg.dependenciasAceitas ?? {}).length;
-  const rel = new Relatorio(), nome = String(cfg.nome || e.nome).slice(0, 80);
+  // Zip, pasta e link seguem a mesma regra: o que o projeto manda ignorar só vale quando a pessoa diz que ele é dela.
+  const { cfg, perdoados } = e.cfg ? { cfg: e.cfg, perdoados: 0 } : doProprioProjeto(e.textos["security-test.json"], p.meu === true);
+  const rel = new Relatorio(), nome = String((!e.deFora && cfg.nome) || e.nome).slice(0, 80);
   // Devolver a vez entre as partes deixa a barra andar.
-  const quem = await confere(proj, cfg, rel, { semProvas: !!e.deFora, semRede: p.tipo === "exemplo" || !!p.semRede, semLoja: true, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
-  return entrega(rel, nome, { achei: quem.lista, arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, perdoados, ...(p.tipo === "exemplo" ? { exemplo: true } : {}) });
+  const quem = await confere(proj, cfg, rel, { semRede: p.tipo === "exemplo" || !!p.semRede, semLoja: true, passo: (n, total) => { passo({ fase: "conferindo", n, total }); return new Promise((ok) => setTimeout(ok)); } });
+  return entrega(rel, nome, { achei: quem.lista, oQueE: quem.oQueE ?? "", arquivos: Object.keys(e.textos).length, total: e.total, faltou: e.faltou ?? 0, deFora: !!e.deFora, perdoados, meu: p.meu === true, ...(p.tipo === "exemplo" ? { exemplo: true } : {}) });
 }
 export { DEFEITOS };
 

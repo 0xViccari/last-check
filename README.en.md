@@ -4,9 +4,15 @@
 
 **[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
 
-<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/cover-mobile.svg"><img alt="Built with AI? Check it before you ship. A shop with three flaws: Stripe key in the code, orders open to strangers and a price the buyer can pick. Once all three are fixed, the verdict goes from Not yet to Ship it." src="docs/cover.svg" width="860"></picture></a>
+<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/cover-mobile.svg"><img alt="Built with AI? Check it before you ship. The test walks through a shop and stops at three flaws: a leaked key, an open database and a price the buyer can change. Once all three are fixed, the verdict goes from Not yet to Ship it." src="docs/cover.svg" width="860"></picture></a>
 
-It finds the leaked key, the open database and the price your customer can change. It tells you how to fix each one. With Node 20 or newer:
+Working and safe look the same on screen. The difference is usually one of these three:
+
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **The leaked key.** Anyone who opens your site's code spends on your account.
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **The open database.** Anyone reads your customers' orders.
+- <img src="docs/fantasma.svg" width="18" height="18" alt=""> **The price that comes from the browser.** The buyer picks what to pay.
+
+It finds all three and checks more than 100 other points. For each one it says what a stranger would do and how to fix it. With Node 20 or newer:
 
 ```
 npx github:0xViccari/last-check
@@ -56,6 +62,8 @@ No project at hand? Run it on that shop, broken on purpose:
 npx github:0xViccari/last-check demo
 ```
 
+<p align="center"><img src="docs/trilha.svg" width="860" alt=""></p>
+
 ## Start from what you use
 
 **Claude Code, Codex, Cursor.** Paste this:
@@ -69,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.9.0
+- uses: 0xViccari/last-check@v2.10.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -84,6 +92,19 @@ npx github:0xViccari/last-check https://github.com/owner/project
 ```
 npx github:0xViccari/last-check https://yoursite.com
 ```
+
+Got both the code and the site? Test both. A key in the code, a vulnerable package and an open database only show in the files. Certificate, speed and fake email in your name, only on the live site.
+
+## Why you can trust it
+
+| What I decided | Why |
+|---|---|
+| **Zero dependencies** | A security tool must not bring one more way in. |
+| **Same answer from every entrance** | Link, zip, folder and terminal go through the same scenarios on every change: 113, counting the live-site ones. |
+| **A stranger's project cannot forgive itself** | It can mark its own flaw as a false alarm. Here it still counts. |
+| **"Could not check" is shown** | Silence is not approval. |
+| **A false alarm is a bug** | When one showed up on my own site, the fix shipped in the next version. |
+| **It never says you are secure** | It says what it looked at, what it did not, and [what it has already missed](docs/scorecard.md). |
 
 ## Already on Gitleaks or Semgrep? Keep them
 
@@ -146,7 +167,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.9.0
+  - uses: 0xViccari/last-check@v2.10.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -263,4 +284,4 @@ Open the file, fill in the fields and save it as PDF. With a serious finding ope
 
 **What leaves my machine?** Package names and versions, and the names of the GitHub actions you use, sent to the open database [osv.dev](https://osv.dev). In the terminal, the name of any package not yet in your lockfile also goes to npm or PyPI, to learn whether it exists. When it checks a live site, it also asks public DNS about that domain and the addresses the page loads scripts from. With `--offline`, nothing. **Does it print the key it found?** Never: only the service, the file and the commit. **False alarm?** [Tell us](https://github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml), without the key. It counts as a bug.
 
-Made by [0xViccari](https://www.viccari.com.br), author of [AFK](https://afk.ia.br). MIT. [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+Made by [0xViccari](https://www.viccari.com.br), who builds sites and systems with AI and puts every one through this door first. Also the author of [AFK](https://afk.ia.br), AI that works on your own computer. If it helped, leave a star: that is how the next person finds it before shipping. MIT. [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
