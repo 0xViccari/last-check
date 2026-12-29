@@ -1,12 +1,13 @@
 // Como o projeto chega no navegador: pasta arrastada, zip ou link do GitHub. Tudo é lido no aparelho da pessoa; nada é enviado.
 // O zip pode ser de um estranho: tem teto de arquivos e de tamanho, e nada do que vem nele é executado.
 import { BINARIO, eEnv, TRAVA } from "../lib/base.mjs";
-import { daPasta } from "../lib/memoria.mjs";
+import { daPasta, pronta } from "../lib/memoria.mjs";
 
 const MAX_ARQUIVOS = 20_000, MAX_TOTAL = 80_000_000, teto = (f) => (TRAVA.test(f) ? 40_000_000 : 3_000_000);
 /** Erro que a página sabe explicar. */
 export class Recusa extends Error { constructor(motivo) { super(motivo); this.motivo = motivo; } }
 
+const interessa = (f) => daPasta(f) || pronta(f);
 /** Vale a pena abrir? .env nunca é aberto, imagem só interessa pelo tamanho. */
 const le = (f, tamanho) => !eEnv(f) && !BINARIO.test(f) && tamanho <= teto(f);
 
@@ -16,12 +17,14 @@ export function semPastaDeCima(nomes) {
   return p && nomes.every((n) => n.startsWith(`${p}/`)) ? p : "";
 }
 
+/** O código primeiro; do site já pronto (dist, build), só o começo. Ele não faz projeto nenhum ser recusado por tamanho. */
+const emOrdem = (l) => [...l.filter((e) => daPasta(e.caminho)), ...l.filter((e) => !daPasta(e.caminho)).sort((x, y) => (x.caminho < y.caminho ? -1 : 1)).slice(0, 600)];
 /** Lista de { caminho, tamanho, abre() → texto } vira o que o ProjetoMemoria recebe. */
 async function junta(entradas, passo) {
   const textos = {}, tamanhos = {};
   let total = 0, n = 0;
   for (const e of entradas) {
-    if (!le(e.caminho, e.tamanho)) { tamanhos[e.caminho] = e.tamanho; continue; }
+    if (!le(e.caminho, e.tamanho) || (!daPasta(e.caminho) && total + e.tamanho > MAX_TOTAL)) { tamanhos[e.caminho] = e.tamanho; continue; }
     if ((total += e.tamanho) > MAX_TOTAL) throw new Recusa("grande");
     textos[e.caminho] = await e.abre();
     if (++n % 50 === 0) passo?.(n, entradas.length);
@@ -32,7 +35,7 @@ async function junta(entradas, passo) {
 /** `arquivos`: [{ caminho, arquivo: File }] já com a pasta de cima. */
 export async function daPastaSolta(arquivos, passo) {
   const cima = semPastaDeCima(arquivos.map((a) => a.caminho)), corta = cima ? cima.length + 1 : 0;
-  const entradas = arquivos.map((a) => ({ caminho: a.caminho.slice(corta), tamanho: a.arquivo.size, abre: () => a.arquivo.text() })).filter((e) => e.caminho && daPasta(e.caminho));
+  const entradas = emOrdem(arquivos.map((a) => ({ caminho: a.caminho.slice(corta), tamanho: a.arquivo.size, abre: () => a.arquivo.text() })).filter((e) => e.caminho && interessa(e.caminho)));
   if (!entradas.length) throw new Recusa("vazio");
   if (entradas.length > MAX_ARQUIVOS) throw new Recusa("grande");
   return { nome: cima || "projeto", veioDoGit: false, total: entradas.length, ...(await junta(entradas, passo)) };
@@ -68,7 +71,7 @@ export async function doZip(arquivo, passo) {
   }
   if (lista.some((x) => x.senha)) throw new Recusa("senha");
   const cima = semPastaDeCima(lista.map((x) => x.nome)), corta = cima ? cima.length + 1 : 0;
-  const entradas = lista.map((x) => ({
+  const entradas = emOrdem(lista.map((x) => ({
     caminho: x.nome.slice(corta), tamanho: x.tamanho,
     abre() {
       if (x.onde + 30 > v.byteLength || v.getUint32(x.onde, true) !== 0x04034b50) throw new Recusa("nao-e-zip");
@@ -78,7 +81,7 @@ export async function doZip(arquivo, passo) {
       if (x.metodo !== 8) throw new Recusa("nao-e-zip");
       return abreDeflate(dado, Math.min(x.tamanho, teto(x.nome)));
     },
-  })).filter((e) => e.caminho && daPasta(e.caminho));
+  })).filter((e) => e.caminho && interessa(e.caminho)));
   if (!entradas.length) throw new Recusa("vazio");
   // O zip que o GitHub gera leva o commit no comentário: ali tudo foi publicado. Zip feito à mão é só uma pasta.
   const veioDoGit = /^[0-9a-f]{40}$/.test(comentario);
@@ -93,7 +96,7 @@ export function linkDoGitHub(s) {
 }
 /** Num projeto grande não dá para ler tudo pelo link: o que decide vem antes. */
 const ORDEM = [TRAVA, /(^|\/)(?:package|composer|manifest|vercel|firebase|tauri\.conf|database\.rules)\.json$|\.(?:rules|toml|gitignore|dockerignore)$|Dockerfile|compose[\w.-]*\.ya?ml$|^\.github\/workflows\/|(^|\/)(?:SKILL|CLAUDE|AGENTS?|GEMINI)\.md$|(^|\/)\.(?:cursorrules|windsurfrules|clinerules)$|(^|\/)\.(?:claude|cursor|vscode|windsurf|codex|gemini|agents)\//, /\.sql$|(^|\/)(?:api|server|functions|routes|actions|middleware|webhooks?|lib|supabase|skills)(?:\/|\.)/, /\.html?$|^readme\.md$|robots|sitemap|llms\.txt|priva|termo|terms|layout|footer/i, /\.(?:[mc]?[jt]sx?|vue|svelte|astro|py|php|rb|go|dart|java|kt|cs|swift)$/];
-const vez = (f) => { const i = ORDEM.findIndex((re) => re.test(f)); return i < 0 ? ORDEM.length : i; };
+const vez = (f) => { if (!daPasta(f)) return ORDEM.length + 1; const i = ORDEM.findIndex((re) => re.test(f)); return i < 0 ? ORDEM.length : i; };
 
 export async function doGitHub(link, passo, busca = fetch) {
   const r = linkDoGitHub(link);
@@ -107,7 +110,7 @@ export async function doGitHub(link, passo, busca = fetch) {
   const { tree = [], truncated = false, sha } = await a.json();
   // Pelo nome do ramo, o GitHub entrega cópia guardada por 5 minutos: quem conserta e testa de novo via o defeito velho. Pela versão exata, não.
   const versao = /^[0-9a-f]{40}$/.test(sha) ? sha : r.ramo;
-  const todos = tree.filter((x) => x.type === "blob" && x.mode !== "120000" && daPasta(x.path)).map((x) => ({ caminho: x.path, tamanho: x.size ?? 0 }));
+  const todos = tree.filter((x) => x.type === "blob" && x.mode !== "120000" && interessa(x.path)).map((x) => ({ caminho: x.path, tamanho: x.size ?? 0 }));
   if (!todos.length) throw new Recusa("vazio");
   const tamanhos = Object.fromEntries(todos.slice(0, MAX_ARQUIVOS).map((x) => [x.caminho, x.tamanho])), textos = {};
   let soma = 0;
@@ -121,5 +124,5 @@ export async function doGitHub(link, passo, busca = fetch) {
     }
   }));
   if (falhas > abre.length / 2) throw new Recusa("rede");
-  return { nome: `${r.dono}/${r.projeto}`, veioDoGit: true, deFora: true, total: todos.length, faltou: quer.length - abre.length + falhas, cortado: truncated, textos, tamanhos };
+  return { nome: `${r.dono}/${r.projeto}`, veioDoGit: true, deFora: true, total: todos.length, faltou: quer.filter((x) => daPasta(x.caminho)).length - abre.filter((x) => daPasta(x.caminho)).length + falhas, cortado: truncated, textos, tamanhos };
 }

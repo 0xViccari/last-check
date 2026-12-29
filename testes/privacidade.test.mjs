@@ -113,3 +113,10 @@ test("rastreador do LinkedIn: o de verdade conta; a regra copiada num pacote mon
   const fs = [String.raw`var r=/snap\.licdn\.com|_linkedin_partner_id\s*=/i;`, String.raw`var r=/snap\.licdn\.com|_linkedin_partner/i;`];
   for (const js of fs) assert.equal(roda({ "pacote.js": js }).itens.length, 0, js);
 });
+
+test("QR das duas etapas e senha mostrada por programa de terminal não são vazamento", () => {
+  const f = "<form><input type=email></form>", linha = 'console.log(`senha: ${senha}`)';
+  assert.equal(roda({ "a.html": f, "src/totp.ts": "export const u = (s, c, i) => `otpauth://totp/${encodeURIComponent(`${i}:${c}`)}?secret=${s}&issuer=${i}`;", "scripts/demo.ts": linha }).nivel("lgpd:dado"), "ok");
+  assert.equal(roda({ "a.html": f, "src/entra.ts": linha }).nivel("lgpd:dado"), "avisa");
+  assert.equal(roda({ "a.html": f, "scripts/x.ts": "fetch(`https://a.com/?senha=${senha}`)" }).nivel("lgpd:dado"), "avisa", "na URL conta em qualquer lugar");
+});

@@ -12,6 +12,7 @@ import { regras } from "../lib/regras.mjs";
 import { paraIa } from "../lib/relatorio-html.mjs";
 import { segredosEm } from "../lib/segredos.mjs";
 import { site } from "../lib/site.mjs";
+import { rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const nivel = (itens, id) => itens.find((i) => i.id === id)?.nivel;
@@ -50,21 +51,21 @@ test("o nome do projeto e o do arquivo chegam à IA como dado, não como ordem",
 
 // Texto pequeno de propósito: regra que volta atrás sem fim já leva dezenas de segundos com ele.
 const TAM = 200_000, ARQUIVOS = ["a.ts", "index.html", "b.py", "c.sql", "firestore.rules", "Dockerfile", "docker-compose.yml", ".github/workflows/c.yml"], PEDACOS = ["<title", "src=", " src=", "a", "a.", "<a ", "<a href='", "<button>", "<label ", "<script ", "<script>", "<!--", "<div id=", "mailto:", "Rua ", "12", "R$ 1", "{", "(", "cors(", "new OpenAI(", "\n", " ", "`${", "exec(", "query(", "SELECT ", "/*", "//", "eyJ", "- uses: ", "\"", "Access-Control-Allow-Origin: "];
-test("página ou arquivo feito para travar é lido em pouco tempo", () => {
+test("página ou arquivo feito para travar é lido em pouco tempo", async () => {
   for (const p of PEDACOS) {
-    const s = `<html>${p.repeat(TAM / p.length)}`, ini = Date.now();
+    const s = `<html>${p.repeat(TAM / p.length)}`;
+    await rapido(5000, JSON.stringify(p), () => {
     defeitos(s, { host: "a.com" }); analisaHtml(s);
     const p2 = projeto(Object.fromEntries(ARQUIVOS.map((f) => [f, s])));
     for (const f of [codigo, regras, automacao, injecoes, privacidade, pagina, achavel]) f(p2, {}, new Relatorio(), { lista: [] });
     segredosEm(s);
-    assert.ok(Date.now() - ini < 5000, `${JSON.stringify(p)}: ${Date.now() - ini} ms`);
+    });
   }
 });
 test("página no ar feita para travar é lida em pouco tempo", async () => {
   for (const p of PEDACOS) {
-    const home = `<html><a href="/privacidade">Privacidade</a>${p.repeat(TAM / p.length)}`, ini = Date.now();
-    await privacidadeNoAr({ base: "https://a.com", home, local: false, pega: async () => resp(home) }, {}, new Relatorio());
-    assert.ok(Date.now() - ini < 5000, `${JSON.stringify(p)}: ${Date.now() - ini} ms`);
+    const home = `<html><a href="/privacidade">Privacidade</a>${p.repeat(TAM / p.length)}`;
+    await rapido(5000, JSON.stringify(p), () => privacidadeNoAr({ base: "https://a.com", home, local: false, pega: async () => resp(home) }, {}, new Relatorio()));
   }
 });
 

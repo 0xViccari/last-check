@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { analisaHtml, bloqueiaTudo } from "../lib/achavel.mjs";
 import { familiasDeFonte } from "../lib/aparencia.mjs";
 import { historico } from "../lib/segredos.mjs";
-import { projeto } from "./ajuda.mjs";
+import { projeto, rapido } from "./ajuda.mjs";
 
 /** Chave privada de mentira, montada em pedaços. */
 const corpo = "MIIEow" + "IBAAKCAQEAu8Yq3nT5wLzR7kXc2VbN9mPfGhJdSaQeWrTyUiOpLkJhGfDsAzXc", ssh = "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW";
@@ -93,12 +93,10 @@ test("rodapé na página 65 conta; conferir se veio o CPF não é mostrar o CPF"
   com({ "a.html": "<html><form></form></html>", "srv.js": 'if (cpf) console.log("recebi", cpf);' }, (p) => assert.equal(p.roda("--sem-historico").nivel("lgpd:dado"), "avisa"));
 });
 
-test("arquivo feito para travar a leitura não trava", () => {
-  const t0 = Date.now();
+test("arquivo feito para travar a leitura não trava", () => rapido(5000, "fontes e html", () => {
   familiasDeFonte("@font-face ".repeat(150_000) + "font-family:}");
   analisaHtml("<meta ".repeat(300_000)); analisaHtml("<link ".repeat(300_000)); analisaHtml("<html ".repeat(300_000));
-  assert.ok(Date.now() - t0 < 5000, String(Date.now() - t0) + " ms");
-});
+}));
 
 test("dado na URL precisa ser dado: aviso de tela não conta", () => {
   const n = (linha) => com({ "a.html": "<html><form></form></html>", "a.js": linha }, (p) => p.roda("--sem-historico").nivel("lgpd:dado"));

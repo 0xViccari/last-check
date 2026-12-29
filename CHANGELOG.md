@@ -1,5 +1,16 @@
 # Versões
 
+## 2.10.0
+
+**A mesma resposta por qualquer entrada, skill lida a fundo e fantasmas na grade.**
+
+- **Link, zip, pasta e terminal agora respondem igual.** 113 cenários passam por todas as entradas a cada mudança, e o site no ar é comparado com os arquivos dele. As diferenças que isso mostrou foram corrigidas: `package.json` salvo com marca invisível no começo, site pronto (`dist`, `build`) guardado no projeto e regras com teste que só o terminal lia.
+- **Projeto de estranho não se absolve.** O que ele marca como alarme falso no `security-test.json` não vale por link, zip nem pasta. Se o projeto é seu, um botão desconta.
+- **Skill lida a fundo:** nome e descrição pela especificação, arquivo citado que não existe, programa que ela manda rodar, permissão pedida, o que baixa e para onde manda. Uma skill que rendia 9 conferências rende 25.
+- **"Não deu para conferir" tem nome próprio.** Pacote sem conferência aparecia como "Dependência sem falha conhecida", com cara de acerto.
+- **Menos alarme falso:** página com `noindex` cobrada como se fosse para busca, fonte somada no projeto inteiro, código QR de login lido como rastreador, senha pedida por script de terminal, ícone do site que abre sem etiqueta e site vazio acusado de não ter política.
+- **O relatório cabe na primeira tela do celular,** e o que trava virou um fantasma: some quando você marca que arrumou.
+
 ## 2.9.0
 
 **Dois alarmes falsos a menos, PDF para entregar a um cliente e pedido pronto para a sua IA.**

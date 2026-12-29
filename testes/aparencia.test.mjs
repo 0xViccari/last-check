@@ -30,7 +30,7 @@ test("página ajustada, com ícone e uma fonte passa limpo", () => {
 
 test("sem viewport, sem ícone e com três fontes avisa cada ponto, e nada trava", () => {
   const r = roda({
-    "index.html": "<!doctype html><html><head></head><body></body></html>",
+    "index.html": '<!doctype html><html><head><link rel="stylesheet" href="estilo.css"></head><body></body></html>',
     "estilo.css": '@font-face{font-family:"Alpha";src:url(a.woff2)} @font-face{font-family:"Beta";src:url(b.woff2)} @font-face{font-family:"Gama";src:url(c.woff2)}',
   });
   assert.equal(r.nivel("aparencia:viewport"), "avisa");
@@ -66,18 +66,38 @@ test("fontes: ignora captura-lixo sem letra (barra de aspas escapada)", () => {
   assert.deepEqual([...familiasDeFonte('@font-face{font-family:"Inter"}@font-face{font-family:\\"X\\"}')], ["inter"]);
 });
 
-test("no ar: home sem viewport, sem ícone e com muitas fontes avisa", () => {
+test("no ar: home sem viewport, sem ícone e com muitas fontes avisa", async () => {
   opcoes.en = false;
   const rel = new Relatorio();
-  aparenciaNoAr({ home: '<html><head><link href="https://fonts.googleapis.com/css2?family=A&family=B&family=C"></head><body></body></html>', local: false }, rel);
+  await aparenciaNoAr({ home: '<html><head><link href="https://fonts.googleapis.com/css2?family=A&family=B&family=C"></head><body></body></html>', local: false }, rel);
   const nivel = (id) => rel.itens.find((i) => i.id === id)?.nivel;
   assert.equal(nivel("aparencia:viewport"), "avisa");
   assert.equal(nivel("aparencia:favicon"), "avisa");
   assert.equal(nivel("aparencia:fontes"), "avisa");
 });
 
-test("no ar: site local de desenvolvimento é ignorado", () => {
+test("no ar: site local de desenvolvimento é ignorado", async () => {
   const rel = new Relatorio();
-  aparenciaNoAr({ home: "<html></html>", local: true }, rel);
+  await aparenciaNoAr({ home: "<html></html>", local: true }, rel);
   assert.equal(rel.itens.length, 0);
+});
+
+test("no ar: favicon.ico sem etiqueta conta como ícone; página de erro no lugar dele, não", async () => {
+  const h = (tipo) => new Headers({ "content-type": tipo }), olha = async (r) => { const rel = new Relatorio(); await aparenciaNoAr({ home: "<html><head></head><body></body></html>", local: false, base: "https://a.com/", pega: async () => r }, rel); return rel.itens.find((i) => i.id === "aparencia:favicon")?.nivel; };
+  assert.equal(await olha({ s: 200, h: h("image/x-icon"), t: "" }), "ok");
+  assert.equal(await olha({ s: 200, h: h("text/html"), t: "<!doctype html>" }), "avisa");
+  assert.equal(await olha({ s: 404, h: h("text/plain"), t: "" }), "avisa");
+  assert.equal(await olha({ s: 403, h: h("text/html"), t: "", barrado: true }), undefined, "barrou: não dá para dizer");
+});
+
+test("fonte conta por página, e a de código fica de fora", () => {
+  const g = (n) => `<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?${n.map((x) => `family=${x}`).join("&")}" rel="stylesheet"></head><body></body></html>`;
+  assert.equal(roda({ "index.html": g(["A", "B"]), "b.html": g(["C", "D"]), "c.html": g(["E"]) }).nivel("aparencia:fontes"), "ok", "nenhuma carrega mais de duas");
+  assert.equal(roda({ "index.html": g(["A", "B", "JetBrains+Mono"]) }).nivel("aparencia:fontes"), "ok");
+  const r = roda({ "index.html": g(["A"]), "festa/b.html": '<!doctype html><html><head><link rel="stylesheet" href="/css/b.css?v=2"></head><body></body></html>', "css/b.css": ["Um", "Dois", "Tres"].map((n) => `@font-face{font-family:"${n}";src:url(x)}`).join("") });
+  const css = ["Um", "Dois", "Tres"].map((n) => `@font-face{font-family:"${n}";src:url(/f/${n}.woff2)}`).join(""), vite = { "index.html": '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>', "src/main.tsx": 'import "./index.css";', "src/index.css": css };
+  assert.equal(roda(vite).nivel("aparencia:fontes"), "avisa", "a folha que o código importa também vai para a pessoa");
+  assert.equal(roda({ ...vite, "src/main.tsx": "// nada" }).nivel("aparencia:fontes"), "ok", "folha que ninguém usa não pesa");
+  assert.equal(roda({ ...vite, "public/f/Tres.woff2": "logo" }).nivel("aparencia:fontes"), "ok", "recorte de logotipo não é letra de texto");
+  assert.equal(r.nivel("aparencia:fontes"), "avisa"); assert.match(r.item("aparencia:fontes").detalhe, /3 fontes carregadas em festa\/b\.html: um, dois, tres/);
 });

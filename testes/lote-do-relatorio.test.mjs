@@ -17,7 +17,7 @@ import { privacidade } from "../lib/privacidade.mjs";
 import { risco } from "../lib/riscos.mjs";
 import { site } from "../lib/site.mjs";
 import { trabalha } from "../web/motor.mjs";
-import { chave } from "./ajuda.mjs";
+import { chave, rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
 const BONS = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "content-security-policy": "default-src 'self'; frame-ancestors 'self'" };
@@ -152,7 +152,7 @@ test("botão de rede social: página inicial da rede e WhatsApp de ninguém avis
     ['<a href="https://twitter.com" className={cn("a", { b: x > 1 })} onClick={() => abre()}><Twitter size={20} /></a>', "twitter"], ['<Link href={"https://youtube.com"}><Youtube /></Link>', "youtube"],
   ]) assert.equal(redesVazias(s), acha, s);
   for (const s of ['<a href="https://instagram.com/loja"><svg></svg></a>', '<p>Abra o <a href="https://instagram.com/">Instagram</a> e toque em seguir</p>', '<a href="https://wa.me/5548912345670">Chame</a>', '<a href="https://wa.me/?text=veja">Compartilhar</a>', '<a href="https://twitter.com/intent/tweet?text=a"><svg></svg></a>', '<a href="https://github.com">a página do GitHub</a>', "<a href={rede.url}><Instagram /></a>", '<a href="https://meuinstagram.com/"><svg></svg></a>']) assert.equal(redesVazias(s), "", s);
-  const feio = "<a href=".repeat(60_000), antes = Date.now(); redesVazias(feio); assert.ok(Date.now() - antes < 3000);
+  return rapido(3000, "links", () => redesVazias("<a href=".repeat(60_000)));
 });
 test("botão de rede social: aparece na pasta e no site no ar, com o arquivo", async () => {
   const rel = new Relatorio(), ruim = 'export const F = () => <footer><a href="https://instagram.com"><Instagram /></a></footer>;';
@@ -252,14 +252,13 @@ test("segredo do wrangler nunca vira falha antiga; os outros podem", async () =>
   const p = new ProjetoMemoria({ "wrangler.toml": `[vars]\nADMIN_TOKEN = "${VALOR}"\n`, "next.config.ts": 'export default { images: { remotePatterns: [{ hostname: "**" }] } };' }), rel = new Relatorio(); await confere(p, {}, rel, { semRede: true, soSeguranca: true, semProvas: true });
   const base = junta(rel.itens, p); assert.ok(base.fora.some((i) => i.id === "segredo-wrangler")); assert.ok(![...base.trava.keys()].some((k) => k.startsWith("segredo-wrangler"))); assert.ok([...base.avisa.keys()].some((k) => k.startsWith("imagem-de-fora")));
 });
-test("arquivo feito para travar não prende as regras novas", () => {
-  const cheio = (x) => x.repeat(Math.ceil(600_000 / x.length)), antes = Date.now();
+test("arquivo feito para travar não prende as regras novas", () => rapido(10_000, "regras novas", () => {
+  const cheio = (x) => x.repeat(Math.ceil(600_000 / x.length));
   for (const x of ["create view v as select a from ", 'create policy "', "$a$ ", "drop view a,"]) visaoAberta(`create view z as select 1;${cheio(x)}`, new Set(["a"]));
   for (const x of ['"vars": {', "[vars]\n", 'A_KEY = "']) for (const f of ["wrangler.toml", "wrangler.jsonc"]) segredoNoWrangler(cheio(x), f);
   for (const x of ["<a ", '<a href="https://instagram.com">', "<a href={`"]) redesVazias(cheio(x));
   familiasDeFonte(cheio("import {")); semTrava(new ProjetoMemoria({ "requirements.txt": cheio("a[") }), {});
-  assert.ok(Date.now() - antes < 10_000, `${Date.now() - antes} ms`);
-});
+}));
 test("cada regra nova tem nome e risco nas duas línguas", () => {
   for (const id of ["cookie-de-fora", "certificado", "erro-404", "og-imagem", "link-social", "spf-longo", "pacote-inventado", "visao-aberta", "funcao-sem-porta", "imagem-de-fora", "segredo-wrangler"]) { assert.equal(FALHA[id]?.length, 2, id); assert.equal(risco(id)?.length, 2, id); assert.notEqual(...FALHA[id]); }
 });

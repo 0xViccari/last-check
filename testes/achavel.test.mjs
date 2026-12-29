@@ -62,3 +62,13 @@ test("molde de imagem, pedaço e página de erro não contam como página", () =
   });
   assert.equal(r.nivel("titulo"), "ok", "só a página de verdade entra na conta");
 });
+
+test("só conta página que vai ao ar e quer aparecer, e diz qual falta", () => {
+  const nua = "<html><head></head><body></body></html>", fora = '<html><head><meta name="robots" content="noindex"></head><body></body></html>';
+  const boa = roda({ "site/index.html": PAGINA_BOA, "site/painel.html": fora, "site/obrigado/index.html": fora, "divulgacao/cartao.html": nua, "anotacao.html": nua, "site/termos.html": PAGINA_BOA.replace(/<meta property.*\n<script.*\n/, "") });
+  for (const id of ["titulo", "og", "jsonld", "h1lang"]) assert.equal(boa.nivel(id), "ok", `${id}: ${boa.item(id).detalhe}`);
+  const ruim = roda({ "site/index.html": PAGINA_BOA, "site/preco.html": nua });
+  assert.equal(ruim.item("titulo").detalhe, "1/2 sem título ou descrição: site/preco.html"); assert.deepEqual(ruim.item("og").lugares, [{ onde: "site/preco.html" }]);
+  assert.equal(roda({ "a.html": nua, "b.html": nua }).item("titulo").detalhe, "todas sem título ou descrição: a.html, b.html", "sem pasta de site, vale tudo");
+  assert.equal(roda({ "index.html": fora }).itens.length, 0, "o site inteiro pediu para ficar fora da busca");
+});

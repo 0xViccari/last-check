@@ -37,6 +37,7 @@ import { emPdf, emPng } from "./lib/papel.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
+import { doProprioProjeto } from "./lib/perdao.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
 import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
@@ -86,7 +87,8 @@ if (!entrega && !valor("pdf") && !valor("html", "relatorio", "report") && (paraQ
 if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--baseline needs the full check: drop --offline, --no-history and --only."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
-let cfg = exemplo ? exemplo.cfg : repo ? { nome: repo.nome } : {}; // o arquivo do repositório baixado não vale: ele poderia mandar calar um achado
+const deles = repo ? doProprioProjeto(fs.existsSync(path.join(raiz, "security-test.json")) ? fs.readFileSync(path.join(raiz, "security-test.json"), "utf8") : "") : null;
+let cfg = exemplo ? exemplo.cfg : repo ? { ...deles.cfg, nome: repo.nome } : {}; // repositório baixado não se absolve: o que ele manda ignorar conta, e a pessoa fica sabendo
 if (!repo && !exemplo && fs.existsSync(arqCfg)) try { cfg = emPortugues(JSON.parse(fs.readFileSync(arqCfg, "utf8"))); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
 
 const cor = process.stdout.isTTY && !process.env.NO_COLOR, tinta = (c, s) => (cor ? `\u001b[${c}m${s}\u001b[0m` : s), diz = (s) => console.log(s), rel = new Relatorio();
@@ -114,14 +116,17 @@ if (soMapa) {
 }
 
 diz(`\n${tinta("2", "0xViccari Last Check")} ${tinta("2", `— ${t("tudo antes de publicar", "everything before you publish")}`)}\n${tinta("1", `${nome}: ${deFora ? t("o que dá pra melhorar?", "what to improve?") : t("vai pro ar?", "ready to ship?")}`)}`);
-let arquivos = [], projeto, doCodigo = [], base = null; const recados = [];
+let arquivos = [], projeto, doCodigo = [], base = null, oQueE = ""; const recados = [];
+if (deles?.perdoados) recados.push(t(`O projeto marcou ${deles.perdoados === 1 ? "1 ponto" : `${deles.perdoados} pontos`} como alarme falso. Aqui conta tudo, porque ele pode ser de outra pessoa. Se é seu, rode dentro da pasta.`, `The project marked ${deles.perdoados === 1 ? "1 point" : `${deles.perdoados} points`} as false alarms. They still count here, because it may be someone else's. If it is yours, run inside the folder.`));
 if (!soSite) {
   const proj = exemplo ? new ProjetoMemoria(exemplo.textos) : new Projeto(raiz);
   if (!proj.arquivos.length) fim(t("Esta pasta está vazia. Rode dentro do projeto, ou veja como funciona: npx github:0xViccari/last-check exemplo", "This folder is empty. Run it inside your project, or see how it works: npx github:0xViccari/last-check demo"), 2);
   arquivos = proj.arquivos; projeto = proj;
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
-  await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: tem("provar", "prove"), semProvas: !!repo, semLoja: !!exemplo, soSeguranca: tem("so=seguranca", "only=security") });
+  const visto = await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: !repo && tem("provar", "prove"), semLoja: !!exemplo, soSeguranca: tem("so=seguranca", "only=security") });
+  if (visto.oQueE) diz(tinta("2", visto.oQueE));
+  oQueE = visto.oQueE;
   // As falhas antigas. Repositório baixado e exemplo não passam por aqui: o arquivo que viesse neles perdoaria o que quisesse.
   const arqBase = path.join(raiz, BASE), escrita = repo || exemplo || !fs.existsSync(arqBase) ? null : fs.readFileSync(arqBase, "utf8");
   if (escrita !== null) {
@@ -208,7 +213,7 @@ if (tem("ia", "ai") || valor("ia", "ai")) {
   const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens, { site: !!soSite }), arq = valor("ia", "ai");
   if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
-const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, site: !!soSite, versao: VERSAO, exemplo: !!exemplo, por: deQuem || "", cliente: paraQuem || "" });
+const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, site: !!soSite, versao: VERSAO, exemplo: !!exemplo, por: deQuem || "", cliente: paraQuem || "", oQueE });
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
   fs.writeFileSync(arq, relatorio());
