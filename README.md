@@ -45,7 +45,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.2.0
+- uses: 0xViccari/last-check@v2.3.0
 ```
 
 **Uma skill ou um projeto de outra pessoa, antes de instalar.** Procura ordem invisível para a sua IA, programa baixado escondido e pasta que roda ao ser aberta. Baixa, lê e apaga. O código **nunca é executado**, e a configuração que vier nele não vale:
@@ -112,7 +112,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.2.0
+  - uses: 0xViccari/last-check@v2.3.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -169,6 +169,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 | **Chaves reconhecidas** | OpenAI, Anthropic, Gemini, OpenRouter, Groq, xAI, Hugging Face, Stripe, Mercado Pago, Asaas, Supabase, AWS, Google, DigitalOcean, GitHub, GitLab, npm, PyPI, Shopify, Telegram, Discord, Slack, Resend, SendGrid, segredo de webhook, senha de banco e chave privada |
 | **O que a IA erra com cara de certo** | Rota que recusa e segue em frente, ação do servidor sem login, id do cliente vindo do navegador, pedido inteiro gravado no banco, plano ou preço escolhido pelo navegador, assinatura de pagamento opcional, rota de IA aberta, SQL escrito pela IA, senha conferida sem `await`, pedido marcado como pago pelo endereço, quantidade negativa, saldo gasto duas vezes, link de entrar montado com o `host` do pedido |
 | **Instruções para a IA** | Skill, `CLAUDE.md`, `AGENTS.md`, regra do Cursor e do Copilot: texto invisível ou em comentário, programa baixado escondido, senha mandada para fora, ordem para não te contar, servidor MCP com a chave de outro serviço, extensão imitada, projeto que roda ao ser aberto, permissão desligada |
+| **A IA dentro do seu app** | Uso sem limite por pessoa, laço de ferramentas sem número máximo de voltas, modelo ou instrução escolhidos pelo visitante, busca e conversa que mostram o texto de um cliente para outro |
 | **Banco** | Supabase sem RLS, política aberta, permissão que a pessoa edita, função `security definer` ou `verify_jwt = false` sem conferir quem chamou, visão que passa por cima da RLS; regra do Firebase aberta ou que confia em e-mail não confirmado |
 | **Pacotes** | npm, pnpm, Yarn, Bun, Deno, Composer, pip, Poetry, uv, Go, Ruby, Rust, Dart, .NET e Gradle |
 | **Celular** | Android em modo de depuração, conversa sem https no Android e no iPhone, `.env` dentro do app Flutter |
