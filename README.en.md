@@ -4,7 +4,9 @@
 
 **[Português](README.md)** · Free · No account · No dependencies · AI only if you want it, and it is yours
 
-**Built it with AI? Test it before you ship.** It finds the leaked key, the open database and the price your customer can change. It tells you how to fix each one.
+<a href="https://www.viccari.com.br/last-check"><picture><source media="(max-width: 600px)" srcset="docs/cover-mobile.svg"><img alt="Built with AI? Check it before you ship. A shop with three flaws: Stripe key in the code, orders open to strangers and a price the buyer can pick. Once all three are fixed, the verdict goes from Not yet to Ship it." src="docs/cover.svg" width="860"></picture></a>
+
+It finds the leaked key, the open database and the price your customer can change. It tells you how to fix each one. With Node 20 or newer:
 
 ```
 npx github:0xViccari/last-check
@@ -12,7 +14,13 @@ npx github:0xViccari/last-check
 
 Security only, no legal or search checks: add `--only=security`. Or [run it in your browser](https://www.viccari.com.br/last-check) (page in Portuguese)
 
+Your code never leaves your machine. Only names and versions of packages and GitHub actions do, to look up known flaws; with `--offline`, nothing.
+
+<details><summary>The output, on a shop with deliberate flaws</summary>
+
 <picture><source media="(max-width: 600px)" srcset="docs/example-mobile.svg"><img alt="Output on a shop with deliberate flaws" src="docs/example.svg"></picture>
+
+</details>
 
 No project at hand? `npx github:0xViccari/last-check demo` runs on a shop with deliberate flaws.
 
@@ -29,8 +37,8 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.5.0
-  with: { lang: en }
+- uses: 0xViccari/last-check@v2.6.0
+  with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
 **Someone else's skill or project, before you install it.** Looks for invisible orders to your AI, hidden downloads and folders that run when opened. Downloads, reads, deletes. The code is **never executed**, and any config inside it is ignored:
@@ -45,6 +53,15 @@ npx github:0xViccari/last-check https://github.com/owner/project
 npx github:0xViccari/last-check https://yoursite.com
 ```
 
+## Already on Gitleaks or Semgrep? Keep them
+
+They know more keys and more code patterns. This one looks at what tends to fall in between:
+
+- **The route that opened yesterday.** It keeps [a map of ways in](#the-map-of-ways-in) and warns when a new one opens or one loses its login.
+- **The order hidden for your AI**, in a skill, a `CLAUDE.md` or a project you were about to open.
+- **The business rule with no proof.** "Customer B cannot open customer A's order" points to [the test that proves it](#the-rule-that-matters-needs-proof). The test is gone: it blocks.
+- **What is already live.** An internal file that opens, a key inside the JavaScript, a script from an address that changed hands.
+
 ## Deep, with your own AI
 
 Rules alone find the mistake written on one line. The rest takes someone who understands the system: the invite that is never used up, the route left out of the staff area.
@@ -55,7 +72,7 @@ npx github:0xViccari/last-check --deep
 
 It lists the files that receive visitors, money or passwords and writes a script with 20 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
 
-In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20. [How I measured, and what this does not guarantee](docs/scorecard.md).
+In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20, and none of the 20 spots that only looked wrong was flagged. [How I measured, and what this does not guarantee](docs/scorecard.md).
 
 ## The map of ways in
 
@@ -84,7 +101,7 @@ Commit `security-test-base.json`. It records where each finding is, never the co
 - **Some never get in:** keys in the code, attacks on your AI, and rules marked as required with no test.
 - **Nothing disappears.** Every run says how many old ones are still open, and `--all` lists them.
 
-Checks that look at a whole file record the file: a second finding of the same kind in there does not show up as new. For injection, every line counts.
+When a check looks at a whole file, a second finding of the same kind in that file does not show up as new. For injection, it goes line by line.
 
 ## In GitHub's Security tab
 
@@ -97,7 +114,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.5.0
+  - uses: 0xViccari/last-check@v2.6.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
