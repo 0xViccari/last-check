@@ -6,7 +6,7 @@ import { opcoes, Relatorio } from "../lib/base.mjs";
 import { codigo } from "../lib/codigo.mjs";
 import { dominio, dominioDe } from "../lib/dominio.mjs";
 import { cnpjValido, leis, parcelaSemTotal, temCnpj, temEndereco } from "../lib/leis.mjs";
-import { defeitos, escondida, paginaNoAr } from "../lib/pagina.mjs";
+import { defeitos, escondida, foneSolto, paginaNoAr } from "../lib/pagina.mjs";
 import { privacidadeNoAr } from "../lib/privacidade.mjs";
 import { regras } from "../lib/regras.mjs";
 import { acao, paraIa, prioridades } from "../lib/relatorio-html.mjs";
@@ -87,6 +87,20 @@ test("no ar: link que não abre, imagem pesada e página sem compressão", async
   const bom = new Relatorio();
   await paginaNoAr({ base, casa: { ...resp(home.replace("/sumiu", "/precos"), 200, { "content-encoding": "br" }), em: `${base}/` }, pega: sitio({ "/precos": resp("ok"), "/g.png": resp("", 200, { "content-length": "90000" }) }).pega }, {}, bom);
   assert.deepEqual(bom.itens.filter((i) => i.nivel !== "ok"), []);
+});
+test("no ar: telefone que não abre com um toque, sem confundir com outro número", () => {
+  for (const x of ["Ligue (47) 3366-1234", "WhatsZap: 47 99999-1234", "Fone +55 (11) 98888 7777", "Central 4004-1234", "SAC 0800 123 4567", "Tel (47)&nbsp;3366-1234".replace("&nbsp;", "\u00a0")]) assert.equal(foneSolto(pag(`<p>${x}</p>`))?.solto, true, x);
+  for (const x of ["CNPJ 12.345.678/0001-90", "CEP 88220-000", "Pedido 47 2026-12-29", "R$ 1.234.567,89", "Protocolo 4733661234", "2024-2025", "CPF 123.456.789-09", "ISBN 978-85-333-0227-3"]) assert.equal(foneSolto(pag(`<p>${x}</p>`)), null, x);
+  for (const x of ['<a href="tel:+554733661234">(47) 3366-1234</a>', '(47) 3366-1234 <a href="https://wa.me/5547999991234">Chamar</a>', '(47) 3366-1234 <button>x</button><script>abre("https://api.whatsapp.com/send")</script>']) assert.equal(foneSolto(pag(x)).solto, false, x);
+  assert.equal(foneSolto(pag("<script>const t = '(47) 3366-1234'</script>")), null);
+});
+test("no ar: servidor lento é pedido de novo antes de acusar", async () => {
+  const ve = async (...tempos) => { const rel = new Relatorio(); let n = 0; const home = { ...resp(pag("oi"), 200, { "content-encoding": "br" }), em: `${base}/`, ms: tempos[0] };
+    await paginaNoAr({ base, casa: home, pega: async (u) => (new URL(u).pathname === "/" ? (n++, { ...resp(pag("oi")), ms: tempos[1] }) : resp("", 404)) }, {}, rel); return [rel.itens.find((i) => i.id === "resposta-lenta"), n]; };
+  assert.deepEqual((await ve(300)).map((x) => x.nivel ?? x), ["ok", 0]);
+  assert.deepEqual((await ve(4000, 200)).map((x) => x.nivel ?? x), ["ok", 1]);
+  const [lento] = await ve(4000, 2500); assert.equal(lento.nivel, "avisa"); assert.equal(lento.detalhe, "2,5 s");
+  assert.equal((await ve(undefined))[0], undefined);
 });
 test("endereço de prévia pode pedir para não ser achado", async () => {
   const rel = new Relatorio(); await paginaNoAr({ base: "https://ze-git-main.vercel.app", casa: { ...resp(pag("oi"), 200, { "x-robots-tag": "noindex" }), em: "https://ze-git-main.vercel.app/" }, pega: sitio({}).pega }, {}, rel);

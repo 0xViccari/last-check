@@ -11,6 +11,7 @@ license: MIT
 ```
 npx github:0xViccari/last-check                      # o projeto, antes de publicar
 npx github:0xViccari/last-check https://o-site.com   # o site da própria pessoa, depois de publicar
+npx github:0xViccari/last-check . https://o-site.com # o projeto e o site no ar, numa rodada só
 npx github:0xViccari/last-check https://github.com/dono/projeto   # uma skill ou repositório pelo link, antes de instalar
 ```
 

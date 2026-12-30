@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.11.1
+- uses: 0xViccari/last-check@v2.12.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -105,7 +105,13 @@ npx github:0xViccari/last-check https://github.com/dono/projeto
 npx github:0xViccari/last-check https://seusite.com
 ```
 
-Tem o código e o site? Teste os dois. Chave no código, pacote com falha e banco aberto só aparecem nos arquivos. Certificado, velocidade e e-mail falso no seu nome, só no ar.
+**Os dois juntos.** Dentro da pasta do projeto, uma rodada só confere o código e o site, e abre o relatório no navegador:
+
+```
+npx github:0xViccari/last-check . https://seusite.com --abrir
+```
+
+Vale a pena: chave no código, pacote com falha e banco aberto só aparecem nos arquivos. Certificado, velocidade e e-mail falso no seu nome, só no ar.
 
 ## Por que dá para confiar
 
@@ -179,7 +185,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.11.1
+  - uses: 0xViccari/last-check@v2.12.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -216,6 +222,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 
 **Trava a publicação**
 
+- **Dado de cliente aberto:** o endereço que a sua página chama entrega CPF, e-mail ou senha guardada a quem não entrou.
 - **Segredos:** 27 tipos de chave nos arquivos e em todo o histórico do git, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
 - **Banco:** tabela do Supabase sem RLS, política que deixa todos gravarem, Firebase em modo de teste.
 - **Injeção:** texto de um estranho escrito dentro de uma consulta ao banco, de um comando ou de um `eval`.
@@ -230,8 +237,8 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 - **Pagamento:** aviso de pagamento sem conferir, preço vindo do navegador.
 - **Lei:** CNPJ e contato à vista, política de privacidade, rastreador sem aviso, desistência em 7 dias, sorteio, link com comissão.
 - **Ser achado:** robots.txt, sitemap, llms.txt, título, descrição, `noindex` esquecido, robô de IA bloqueado sem querer.
-- **Celular, acesso e velocidade:** ajuste à tela, imagem sem descrição, botão sem nome, imagem pesada.
-- **O que afasta cliente:** foto do link que não abre, botão de rede social ou WhatsApp que não leva a você, certificado para vencer.
+- **Celular, acesso e velocidade:** ajuste à tela, imagem sem descrição, botão sem nome, imagem pesada, servidor lento.
+- **O que afasta cliente:** foto do link que não abre, botão de rede social ou WhatsApp que não leva a você, telefone escrito que não abre com um toque, certificado para vencer.
 
 <details><summary>A lista inteira, por tipo de projeto</summary>
 
@@ -250,7 +257,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 | **Código de fora** | Script de endereço que foi tomado (`polyfill.io` e a família dele) e script de um domínio que não existe mais, que qualquer um pode registrar |
 | **GitHub Actions** | Código de estranho rodando com as suas chaves, título de issue ou mensagem de commit virando comando, ação invadida ou com falha conhecida, ação de terceiro que pode mudar sozinha, condição que sempre dá sim, senha escrita, todas as chaves num passo só |
 | **Instalação** | Projeto que baixa e roda algo escondido no `npm install` |
-| **Site no ar** | https, certificado perto de vencer, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco), painel aberto, chave no código que o navegador baixa, links quebrados, endereço inventado que abre, foto do link, SPF e DMARC, subdomínio abandonado |
+| **Site no ar** | https, certificado perto de vencer, cabeçalhos, cookie de login, CORS, arquivos internos que abrem (`.env`, `.git`, cópia do banco), painel aberto, chave no código que o navegador baixa, dado de pessoas num endereço que a página chama, links quebrados, endereço inventado que abre, servidor lento, telefone que não abre com um toque, foto do link, SPF e DMARC, subdomínio abandonado |
 | **Regras do negócio** | Dono do dado, administrador, tentativas de senha, aviso de pagamento, preço, cupom e comissão, arquivo enviado, IA, dados da pessoa |
 
 O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-dono.md).
@@ -262,6 +269,7 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 | Opção | O que faz |
 |---|---|
 | `--ia[=arquivo]` | a lista do que falta, na ordem, para colar na sua IA |
+| `--abrir` | abre o relatório interativo no navegador assim que termina |
 | `--html=arquivo` | relatório interativo, num arquivo só, que abre no celular |
 | `--pdf=arquivo` | o relatório para entregar: capa, resumo, situação por área, risco e correção. Com `--por="Seu nome" --cliente="Nome do cliente"` os dois vão na capa. Usa o Chrome, o Edge ou o Brave que você já tem |
 | `--cartao=arquivo.png`, `--selo` | a imagem para postar e o selo do README e do site: [só quando nada trava](#passou-mostre) |

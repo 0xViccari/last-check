@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.11.1
+- uses: 0xViccari/last-check@v2.12.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -93,7 +93,13 @@ npx github:0xViccari/last-check https://github.com/owner/project
 npx github:0xViccari/last-check https://yoursite.com
 ```
 
-Got both the code and the site? Test both. A key in the code, a vulnerable package and an open database only show in the files. Certificate, speed and fake email in your name, only on the live site.
+**Both at once.** Inside the project folder, a single run checks the code and the site, then opens the report in your browser:
+
+```
+npx github:0xViccari/last-check . https://yoursite.com --open
+```
+
+It is worth it: a key in the code, a vulnerable package and an open database only show in the files. Certificate, speed and fake email in your name, only on the live site.
 
 ## Why you can trust it
 
@@ -167,7 +173,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.11.1
+  - uses: 0xViccari/last-check@v2.12.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -204,6 +210,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 
 **Blocks shipping**
 
+- **Customer data left open:** an address your page calls hands out ID numbers, e-mails or stored passwords to people who never signed in.
 - **Secrets:** 27 kinds of key in your files and in the whole git history, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
 - **Database:** Supabase tables without RLS, policies that let everyone write, Firebase in test mode.
 - **Injection:** outside text written inside a database query, a command or an `eval`.
@@ -218,8 +225,8 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 - **Payments:** unverified payment events, prices coming from the browser.
 - **Law:** who runs the site, privacy policy, trackers with no notice. Brazilian consumer rules apply only to Brazilian sites.
 - **Being found:** robots.txt, sitemap, llms.txt, title, description, a forgotten `noindex`, AI crawlers blocked by accident.
-- **Phone, access and speed:** screen fit, images with no description, buttons with no name, heavy images.
-- **What drives customers away:** a link preview image that does not open, social or WhatsApp buttons that do not lead to you, a certificate about to expire.
+- **Phone, access and speed:** screen fit, images with no description, buttons with no name, heavy images, a slow server.
+- **What drives customers away:** a link preview image that does not open, social or WhatsApp buttons that do not lead to you, a phone number that cannot be tapped, a certificate about to expire.
 
 <details><summary>The full list, by kind of project</summary>
 
@@ -238,7 +245,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | **Outside code** | Scripts from a hijacked address (`polyfill.io` and its family) and from a domain that no longer exists, which anyone could register |
 | **GitHub Actions** | Strangers' code running with your secrets, issue titles or commit messages becoming commands, hijacked actions or ones with a known hole, third-party actions that can change by themselves, conditions that are always true, typed passwords, every key handed to one step |
 | **Install** | A project that downloads and runs something hidden during `npm install` |
-| **Live site** | https, certificate about to expire, headers, login cookie, CORS, internal files that open (`.env`, `.git`, database dumps), open panels, keys in the code browsers download, broken links, made-up addresses that open, link preview image, SPF and DMARC, abandoned subdomains |
+| **Live site** | https, certificate about to expire, headers, login cookie, CORS, internal files that open (`.env`, `.git`, database dumps), open panels, keys in the code browsers download, personal data at an address the page calls, broken links, made-up addresses that open, slow server, phone numbers that cannot be tapped, link preview image, SPF and DMARC, abandoned subdomains |
 | **Business rules** | Data owner, admin, login attempts, payment events, price, coupons, uploads, AI, personal data |
 
 </details>
@@ -248,6 +255,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | Option | What it does |
 |---|---|
 | `--ai[=file]` | the list of what is missing, in order, ready to paste into your AI |
+| `--open` | opens the interactive report in your browser as soon as it finishes |
 | `--html=file` | the interactive report, in one file that opens on a phone |
 | `--pdf=file` | the report to hand over: cover, summary, status by area, risk and fix. Add `--by="Your name" --client="Client name"` to put both on the cover. Uses the Chrome, Edge or Brave you already have |
 | `--card=file.png`, `--badge` | the image to post and the badge for your README and site: [only when nothing blocks](#passed-show-it) |

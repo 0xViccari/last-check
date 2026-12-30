@@ -1,5 +1,16 @@
 # Versões
 
+## 2.12.0
+
+**Site e projeto numa rodada só, e três conferências novas para o que está no ar.**
+
+- **Os dois juntos:** `last-check . https://seusite.com` confere a pasta e o site de uma vez. Com `--abrir`, o relatório abre no navegador assim que termina.
+- **Dado de pessoas aberto.** A conferência abre os endereços que a própria página chama e avisa quando um deles entrega CPF, e-mail de clientes ou senha guardada a quem não entrou. Diz quantos, nunca o valor. Só pedidos simples, até cinco por site.
+- **O servidor responde em até 1 segundo.** Se a primeira resposta demora, a conferência pede de novo e vale o melhor tempo: servidor que estava dormindo não vira aviso.
+- **O telefone abre com um toque.** Número escrito na página, sem link para ligar nem para o WhatsApp, vira aviso. Página sem telefone não é cobrada, e CNPJ, CEP e protocolo não contam como telefone.
+- **Um certo a menos, de propósito.** Projeto só em Kotlin, Java, C#, Swift ou outra linguagem que as regras de injeção não leem recebia "nenhum dado de fora cai num ponto perigoso". Agora diz que não conferiu.
+- Os números escritos no README são cobrados por teste, como a versão já era.
+
 ## 2.11.1
 
 **Três alarmes falsos a menos.**

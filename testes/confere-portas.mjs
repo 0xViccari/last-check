@@ -11,7 +11,7 @@ export const SO_ALI = {
   terminalSemGit: ["sem-git"], // e só ali dá para saber que o projeto não usa git
 };
 /** Lido do endereço: resposta do servidor, certificado, domínio e o que o navegador baixa. */
-export const SO_NO_AR = ["https", "certificado", "hsts", "nosniff", "moldura", "referencia", "csp", "cors", "cookie", "navegador", "og-imagem", "email-falso", "script-sem-dono", "erro-404", "js-pesado", "vazia", "link-quebrado"];
+export const SO_NO_AR = ["https", "certificado", "hsts", "nosniff", "moldura", "referencia", "csp", "cors", "cookie", "navegador", "og-imagem", "email-falso", "script-sem-dono", "erro-404", "js-pesado", "resposta-lenta", "fone-solto", "dado-aberto", "vazia", "link-quebrado"];
 /** Lido dos arquivos: código, chaves e banco, que o visitante não recebe. */
 export const SO_NOS_ARQUIVOS = ["segredo-arquivos", "env-no-git", "gitignore", "nome-publico", "arquivo-de-chave", "tls", "codigo", "injecao", "imagem-pesada", "aparencia:fontes", "lgpd:dado"];
 export const TOTAL = CODIGO.length * 2 + SITES.length + 1;
