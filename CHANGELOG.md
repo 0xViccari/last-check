@@ -1,5 +1,13 @@
 # Versões
 
+## 2.18.0
+
+**O script que a sua hospedagem põe na página.**
+
+- **Pede a página como um navegador.** Algumas hospedagens só acrescentam o script delas quando o pedido vem de um navegador. O teste agora se apresenta assim e enxerga o que a pessoa recebe.
+- **Script barrado pela própria política.** Quando a página pede um script de fora que a CSP dela não autoriza, vira aviso com o endereço. Costuma ser o contador automático da hospedagem, ou um script seu que não roda para ninguém.
+- **Menos alarme falso.** `GTM-XXXXXXX` de exemplo não conta como rastreador.
+
 ## 2.17.0
 
 **De 27 para 55 tipos de chave.**
