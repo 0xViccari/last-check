@@ -67,6 +67,15 @@ test("arquivo de infra com segredo trava; painel aberto avisa", async () => {
   assert.match(r.item("exposicao").detalhe, /server-status/);
 });
 
+test("as anotações do próprio Last Check no ar são avisadas; outro arquivo de mesmo nome, não", async () => {
+  const com = (corpo, tipo = "application/json") => no({ "/": () => [200, BONS, ""], "/security-test.json": () => [200, { "content-type": tipo }, corpo] });
+  const r = await com('{"nome":"loja","provas":{"dono":{"arquivo":"testes/dono.test.js","trecho":"B não abre o pedido de A"}}}');
+  assert.equal(r.nivel("exposicao"), "avisa");
+  assert.match(r.item("exposicao").detalhe, /security-test\.json/);
+  assert.equal((await com("<!doctype html><title>Loja</title>", "text/html")).nivel("exposicao"), "ok", "página única responde 200 em tudo");
+  assert.equal((await com('{"resultado":"ok"}')).nivel("exposicao"), "ok");
+});
+
 test("arquivo enorme ou feito para travar não prende a conferência", async () => {
   const ruins = [`on: push\n${"- uses: ".repeat(20000)}`, "if: ${{".repeat(20000), `on: push\njobs:\n${"  - if: ${{ a }}\n".repeat(20000)}`, `run: ${"${{ github.event.x == ".repeat(10000)}`, `      - run: |\n${"          echo a   b   c\n".repeat(20000)}`, `${" ".repeat(50000)}run:`, "create table ".repeat(20000), "-----BEGIN PRIVATE KEY-----".repeat(5000), "postgres://" + "a".repeat(100000), "eyJ".repeat(50000), "//".repeat(80000), "/*".repeat(60000), "<!--".repeat(40000), "allow read ".repeat(20000), '"permissions": ['.repeat(5000) + '"manifest_version"', "sk-" + "a-".repeat(50000), "create policy a on b for all using ".repeat(4000)];
   const nomes = [".github/workflows/a.yml", "supabase/migrations/1.sql", "a.js", "AndroidManifest.xml", "firestore.rules", "manifest.json", "Dockerfile", "a.py", "package.json", "docker-compose.yml", "Info.plist", "pubspec.yaml", "settings.py"];
