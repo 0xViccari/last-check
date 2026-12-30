@@ -18,6 +18,14 @@ test("o README não depende de serviço de fora para os selos, e toda imagem del
   }
 });
 
+test("os números escritos no README são os do código", async () => {
+  const { TOTAL } = await import("./confere-portas.mjs"), { PADROES } = await import("../lib/segredos.mjs");
+  for (const [f, cenarios, chaves] of [["README.md", /a cada mudança: (\d+)/, /\*\*Segredos:\*\* (\d+) tipos/], ["README.en.md", /on every change: (\d+)/, /(\d+) (?:types|kinds) of key/]]) {
+    assert.equal(Number(cenarios.exec(le(f))?.[1]), TOTAL, `${f}: cenários`); assert.equal(Number(chaves.exec(le(f))?.[1]), PADROES.length, `${f}: tipos de chave`);
+  }
+  assert.match(le("CHANGELOG.md"), new RegExp(`^# Versões\\n\\n## ${version.replaceAll(".", "\\.")}\\n`), "a primeira versão do CHANGELOG é a de agora");
+});
+
 test("o motor pronto para o navegador é o desta versão", () => {
   const feito = fs.readFileSync(new URL("../web/pronto/security-test.web.js", import.meta.url), "utf8").slice(0, 200);
   assert.ok(feito.includes(`Last Check ${version} `), "rode node web/monta.mjs antes de lançar");

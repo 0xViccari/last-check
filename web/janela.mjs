@@ -2,7 +2,8 @@
 // que só aceita endereço público, não guarda nada e devolve a resposta crua. A conferência é a mesma do terminal e roda neste aparelho.
 //
 // Pedido:   POST { "abrir": [{ "u": "https://…", "o": true }] }   até 20 endereços por vez; `o` pede com uma origem estranha, para ver o CORS
-// Resposta: para cada endereço, [4 bytes: tamanho][JSON: { s, h: [[nome, valor]] }][4 bytes: tamanho][corpo]. Imagem vem sem corpo.
+// Resposta: para cada endereço, [4 bytes: tamanho][JSON: { s, h: [[nome, valor]], ms }][4 bytes: tamanho][corpo]. Imagem vem sem corpo.
+//           `ms` é o tempo até o site começar a responder. Sem ele, a conferência de velocidade não aparece.
 import { daResposta } from "../lib/site.mjs";
 import { Recusa } from "./entrada.mjs";
 
@@ -29,11 +30,11 @@ export function desembrulha(buf) {
     return x;
   };
   while (p < v.byteLength) {
-    const { s, h } = JSON.parse(letras.decode(pega())), corpo = pega(), cab = new Headers();
+    const { s, h, ms } = JSON.parse(letras.decode(pega())), corpo = pega(), cab = new Headers();
     for (const [k, x] of h) try { cab.append(k, x); } catch { /* cabeçalho torto do site */ }
     let texto; const nome = /charset=["']?([\w-]+)/i.exec(cab.get("content-type") ?? "")?.[1];
     try { texto = new TextDecoder(nome || "utf-8").decode(corpo); } catch { texto = letras.decode(corpo); }
-    saida.push(daResposta(s, cab, texto));
+    saida.push({ ...daResposta(s, cab, texto), ms });
   }
   return saida;
 }

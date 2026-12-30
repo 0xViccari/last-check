@@ -5,6 +5,8 @@
  *   npx github:0xViccari/last-check                     confere o projeto desta pasta
  *   npx github:0xViccari/last-check https://seusite.com  confere um site no ar
  *   npx github:0xViccari/last-check https://github.com/dono/projeto   confere um repositório pelo link (baixa, lê e apaga; nunca executa)
+ *   npx github:0xViccari/last-check . https://seusite.com  confere os dois juntos: o projeto desta pasta e o site no ar
+ *   npx github:0xViccari/last-check --abrir              o mesmo, e abre o relatório no navegador
  *   npx github:0xViccari/last-check exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
  *   npx github:0xViccari/last-check iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
@@ -20,6 +22,7 @@
  * Sai com 1 quando algo trava a publicação.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { limpo, opcoes, Projeto, Relatorio, t } from "./lib/base.mjs";
 import { aplica, BASE, doDestino, encolhe, escreve, junta, le, menor, quantas, semOlhar } from "./lib/antigas.mjs";
@@ -33,7 +36,7 @@ import { compara, confereMapa, entradas, guarda, MAPA, NOME } from "./lib/mapa.m
 import { ProjetoMemoria } from "./lib/memoria.mjs";
 import { acao, golpe, ofereceIa, paraIa, prioridades, relatorioHtml, veredito } from "./lib/relatorio-html.mjs";
 import { cartao, podeMostrar, seloReadme, seloSite } from "./lib/cartao.mjs";
-import { emPdf, emPng } from "./lib/papel.mjs";
+import { abreNoNavegador, emPdf, emPng } from "./lib/papel.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
@@ -52,7 +55,8 @@ if (tem("versao", "version")) fim(VERSAO, 0);
 if (estranha) fim(t(`Não conheço ${estranha.nome}.${estranha.perto ? ` Você quis dizer --${estranha.perto}?` : ""} Ajuda: --ajuda`, `Unknown option ${estranha.nome}.${estranha.perto ? ` Did you mean --${estranha.perto}?` : ""} Help: --help`), 2);
 const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filter((a) => /^https?:\/\//.test(a)), ordem = soltos.find((a) => ["iniciar", "init", "exemplo", "demo"].includes(a));
 const ehPasta = (a) => { try { return fs.statSync(a).isDirectory(); } catch { return false; } };
-const pastaSolta = !enderecos.length && !ordem && !valor("pasta", "dir") ? soltos.find(ehPasta) : undefined;
+// Pasta e endereço juntos: confere os dois numa rodada só.
+const pastaSolta = !enderecos.some(doRepositorio) && !ordem && !valor("pasta", "dir") ? soltos.find(ehPasta) : undefined;
 const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem && a !== pastaSolta);
 if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://, e pasta precisa existir. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://, and a folder has to exist. Help: --help`), 2);
 
@@ -91,6 +95,8 @@ const deles = repo ? doProprioProjeto(fs.existsSync(path.join(raiz, "security-te
 let cfg = exemplo ? exemplo.cfg : repo ? { ...deles.cfg, nome: repo.nome } : {}; // repositório baixado não se absolve: o que ele manda ignorar conta, e a pessoa fica sabendo
 if (!repo && !exemplo && fs.existsSync(arqCfg)) try { cfg = emPortugues(JSON.parse(fs.readFileSync(arqCfg, "utf8"))); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
 
+const dosDois = pastaSolta !== undefined && enderecos.length > 0;
+if (dosDois) { cfg = { ...cfg, site: [...enderecos] }; enderecos.length = 0; }
 const cor = process.stdout.isTTY && !process.env.NO_COLOR, tinta = (c, s) => (cor ? `\u001b[${c}m${s}\u001b[0m` : s), diz = (s) => console.log(s), rel = new Relatorio();
 const soSite = (!repo && enderecos.length > 0) || tem("so=site", "only=site"), nome = cfg.nome || (soSite && enderecos[0] ? new URL(enderecos[0]).host : path.basename(raiz)), deFora = soSite || !!repo;
 
@@ -221,6 +227,11 @@ if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
   fs.writeFileSync(arq, relatorio());
   diz(tinta("2", t(`Relatório em ${arq}. Abra no navegador. Para imprimir ou mandar: --pdf.`, `Report at ${arq}. Open it in your browser. To print or send it: --pdf.`)));
+}
+if (tem("abrir", "open")) {
+  let arq = valor("html", "relatorio", "report") && path.resolve(valor("html", "relatorio", "report"));
+  if (!arq) { arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "last-check-")), "relatorio.html"); fs.writeFileSync(arq, relatorio()); }
+  diz(tinta(abreNoNavegador(arq) ? "2" : "33", t(`Relatório: ${arq}`, `Report: ${arq}`)));
 }
 if (valor("pdf")) {
   const arq = path.resolve(valor("pdf")), html = relatorio();
