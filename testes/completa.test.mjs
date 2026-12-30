@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { iaBloqueada } from "../lib/achavel.mjs";
-import { opcoes, Relatorio } from "../lib/base.mjs";
+import { comAspas, opcoes, Relatorio } from "../lib/base.mjs";
 import { codigo } from "../lib/codigo.mjs";
 import { dominio, dominioDe } from "../lib/dominio.mjs";
 import { cnpjValido, leis, parcelaSemTotal, temCnpj, temEndereco } from "../lib/leis.mjs";
@@ -204,4 +204,12 @@ test("na pasta: chave de IA com nome público trava; terminal resume o que está
     const r = p.roda("--tudo"), curto = p.roda("--ia");
     assert.equal(r.nivel("nome-publico"), "trava"); assert.ok(r.texto.length > curto.texto.split("Corrija no projeto")[0].length); assert.match(curto.texto, /conferidos e certos/); assert.match(curto.texto, /Corrija no projeto/);
   } finally { p.fim(); }
+});
+test("no ar: página compactada, sem aspas, é lida como o navegador lê", async () => {
+  assert.equal(comAspas('<meta name=viewport content="width=device-width,initial-scale=1"><a href=/a?b=c class=x>'), '<meta name="viewport" content="width=device-width,initial-scale=1"><a href="/a?b=c" class="x">');
+  for (const igual of ['<p title="a b=c d">', "<p title='a b=c'>", '<script>x = "<a href=\\"y\\">"</script>', "<input disabled>", "1 < a b=2"]) assert.equal(comAspas(igual), igual);
+  const { site } = await import("../lib/site.mjs"), rel = new Relatorio(), html = `<!doctype html><html lang=pt-BR><head><meta name=viewport content="width=device-width"><link rel=icon href=/i.svg><link rel=canonical href=https://ze.com.br/><title>Padaria do Zé em Itapema</title><meta name=description content="Pão quente toda manhã, no centro de Itapema."></head><body><h1>Padaria do Zé</h1>${"<p>Pão quente toda manhã.</p>".repeat(20)}</body></html>`;
+  const vazio = async () => [];
+  await site("https://ze.com.br/", {}, rel, { estranho: true, certificado: async () => null, dns: { resolveTxt: vazio, resolveMx: vazio, resolveNs: vazio }, confirma: vazio, abrir: async (u) => (new URL(u).pathname === "/" ? { s: 200, h: new Headers({ "content-type": "text/html" }), t: html } : { s: 404, h: new Headers(), t: "" }) });
+  for (const id of ["aparencia:viewport", "aparencia:favicon", "titulo", "h1lang", "canonical"]) assert.equal(nivel(rel.itens, id), "ok", id);
 });
