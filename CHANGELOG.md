@@ -1,5 +1,9 @@
 # Versões
 
+## 2.16.1
+
+- **Recado interno contado como conversa.** "O dono perguntou", "definição do dono, 2025-03-10", "10/03: saiu, reprovado pelo dono" e uma fala entre aspas atribuída ao cliente agora viram aviso. "Dono do álbum", "saldo do dono" e afins seguem de fora.
+
 ## 2.16.0
 
 **Dado seu que ia junto com o código.**
