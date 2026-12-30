@@ -74,7 +74,7 @@ test("página enorme ou feita para travar não prende a conferência", async () 
 
 /** Site de mentira só com respostas prontas: confere a parte do ar sem sair para a internet. */
 const resp = (t = "", s = 200, h = {}) => ({ s, t, h: new Headers({ "content-type": "text/html", ...h }) });
-const sitio = (rotas) => { const pedidos = []; return { pedidos, pega: async (u) => { pedidos.push(u); return rotas[new URL(u).pathname] ?? resp("", 404); } }; };
+const sitio = (rotas) => { const pedidos = []; return { pedidos, pega: async (u) => { pedidos.push(u); return rotas[new URL(u).pathname] ?? resp('<a href="/">Voltar ao início</a>', 404); } }; };
 const base = "https://ze.com.br";
 test("no ar: link que não abre, imagem pesada e página sem compressão", async () => {
   const home = pag(`<a href="/precos">Preços</a><a href="/sumiu">Some</a><a href="/sair">x</a><a href="https://outro.com/">fora</a><img alt="" src="/g.png">${"texto ".repeat(3000)}`);

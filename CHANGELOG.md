@@ -1,5 +1,13 @@
 # Versões
 
+## 2.13.0
+
+**A página de erro e o título de cada página entram na conferência.**
+
+- **Página de erro com caminho de volta.** Além de responder 404, ela agora precisa ter um link do próprio site ou uma busca. A tela padrão do servidor vira aviso.
+- **Cada página com o seu título.** Antes, no site no ar, só a home era lida. Agora a conferência lê também as páginas que ela liga (até 15) e avisa quando o título se repete, falta, ou falta a descrição. Na pasta, avisa do título repetido.
+- **O que só se vê usando a tela** ganhou uma lista curta em `docs/perguntas-ao-dono.md`: botão principal, aviso de carregando, erro de formulário, confirmação e celular estreito. A skill manda a IA conferir se ela tiver navegador.
+
 ## 2.12.2
 
 **As anotações da própria conferência não vão para o ar.**
