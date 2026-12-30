@@ -64,3 +64,9 @@ test("foto do cartão: medida lida dos bytes e régua do WhatsApp", () => {
   assert.equal(medida(new Uint8Array(10)), null); assert.equal(medida(new Uint8Array(40)), null, "o que não se lê não se julga");
   assert.equal(fotoServe([1200, 630], 200_000), ""); assert.match(fotoServe([200, 200], 9), /300/); assert.match(fotoServe([1600, 300], 9), /comprida/); assert.match(fotoServe([1200, 630], 700_000), /700 KB/);
 });
+
+test("item que só aponta para o outro não é cobrado; sozinho na página, ou sem @id, é", () => {
+  const ld = (o) => `<html><script type="application/ld+json">${JSON.stringify(o)}</script></html>`, hotel = { "@type": "Hotel", "@id": "https://ze.com.br/#hotel", name: "Hotel do Zé", url: "https://ze.com.br/" };
+  assert.equal(fichaIncompleta(ld({ "@type": "HotelRoom", name: "Duplo", containedInPlace: hotel })), "");
+  for (const o of [hotel, { "@graph": [hotel] }, { "@type": "HotelRoom", name: "Duplo", containedInPlace: { ...hotel, "@id": undefined } }]) assert.match(fichaIncompleta(ld(o)), /Hotel sem address/);
+});
