@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.13.0
+- uses: 0xViccari/last-check@v2.14.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -106,7 +106,7 @@ It is worth it: a key in the code, a vulnerable package and an open database onl
 | What I decided | Why |
 |---|---|
 | **Zero dependencies** | A security tool must not bring one more way in. |
-| **Same answer from every entrance** | Link, zip, folder and terminal go through the same scenarios on every change: 113, counting the live-site ones. |
+| **Same answer from every entrance** | Link, zip, folder and terminal go through the same scenarios on every change: 114, counting the live-site ones. |
 | **A stranger's project cannot forgive itself** | It can mark its own flaw as a false alarm. Here it still counts. |
 | **"Could not check" is shown** | Silence is not approval. |
 | **A false alarm is a bug** | When one showed up on my own site, the fix shipped in the next version. |
@@ -173,7 +173,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.13.0
+  - uses: 0xViccari/last-check@v2.14.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -257,7 +257,9 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 | `--ai[=file]` | the list of what is missing, in order, ready to paste into your AI |
 | `--open` | opens the interactive report in your browser as soon as it finishes |
 | `--html=file` | the interactive report, in one file that opens on a phone |
-| `--pdf=file` | the report to hand over: cover, summary, status by area, risk and fix. Add `--by="Your name" --client="Client name"` to put both on the cover. Uses the Chrome, Edge or Brave you already have |
+| `--screen` | opens the site in Chrome at five widths and measures: sideways scroll, cut text, small buttons, squashed images, layout jumps and trackers before consent. `--screen=folder` keeps the screenshots |
+| `--clean` | shows what AI left behind in the code and is safe to remove; add `--apply` to remove it |
+| `--pdf=file` | the report to hand over: cover, summary, status by area, risk and fix. It ends with the request ready to paste into your AI. Add `--by="Your name" --client="Client name"` to put both on the cover and get the client version: only the flaws and what they can cause. `--with-fixes` brings the fixes back; `--findings-only` drops them in any case. Uses the Chrome, Edge or Brave you already have |
 | `--card=file.png`, `--badge` | the image to post and the badge for your README and site: [only when nothing blocks](#passed-show-it) |
 | `--handover` | the [sheet for your client](#handing-over-to-a-client): only comes out with no serious finding open |
 | `--only=security` | leaves out search, law and appearance |

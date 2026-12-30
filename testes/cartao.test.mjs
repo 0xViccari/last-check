@@ -99,3 +99,15 @@ test("o pedido para a IA manda confirmar antes de mexer e testar pelo mesmo cami
   assert.match(site, /confirme que a falha existe/); assert.match(site, /viccari\.com\.br\/last-check/); assert.doesNotMatch(site, /npx/);
   assert.match(projeto, /npx github:0xViccari\/last-check/); assert.match(projeto, /^## 1\. "Link quebrado" \(atenção\)$/m);
 });
+
+test("PDF em duas versões: a de corrigir leva o conserto e o pedido para a IA; a do cliente, só a falha e o que ela causa", async () => {
+  const { relatorioHtml } = await import("../lib/relatorio-html.mjs");
+  const itens = [{ grupo: "Banco", id: "x", item: "Tabela aberta", nivel: "trava", detalhe: "clientes", risco: "Qualquer um lê seus clientes.", conserto: "Ligue a RLS." }], base = { nome: "loja", itens, trava: 1, avisa: 0, ok: 0 };
+  const papel = (h) => h.slice(h.indexOf('<div class="papel">'));
+  const meu = relatorioHtml(base), dele = relatorioHtml({ ...base, cliente: "Padaria Sol" });
+  assert.match(papel(meu), /Ligue a RLS\./); assert.match(papel(meu), /Pedido para a sua IA/); assert.match(papel(meu), /Corrija no projeto &quot;loja&quot;/);
+  assert.match(papel(dele), /Tabela aberta/); assert.match(papel(dele), /O que pode causar/); assert.match(papel(dele), /Qualquer um lê seus clientes/);
+  assert.doesNotMatch(dele, /Ligue a RLS|Corrija no projeto|id="ia"/, "nem na folha nem na tela: o arquivo também vai para o cliente");
+  assert.match(relatorioHtml({ ...base, cliente: "Padaria Sol", soFalhas: false }), /Ligue a RLS/, "quem quiser entrega com o conserto");
+  assert.doesNotMatch(relatorioHtml({ ...base, soFalhas: true }), /Ligue a RLS/);
+});

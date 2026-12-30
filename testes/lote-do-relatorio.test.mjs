@@ -148,12 +148,14 @@ test("página de erro: a tela padrão avisa; com link, busca ou montada no naveg
   assert.equal((await noAr(pag, { "*": [200, pag] })).nivel("erro-404-saida"), undefined, "quem responde 200 já é avisado no outro item");
 });
 test("título de cada página: repetido, sem título ou sem descrição avisam; página certa, de lei, escondida e cópia declarada não", async () => {
-  const p = (titulo, resto = "") => `<html><head>${titulo ? `<title>${titulo}</title>` : ""}<meta name="description" content="Uma descrição com tamanho de verdade">${resto}</head><body>x</body></html>`;
+  const p = (titulo, resto = "") => `<html><head>${titulo ? `<title>${titulo}</title>` : ""}<meta name="description" content="Uma descrição com tamanho de verdade, a de ${titulo}">${resto}</head><body>x</body></html>`;
   const casa = p("Loja", "").replace("<body>", '<body><a href="/a">a</a><a href="/b">b</a>'), com = (a, b) => noAr(casa, { "/a": [200, a], "/b": [200, b] });
   assert.equal((await com(p("Camisas"), p("Calças"))).nivel("titulo-paginas"), "ok");
   const rep = await com(p("Loja"), p("Calças")); temNome(rep, "titulo-paginas"); assert.match(rep.item("titulo-paginas").detalhe, /\/a título repetido/);
   assert.match((await com(p(""), p("Calças"))).item("titulo-paginas").detalhe, /\/a sem título/);
   assert.match((await com("<html><title>Camisas</title></html>", p("Calças"))).item("titulo-paginas").detalhe, /\/a sem descrição/);
+  assert.match((await com(p("Camisas").replace("a de Camisas", "a de Calças"), p("Calças"))).item("titulo-paginas").detalhe, /\/a descrição repetida/);
+  assert.match((await com(p("Página 1"), p("Calças"))).item("titulo-paginas").detalhe, /título que não diz nada/);
   assert.equal((await com(p("Loja", '<meta name="robots" content="noindex">'), p("Calças"))).nivel("titulo-paginas"), "ok");
   assert.equal((await com(p("Loja", '<link rel="canonical" href="https://www.loja.com.br/">'), p("Calças"))).nivel("titulo-paginas"), "ok");
   assert.equal((await com('<html><title>Loja</title><div id="root"></div><script type="module" src="/x.js"></script></html>', p("Calças"))).nivel("titulo-paginas"), "ok");
