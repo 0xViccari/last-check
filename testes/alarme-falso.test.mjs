@@ -215,3 +215,16 @@ test("trava ligada num laço com os nomes escritos vale para cada nome da lista,
   assert.notEqual((await rls(`${laco(["pedidos", "itens", "avisos"])}alter table itens disable row level security;`)).nivel, "ok");
   assert.equal((await rls("")).nivel, "trava");
 });
+
+test("tela que o robots.txt fecha não deve descrição a ninguém; a aberta deve", async () => {
+  const nua = "<html lang=\"pt\"><head><title>Tela</title></head><body><h1>Tela</h1></body></html>", boa = nua.replace("</title>", "</title><meta name=\"description\" content=\"Uma página com descrição de verdade para a busca.\">");
+  const titulo = async (robots, x) => (await olha({ "robots.txt": robots, "index.html": boa, ...x })).de("titulo");
+  const logado = "User-agent: *\nAllow: /calculadora\nAllow: /$\nDisallow: /\n";
+  assert.equal((await titulo(logado, { "modulos/perfil.html": nua })).nivel, "ok");
+  assert.match((await titulo(logado, { "modulos/perfil.html": nua, "calculadora.html": nua })).detalhe, /calculadora/);
+  assert.match((await titulo("User-agent: *\nDisallow: /admin\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
+  assert.match((await titulo("User-agent: RoboRuim\nDisallow: /\n\nUser-agent: *\nAllow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/, "regra de outro robô não vale");
+  assert.equal((await titulo("User-agent: *\nDisallow: /*/perfil\n", { "modulos/perfil.html": nua })).nivel, "ok");
+  // Site inteiro fechado é descuido, não área logada: continua cobrado.
+  assert.match((await titulo("User-agent: *\nDisallow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
+});
