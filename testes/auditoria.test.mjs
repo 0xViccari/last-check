@@ -24,6 +24,13 @@ test("chave OpenSSH, que sempre traz uma fila de A, é vista no arquivo; chave d
   com({ "id.txt": pem("", "A".repeat(64)) }, (p) => assert.equal(p.roda("--sem-historico").nivel("segredo-arquivos"), "ok"));
 });
 
+test("no histórico, valor em sequência é enfeite; chave com um pedaço em sequência no fim continua travando", () => {
+  const pre = ["sk", "live", ""].join("_"), escada = "aabbccddeeffgghhiijjkkll";
+  for (const [valor, quer] of [[escada, "ok"], [`q7Zp2LxV9mKd${escada}`, "trava"], [`${escada}q7Zp2LxV9mKd`, "trava"]]) com({ "a.js": `const x = "${pre}${valor}";\n` }, (p) => {
+    p.git("rm", "-q", "a.js"); p.git("commit", "-q", "-m", "tira"); assert.equal(p.roda().nivel("segredo-historico"), quer, valor);
+  });
+});
+
 test("histórico tem limite de tempo e diz que parou", async () => {
   const p = projeto({ "a.txt": "oi" });
   try { assert.equal((await historico(p.raiz, 0)).demorou, true); assert.equal((await historico(p.raiz)).demorou, false); } finally { p.fim(); }

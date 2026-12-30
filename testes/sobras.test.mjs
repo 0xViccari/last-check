@@ -73,6 +73,11 @@ test("comentários: acha os de verdade e a linha certa", () => {
   assert.deepEqual(comentarios('const a = "// não"; // sim\n/* dois\n */\nconst r = /[/*]/; // três', "a.js").map((c) => [c.linha, c.texto.trim(), c.sozinho]), [[1, "sim", false], [2, "dois", true], [4, "três", false]]);
   assert.deepEqual(comentarios("// um\n// dois\n\nx();\n  // três", "a.js").map((c) => [c.linha, c.texto]), [[1, " um\n dois"], [5, " três"]]);
 });
+test("frase que continua da linha de cima não é assinatura da IA; a assinatura na segunda linha continua sendo", () => {
+  assert.deepEqual(tipos("// O prompt usa só a versão medida (o texto\n// gerado pela IA a partir da página não entra).\nconst a = 1;", "a.js"), []);
+  assert.deepEqual(tipos("// Cartão do produto.\n// Gerado pela IA\nconst a = 1;", "a.js"), ["sobra-ia"]);
+  assert.deepEqual(tipos("// Cartão do produto\n// Gerado pela IA\nconst a = 1;", "a.js"), ["sobra-ia"]);
+});
 test("limpar tira só o que é seguro, e o resto fica igual", () => {
   const s = "// Gerado por IA\nfunction a(total) {\n  console.log('x', total);\n  // Retorna o total\n  return total; // porque sim\n}\nif (b)\n  console.log(b);\nconsole.log(envia());\n// TODO: x\n";
   const { texto, linhas } = limpaSobras(s, "public/a.js");
