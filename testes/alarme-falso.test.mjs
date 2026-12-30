@@ -132,6 +132,24 @@ test("testar-x.py é teste; a rota com esse nome dentro de api continua conferid
   assert.equal((await olha({ "api/testar-rede.py": mau })).tem(/^inj:/), true);
 });
 
+test("arquivo gerado por código no nome dele conta: llms.txt.ts, robots.txt.ts e sitemap.xml.ts do Astro", async () => {
+  const pagina = "<!doctype html><html lang=\"pt-BR\"><head><title>Casa de massas do centro</title></head><body><h1>Massas</h1></body></html>", so = async (mais) => olha({ "src/pages/index.astro": "<h1>Massas</h1>", "public/index.html": pagina, ...mais });
+  const com = await so({ "src/pages/llms.txt.ts": "export const GET = () => new Response('# Casa')", "src/pages/robots.txt.ts": "export const GET = () => new Response('')", "src/pages/sitemap.xml.ts": "export const GET = () => new Response('')" }), sem = await so({ "src/pages/llms.ts": "export const x = 1" });
+  for (const id of ["llms", "robots", "sitemap"]) { assert.equal(com.de(id).nivel, "ok", id); assert.equal(sem.de(id).nivel, "avisa", id); }
+});
+
+test("página que só desvia na hora não é cobrada por se ajustar ao celular; a que demora é", async () => {
+  const boa = "<!doctype html><html lang=\"pt-BR\"><head><meta name=\"viewport\" content=\"width=device-width\"><title>Casa de massas</title></head><body><h1>Massas</h1></body></html>", desvia = (s) => `<!doctype html><html lang="pt-BR"><head><title>Mudou de lugar</title><meta http-equiv="refresh" content="${s}; url=/nova.html"></head><body></body></html>`;
+  assert.equal((await olha({ "index.html": boa, "velha.html": desvia(0) })).de("aparencia:viewport").nivel, "ok");
+  assert.equal((await olha({ "index.html": boa, "velha.html": desvia(8) })).de("aparencia:viewport").nivel, "avisa");
+});
+
+test("busca e escolha de datas não coletam dado de ninguém; pedir nome, recado ou e-mail coleta", async () => {
+  const com = async (form) => (await olha({ "index.html": `<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width"><title>Pousada da praia</title></head><body><h1>Pousada</h1>${form}</body></html>` })).tem(/^legal:termos$/);
+  for (const f of ['<form role="search"><input type="search" name="q"></form>', '<form action="https://reservas.exemplo.com/" method="get"></form>', '<form><input type="date" name="entrada"><input type="number" name="adultos"><select name="quarto"></select></form>', '<form data-pergunta><input type="text" name="q" maxlength="200"></form><form method="get"><input type="date" name="d"></form>']) assert.equal(await com(f), false, f);
+  for (const f of ['<form><input name="nome"></form>', '<form><textarea name="recado"></textarea></form>', '<form><input type="search" name="q"></form><form><input type="email" name="e"></form>', '<form><input type="text" name="cpf"></form>', "<form></form>", '<form method="get"><input name="telefone"></form>', '<form method="get"><input type="search" name="q"></form><form><input name="nome">']) assert.equal(await com(f), true, f);
+});
+
 test("modelo de e-mail não é página do site; a página ao lado continua cobrada", async () => {
   const carta = "<html><body><p>Confirme sua conta</p></body></html>";
   assert.equal((await olha({ "supabase/templates/confirmation.html": carta, "emails/senha.html": carta })).tem(/^(?:titulo|og|h1lang|aparencia:viewport)$/), false);
