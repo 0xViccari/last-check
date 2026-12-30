@@ -1,4 +1,3 @@
-// Alarmes falsos vistos ao passar a ferramenta em projetos públicos conhecidos. Cada um vem com o par que ainda tem de ser pego.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -88,7 +87,6 @@ test("a chave de exemplo da documentação do Standard Webhooks não é segredo;
   assert.equal((await olha(usa("Qz7LmP2xV9kT" + "4bNc8RsWy3HfJd6GuE1a"))).de("segredo-arquivos").nivel, "trava");
 });
 
-// Aula, documentação e demonstração: o código errado está escrito num texto, que ninguém roda.
 const ERRADO = "export async function GET(req) {\n  const r = await db.query(`select * from pedidos where nome = '${req.query.nome}'`);\n  return Response.json(r);\n}\n";
 const emModelo = (c) => `\`${c.replace(/[\\`]/g, "\\$&").replace(/\$\{/g, "\\${")}\``;
 const SQL = /^inj:/;
@@ -124,7 +122,6 @@ test("consulta em várias linhas com o pedido dentro trava; convertida, com par�
     assert.equal((await consulta(miolo, antes)).tem(SQL), false, miolo);
 });
 
-// Vistos em 29/12/2026, ao passar a ferramenta nos projetos do próprio autor.
 test("testar-x.py é teste; a rota com esse nome dentro de api continua conferida", async () => {
   const mau = "import os\nfrom flask import request\ndef roda():\n    return eval(request.args['q'])\n";
   assert.equal((await olha({ "ferramentas/testar-rede.py": mau })).tem(/^inj:/), false);
@@ -178,7 +175,7 @@ test("projeto de uso interno responde só pela segurança; o de estranho não se
   assert.equal(outro.cfg.interno, undefined); assert.equal(outro.perdoados, 1);
   const meu = await roda(dono.cfg), dele = await roda(outro.cfg);
   assert.equal(meu.some((i) => /^(?:sitemap|og|titulo|aparencia:|legal:)/.test(i.id)), false);
-  assert.equal(meu.find((i) => i.id === "segredo-arquivos").nivel, "trava"); // segurança nunca sai
+  assert.equal(meu.find((i) => i.id === "segredo-arquivos").nivel, "trava");
   assert.equal(meu.find((i) => i.id === "interno-do-dono").detalhe, "painel da equipe, atrás de login");
   assert.equal(dele.some((i) => i.id === "sitemap"), true);
 });
@@ -198,7 +195,6 @@ test("nome de arquivo conferido por expressão fechada não sai da pasta; a frou
   for (const re of ["/^[a-z0-9.\\/-]+\\.md$/", "/^.+\\.md$/", "/[a-z0-9-]+\\.md/", "/^[^x]+$/", "/^[\\w.]+$/", "/^\\S+$/"]) assert.equal(await acusa(rota(re)), true, re);
   assert.equal(await acusa(rota("/^[a-z0-9-]+\\.md$/", "nomeOk(req.params.nome);")), true, "conferir e não barrar não vale");
   assert.equal(await acusa(rota("/^[a-z0-9-]+\\.md$/", "if (!nomeOk(req.params.outro)) return;")), true, "conferiu outro campo");
-  // A rota de cima conferiu; a de baixo, não.
   const duas = rota("/^[a-z0-9-]+\\.md$/"); duas["server.js"] += "app.get('/b/:nome', (req, res) => {\n  res.send(fs.readFileSync(path.join(DIR, req.params.nome), 'utf8'));\n});\n";
   assert.equal((await olha(duas)).tem(ARQ), true);
 });
@@ -243,7 +239,6 @@ test("tela que o robots.txt fecha não deve descrição a ninguém; a aberta dev
   assert.match((await titulo("User-agent: *\nDisallow: /admin\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
   assert.match((await titulo("User-agent: RoboRuim\nDisallow: /\n\nUser-agent: *\nAllow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/, "regra de outro robô não vale");
   assert.equal((await titulo("User-agent: *\nDisallow: /*/perfil\n", { "modulos/perfil.html": nua })).nivel, "ok");
-  // Site inteiro fechado é descuido, não área logada: continua cobrado.
   assert.match((await titulo("User-agent: *\nDisallow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
 });
 
@@ -258,7 +253,6 @@ test("projeto que já escreveu o motivo: o ponto conta, e quem conserta fica sab
   const b = itens(); lembraMotivo(b, meu.motivos); assert.deepEqual(b, itens());
 });
 
-// Relatados em 30/12/2026 por quem passou um programa Express de uso próprio pela conferência. Cada um: o caso certo cala, e o errado ao lado continua acusado.
 const relato = async (arquivos, cfg = {}) => { const { confere } = await import("../lib/confere.mjs"), { ProjetoMemoria } = await import("../lib/memoria.mjs"), { Relatorio } = await import("../lib/base.mjs"), rel = new Relatorio(); await confere(new ProjetoMemoria(arquivos), cfg, rel, { semRede: true }); return (id) => rel.itens.find((i) => i.id === id && i.nivel !== "ok") ?? rel.itens.find((i) => i.id === id); };
 test("eval de expressão já lida pelo ast, sem builtins, passa; com texto de fora, não", async () => {
   const certo = (await relato({ "a.py": 'import ast\nv = eval(compile(ast.Expression(no), arq, "eval"), {"__builtins__": {}}, nomes)\n' }))("inj:a.py:2"), ruim = (await relato({ "a.py": "v = eval(request.args.get('x'))\n" }))("inj:a.py:1");

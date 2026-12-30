@@ -1,4 +1,3 @@
-// O que a página declara ao buscador, ao WhatsApp e à IA tem de ser verdade. Cada regra: um caso que falha, um que passa e um legítimo que não pode ser acusado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -69,4 +68,11 @@ test("item que só aponta para o outro não é cobrado; sozinho na página, ou s
   const ld = (o) => `<html><script type="application/ld+json">${JSON.stringify(o)}</script></html>`, hotel = { "@type": "Hotel", "@id": "https://ze.com.br/#hotel", name: "Hotel do Zé", url: "https://ze.com.br/" };
   assert.equal(fichaIncompleta(ld({ "@type": "HotelRoom", name: "Duplo", containedInPlace: hotel })), "");
   for (const o of [hotel, { "@graph": [hotel] }, { "@type": "HotelRoom", name: "Duplo", containedInPlace: { ...hotel, "@id": undefined } }]) assert.match(fichaIncompleta(ld(o)), /Hotel sem address/);
+});
+
+test("serviço listado num catálogo pode não ter preço; oferta de produto não pode", () => {
+  const ld = (o) => `<html><script type="application/ld+json">${JSON.stringify(o)}</script></html>`, oferta = { "@type": "Offer", name: "Site sob medida" };
+  assert.equal(fichaIncompleta(ld({ "@type": "OfferCatalog", itemListElement: [oferta] })), "");
+  assert.match(fichaIncompleta(ld({ "@type": "Product", name: "Bola", offers: oferta })), /Offer sem priceCurrency, price/);
+  assert.match(fichaIncompleta(ld({ "@type": "OfferCatalog", itemListElement: [{ ...oferta, price: "10" }] })), /priceCurrency/);
 });

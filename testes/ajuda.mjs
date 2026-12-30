@@ -1,4 +1,3 @@
-// Cria um projeto de mentira numa pasta temporária, roda a ferramenta de verdade e devolve o resultado.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -6,11 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CLI = fileURLToPath(new URL("../security-test.mjs", import.meta.url));
-/** Chave de mentira montada em pedaços, para nenhum leitor confundir este arquivo com um vazamento. */
 export const chave = { stripe: ["sk", "live", "9fK2mQ7xT4bV8nR3pL6s"].join("_"), github: ["ghp", "q8W3eR5tY7uI9oP1aS2dF4gH6jK8lZ0xC2vB"].join("_"), banco: `postgres://dono:${"Zk39fjQpLw"}@db.minhaloja.com.br/loja` };
 
 const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
-/** Pega regra que volta atrás sem fim. Conta tempo de processador e só reprova se estourar duas vezes: máquina ocupada não é defeito nosso. */
 export async function rapido(limite, nome, f) {
   let ms = 0;
   for (let i = 0; i < 2; i++) { const a = cpu(); await f(); ms = cpu() - a; if (ms < limite) return; }

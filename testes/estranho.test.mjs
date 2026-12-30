@@ -1,4 +1,3 @@
-// O que chega de um estranho. Cada regra tem o par errado e o certo, e o certo não pode ser acusado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -53,11 +52,9 @@ test("zip que grava fora da pasta: o nome do arquivo de dentro vai direto para o
   assert.equal(nivel({ "server.js": adm('    if (entry.entryName.startsWith("__MACOSX")) continue;\n    const alvo = path.join("up", entry.entryName);\n    fs.writeFileSync(alvo, entry.getData());') }, "pacote-fora"), "avisa");
   assert.equal(nivel({ "server.js": `${REQ}import unzipper from "unzipper";\nreq.pipe(unzipper.Parse()).on("entry", (entry) => { entry.pipe(fs.createWriteStream("up/" + entry.path)); });` }, "pacote-fora"), "avisa");
   assert.equal(nivel({ "api/zip.ts": 'import { unzipSync } from "fflate";\nexport async function POST(req: Request) {\n  const files = unzipSync(new Uint8Array(await req.arrayBuffer()));\n  for (const [nome, dado] of Object.entries(files)) await fs.writeFile(path.join(PASTA, nome), dado);\n}' }, "pacote-fora"), "avisa");
-  // Confere a pasta, usa só o nome final, sorteia o nome ou deixa a biblioteca cuidar.
   for (const meio of ['    const alvo = path.resolve("up", entry.entryName);\n    if (!alvo.startsWith(RAIZ + path.sep)) continue;\n    fs.writeFileSync(alvo, entry.getData());', '    fs.writeFileSync(path.join("up", path.basename(entry.entryName)), entry.getData());',
     '    if (entry.entryName.includes("..")) throw new Error("não");\n    fs.writeFileSync(path.join("up", entry.entryName), entry.getData());', '    fs.writeFileSync(path.join("up", crypto.randomUUID()), entry.getData());', '    if (!PODE.has(entry.entryName)) continue;\n    fs.writeFileSync(path.join("up", entry.entryName), entry.getData());', '    guarda(entry.entryName, entry.getData());', '    fs.writeFileSync("lista.txt", String(entry.entryName));']) assert.equal(nivel({ "server.js": adm(meio) }, "pacote-fora"), undefined, meio);
   assert.equal(nivel({ "server.js": `${REQ}import JSZip from "jszip";\nconst z = await JSZip.loadAsync(req.file.buffer);\nz.forEach((nome, a) => fs.writeFileSync(path.join("up", nome), a));` }, "pacote-fora"), undefined);
-  // Ferramenta do dono, que abre o próprio pacote.
   assert.equal(nivel({ "scripts/baixa.js": 'import AdmZip from "adm-zip";\nfor (const entry of new AdmZip("tema.zip").getEntries()) fs.writeFileSync(path.join("tema", entry.entryName), entry.getData());' }, "pacote-fora"), undefined);
 });
 test("zip e tar no Python, no PHP e no Go", () => {
@@ -74,7 +71,6 @@ test("zip e tar no Python, no PHP e no Go", () => {
   assert.equal(nivel({ "app.py": zip("name") }, "pacote-fora"), "avisa");
   assert.equal(nivel({ "app.py": zip("os.path.basename(name)") }, "pacote-fora"), undefined);
   const php = (nome) => `<?php\n$zip->open($_FILES['z']['tmp_name']);\nfor ($i = 0; $i < $zip->numFiles; $i++) {\n  $nome = $zip->getNameIndex($i);\n  file_put_contents('up/' . ${nome}, $zip->getFromIndex($i));\n}`;
-  // O jeito mais comum: o destino numa variável, e o nome do pacote limpo, mas não o de dentro.
   const guarda = (antes, x) => `import os, zipfile\nfrom pathlib import Path\ndef sobe():\n    f = request.files["z"]\n    ${antes}\n    with zipfile.ZipFile(f) as z:\n        for item in z.namelist():\n${x}`;
   for (const x of ['            alvo = os.path.join("up", item)\n            with open(alvo, "wb") as d: d.write(z.read(item))', '            alvo = Path("up") / item\n            alvo.write_bytes(z.read(item))', '            (PASTA / item).write_bytes(z.read(item))'])
     for (const antes of ["pass", "f.save(secure_filename(f.filename))".replace("f.filename", "file.filename"), 'PASTA = Path("up").resolve()']) assert.equal(nivel({ "app.py": guarda(antes, x) }, "pacote-fora"), "avisa", antes + x);
@@ -112,11 +108,9 @@ test("objeto pronto vindo do pedido trava; assinado, seguro ou do próprio siste
   assert.equal(objeto("p.js", no("const { nome, data = '' } = req.query;")), "trava");
   assert.equal(objeto("p.js", no("const { data } = await banco.sessao.findFirst();")), undefined);
   assert.equal(objeto("p.js", 'const s = require("node-serialize");\napp.post("/p", (req, res) => {\n  res.json(s.unserialize(req.files.p.data.toString()));\n});\n'), "trava");
-  // O pedido escolhe qual, mas o arquivo é do sistema.
   assert.equal(objeto("ml.py", "import joblib\ndef prever():\n    v = request.args.get('v', 'v1')\n    arq = MODELOS.get(v, MODELOS['v1'])\n    return joblib.load(arq).predict([[1]])\n"), undefined);
   assert.equal(objeto("ml.py", "import pickle\ndef ve():\n    return pickle.loads(redis.get(request.args['k']))\n"), undefined);
   assert.equal(objeto("prefs.php", "<?php\nfunction le() {\n  $o = ['allowed_classes' => false];\n  $c = $_COOKIE['p'] ?? '';\n  return unserialize($c, $o);\n}"), undefined);
-  // A variável de outra função não é esta.
   assert.equal(objeto("app.py", "import pickle\ndef a():\n    dado = request.data\n    return dado\n\ndef b():\n    dado = redis.get('x')\n    return pickle.loads(dado)\n"), undefined);
   assert.equal(objeto("carrinho.php", "<?php\n$c = base64_decode($_COOKIE['carrinho']);\n$itens = unserialize($c);"), "trava");
   assert.equal(objeto("carrinho.php", "<?php\n$itens = unserialize($_COOKIE['c'], ['allowed_classes' => false]);"), undefined);
@@ -135,25 +129,20 @@ test("o .env dentro da imagem Docker: só acusa quando a imagem final leva a pas
   for (const lista of [".env\n", ".env*\n", "**/.env*\n", "*\n!src\n", "node_modules\r\n.env\r\n"]) assert.equal(nivel({ Dockerfile: D, ...EX, ".dockerignore": lista }, "docker-env"), undefined, lista);
   assert.equal(nivel({ Dockerfile: D, ...EX }, "docker-env", {}, { ".dockerignore": 30 }), undefined, "existe e não foi lido");
   assert.equal(nivel({ Dockerfile: 'FROM node:24\nCOPY --chown=node:node [".", "."]\n', ...EX }, "docker-env"), "avisa");
-  // A etapa de montagem fica para trás; a que continua dela, não.
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS monta\nCOPY . .\nRUN npm run build\nFROM nginx\nCOPY --from=monta /app/dist /usr/share/nginx/html\n", ...EX }, "docker-env"), undefined);
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS base\nCOPY . .\nFROM base AS final\nCMD node a.js\n", ...EX }, "docker-env"), "avisa");
   assert.equal(nivel({ Dockerfile: "FROM node:24\nCOPY package.json ./\nCOPY src ./src\n", ...EX }, "docker-env"), undefined);
-  // A etapa final leva a pasta de montagem inteira, com o .env dentro.
   const etapas = (copia) => ({ Dockerfile: `FROM node:24 AS monta\nWORKDIR /app\nCOPY . .\nRUN npm run build\nFROM node:24-alpine\nWORKDIR /srv\n${copia}\n`, ...EX });
   for (const c of ["COPY --from=monta /app ./", "COPY --from=monta --chown=node:node /app/ .", "COPY --from=0 /app/. ./"]) assert.equal(nivel(etapas(c), "docker-env"), "avisa", c);
   for (const c of ["COPY --from=monta /app/dist ./dist", "COPY --from=monta /app/package.json ./", "COPY --from=outra /app ./"]) assert.equal(nivel(etapas(c), "docker-env"), undefined, c);
-  // Caso real do Hoppscotch: o projeto caiu numa pasta, e a imagem final leva outra, criada na mesma etapa.
   const muda = (fim) => ({ Dockerfile: `FROM node:24 AS base\nWORKDIR /src\nCOPY . .\nFROM base AS monta\nRUN pnpm deploy /pronto\nWORKDIR /pronto\nFROM node:24-alpine\n${fim}\n`, ...EX });
   assert.equal(nivel(muda("COPY --from=monta /pronto /pronto"), "docker-env"), undefined);
   assert.equal(nivel(muda("COPY --from=monta /src/server.js /src/public ./"), "docker-env"), undefined);
   for (const c of ["COPY --from=monta /pronto /src ./", "COPY --from=monta \\\n  /src /srv", "COPY --from=monta / /", "COPY --from=monta --link /src/ ."]) assert.equal(nivel(muda(c), "docker-env"), "avisa", c);
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS m\nCOPY . /app\nRUN rm -f .env.example && npm run build\nFROM node:24\nCOPY --from=m /app /app\n", ...EX }, "docker-env"), "avisa", "apagou o exemplo, não o arquivo");
-  // Apagar antes de copiar adianta; apagar na própria imagem, não.
   assert.equal(nivel({ Dockerfile: "FROM node:24 AS m\nWORKDIR /app\nCOPY . .\nRUN rm -f .env && npm ci\nFROM node:24\nCOPY --from=m /app /app\n", ...EX }, "docker-env"), undefined);
   assert.equal(nivel({ Dockerfile: "FROM node:24\nWORKDIR /app\nCOPY . .\nRUN rm -f .env\n", ...EX }, "docker-env"), "avisa");
   assert.equal(nivel({ Dockerfile: "FROM node:24\nCOPY --exclude=.env* . /app\n", ...EX }, "docker-env"), undefined);
-  // O README manda criar o arquivo; citar o nome não basta.
   for (const x of ["1. Crie o arquivo `.env` na raiz com `JWT_SECRET`.", "Create a `.env` file in the project root:", "cp .env.exemplo .env"]) assert.equal(nivel({ Dockerfile: D, "README.md": x }, "docker-env"), "avisa", x);
   for (const x of ["O `.env` não vai para o git.", "Copy `packages/api/.env` first.", "Create `.env.production` on the server."]) assert.equal(nivel({ Dockerfile: D, "README.md": x }, "docker-env"), undefined, x);
   assert.equal(nivel({ "apps/api/Dockerfile": D, "apps/api/.env.example": "A=", ".dockerignore": ".env\n" }, "docker-env"), undefined);

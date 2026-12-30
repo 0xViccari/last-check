@@ -1,4 +1,3 @@
-// No navegador não existe disco, terminal nem git. As partes que usam isso não são chamadas aqui; se um dia forem, param com erro claro.
 const nao = () => { throw new Error("só no terminal"); };
 export const spawn = nao, spawnSync = nao;
 /** Os pedaços de `path` que a conferência usa fora do disco. Usou outro em `lib/`? Entra aqui: testes/navegador.test.mjs cobra. */

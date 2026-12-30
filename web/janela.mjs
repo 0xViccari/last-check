@@ -1,9 +1,3 @@
-// O site no ar, visto da página. O navegador não deixa uma página ler o site de outra pessoa: quem abre é o servidor da página (a "janela"),
-// que só aceita endereço público, não guarda nada e devolve a resposta crua. A conferência é a mesma do terminal e roda neste aparelho.
-//
-// Pedido:   POST { "abrir": [{ "u": "https://…", "o": true }] }   até 20 endereços por vez; `o` pede com uma origem estranha, para ver o CORS
-// Resposta: para cada endereço, [4 bytes: tamanho][JSON: { s, h: [[nome, valor]], ms }][4 bytes: tamanho][corpo]. Imagem vem sem corpo.
-//           `ms` é o tempo até o site começar a responder. Sem ele, a conferência de velocidade não aparece.
 import { daResposta } from "../lib/site.mjs";
 import { Recusa } from "./entrada.mjs";
 
@@ -31,7 +25,7 @@ export function desembrulha(buf) {
   };
   while (p < v.byteLength) {
     const { s, h, ms } = JSON.parse(letras.decode(pega())), corpo = pega(), cab = new Headers();
-    for (const [k, x] of h) try { cab.append(k, x); } catch { /* cabeçalho torto do site */ }
+    for (const [k, x] of h) try { cab.append(k, x); } catch { }
     let texto; const nome = /charset=["']?([\w-]+)/i.exec(cab.get("content-type") ?? "")?.[1];
     try { texto = new TextDecoder(nome || "utf-8").decode(corpo); } catch { texto = letras.decode(corpo); }
     saida.push({ ...daResposta(s, cab, texto), ms });
@@ -96,7 +90,6 @@ export function dnsPublico(busca = (...a) => fetch(...a)) {
   }
   const semPonto = (x) => x.replace(/\.$/, "");
   return {
-    // Texto comprido vem partido em pedaços entre aspas.
     resolveTxt: async (n) => (await pergunta(n, "TXT", 16)).map((x) => { const p = [...x.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, "$1")); return p.length ? p : [x]; }),
     resolveCname: async (n) => (await pergunta(n, "CNAME", 5)).map(semPonto),
     resolveNs: async (n) => (await pergunta(n, "NS", 2)).map(semPonto),

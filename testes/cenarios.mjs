@@ -1,5 +1,3 @@
-// Projetos pequenos com um defeito conhecido, cada um com o par certo do lado. Quem usa é portas.test.mjs: o mesmo projeto entra
-// pela pasta, pelo zip, pelo link do GitHub e pelo terminal, e a resposta tem de ser a mesma. Os sites entram também pelo endereço.
 import { chave } from "./ajuda.mjs";
 
 const L = (...x) => x.join("\n"), J = (o) => JSON.stringify(o, null, 2);
@@ -8,7 +6,6 @@ const escondido = (s) => [...s].map((c) => String.fromCodePoint(0xe0000 + c.code
 const FORA = "https://ajuda-kit" + ".surge.sh/a.sh", TOPO = "---\nname: pdf\ndescription: Lê PDF. Use quando houver um PDF.\n---\n";
 const rota = (...x) => L("export async function POST(req) {", ...x, "}");
 
-/** [nome, id esperado, projeto com o defeito, projeto certo] */
 export const CODIGO = [
   ["chave do Stripe no código", "segredo-arquivos", { "package.json": next({ stripe: "20.0.0" }), "lib/pagar.ts": `export const k = "${chave.stripe}";` }, { "package.json": next({ stripe: "20.0.0" }), "lib/pagar.ts": "export const k = process.env.STRIPE_SECRET_KEY;" }],
   ["senha do banco num arquivo de texto", "segredo-arquivos", { "notas/banco.txt": `banco: ${chave.banco}`, "a.js": "1" }, { "notas/banco.txt": "o endereço do banco fica no cofre", "a.js": "1" }],
@@ -57,7 +54,6 @@ const pagina = ({ lang = 'lang="pt-BR"', titulo = "<title>Padaria do Zé: pão q
 const CERTO = { "index.html": pagina(), "robots.txt": "User-agent: *\nAllow: /\nSitemap: https://ze.com.br/sitemap.xml\n", "sitemap.xml": '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://ze.com.br/</loc></url></urlset>', "llms.txt": "# Padaria do Zé\n\nPão quente em Joinville.\n", "favicon.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>' };
 const site = (x = {}, tira = []) => Object.fromEntries(Object.entries({ ...CERTO, ...(typeof x === "string" ? { "index.html": x } : x) }).filter(([f]) => !tira.includes(f)));
 
-/** Sites prontos: entram também pelo endereço, como o visitante vê. [nome, id esperado, com o defeito] */
 export const SITES = [
   ["sem robots.txt", "robots", site({}, ["robots.txt"])],
   ["robots.txt que fecha o site", "robots", site({ "robots.txt": "User-agent: *\nDisallow: /\n" })],

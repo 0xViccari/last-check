@@ -101,3 +101,9 @@ test("fonte conta por página, e a de código fica de fora", () => {
   assert.equal(roda({ ...vite, "public/f/Tres.woff2": "logo" }).nivel("aparencia:fontes"), "ok", "recorte de logotipo não é letra de texto");
   assert.equal(r.nivel("aparencia:fontes"), "avisa"); assert.match(r.item("aparencia:fontes").detalhe, /3 fontes carregadas em festa\/b\.html: um, dois, tres/);
 });
+
+test("letra reserva que já está no aparelho não conta como fonte carregada", () => {
+  const f = (n, src) => `@font-face{font-family:"${n}";src:${src}}`, duas = f("Um", "url(/um.woff2)") + f("Dois", "url(/dois.woff2)");
+  assert.deepEqual([...familiasDeFonte(`<style>${duas}${f("Um reserva", 'local("Arial")')}</style>`)], ["um", "dois"]);
+  assert.equal(familiasDeFonte(`<style>${duas}${f("Tres", 'local("Tres"), url(/tres.woff2)')}</style>`).size, 3);
+});

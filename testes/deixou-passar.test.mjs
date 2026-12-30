@@ -1,5 +1,3 @@
-// O que a ferramenta deixava passar: outra IA escreveu 16 falhas do jeito que código gerado costuma trazer, e nenhuma era vista.
-// Cada linha traz a falha e o par certo. O par certo não pode ser acusado: é ele que segura a regra.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -78,7 +76,6 @@ const PARES = [
   ["funcao-search-path", "avisa", "supabase/migrations/3.sql", FUNCAO("  return (select count(*) from public.carteiras where dono = p_de);", "p_de uuid", "int"),
     [FUNCAO("  return (select count(*) from public.carteiras where dono = p_de);", "p_de uuid", "int").replace("security definer as", "security definer set search_path = '' as"),
       "create function public.conta(p_de uuid) returns int language sql as $$ select count(*) from public.carteiras where dono = p_de $$;"]],
-  // segunda rodada
   ["cors-codigo", "trava", "server/index.js", "app.use(cors({ origin: (origin, cb) => cb(null, true), credentials: true }));",
     ["app.use(cors({ origin: (origin, cb) => cb(null, LISTA.includes(origin)), credentials: true }));", "app.use('/*', cors({ origin: (o) => (LISTA.includes(o) ? o : null), credentials: true }));", "app.use('/*', cors({ origin: (o) => o }));"]],
   ["cors-codigo", "trava", API, "const h = { 'Access-Control-Allow-Origin': req.headers.get('origin'), 'Access-Control-Allow-Credentials': 'true' };",
@@ -157,9 +154,7 @@ test("rota de admin que não pergunta nada a ninguém", async () => {
   assert.equal((await acha({ "src/pages/api/admin/apagar.ts": rota() }, "equipe-sem-cargo"))?.nivel, "avisa");
   for (const certa of [rota("  await exigeAdmin(req);\n"), rota("  if (req.headers.get('x-chave') !== process.env.CHAVE) return new Response('', { status: 401 });\n"), rota("  const eu = await getUser();\n  if (!eu) return new Response('', { status: 401 });\n  if (eu.papel !== 'chefe') return new Response('', { status: 403 });\n"),
     "import { comPorta } from \"@/lib/porta\";\nexport const POST = comPorta(async (req) => { await db.query(\"delete from x\"); });\n"]) assert.equal(await acha({ [f]: certa }, "equipe-sem-cargo"), undefined, certa);
-  // Quem confere num arquivo só para o site inteiro não repete em cada rota.
   assert.equal(await acha({ [f]: rota(), "middleware.ts": "export default clerkMiddleware();" }, "equipe-sem-cargo"), undefined);
-  // No Express a porta costuma estar no arquivo que junta as rotas: sem certeza, não acusa.
   assert.equal(await acha({ "server/routes/admin/apagar.js": rota().replace("export async function POST", "router.post('/x', async function") }, "equipe-sem-cargo"), undefined);
 });
 

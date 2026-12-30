@@ -1,4 +1,3 @@
-// O que é de uma pessoa guardado onde é de todas: a memória do servidor e o cache da rede. Cada erro com o par certo, e com o parecido que é legítimo.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -59,8 +58,6 @@ test("a resposta de quem está logado não vai para o cache de todos", () => {
   ]);
 });
 
-// Outra IA tentou quebrar a primeira versão das duas regras. Dos 16 casos, 13 davam errado, 10 deles alarme falso.
-// [regra, tem de acusar, nome, arquivo, código]
 const CASOS = [
   ["cache", false, "Vary sem aspas na chave", "app/api/me/route.ts", "export async function GET(request: Request) {\n  const user = await getUser(request);\n  return Response.json(user, {\n    headers: {\n      \"Cache-Control\": \"public, max-age=60\",\n      Vary: \"Cookie\",\n    },\n  });\n}\n"],
   ["cache", false, "res.vary do Express", "server/rotas.js", "app.get(\"/api/perfil\", async (req, res) => {\n  res.setHeader(\"Cache-Control\", \"public, max-age=60\");\n  res.vary(\"Cookie\");\n  res.json(await perfil(req.user.id));\n});\n"],

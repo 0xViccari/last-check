@@ -58,3 +58,8 @@ test("página feita para travar não trava", () => {
   antesDoSim("<script ".repeat(60_000)); antesDoSim(`<script>${"gtag('consent','default',".repeat(30_000)}</script>`); antesDoSim("<script></script>".repeat(40_000));
   assert.ok(Date.now() - antes < 2500, `${Date.now() - antes} ms`);
 });
+
+test("avisar o Google do sim ou do não, sozinho, não é rastrear", () => {
+  assert.deepEqual(quais("gtag('consent', 'default', { ad_storage: 'denied' })"), []);
+  assert.deepEqual(quais("gtag('consent', 'default', {}); gtag('config', 'G-ABC')"), ["Google Analytics"]);
+});

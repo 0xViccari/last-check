@@ -1,5 +1,3 @@
-// O mesmo projeto por todas as portas: terminal (com e sem git), pasta arrastada, zip feito à mão, zip do GitHub e link. E o site, pelo endereço.
-// Tudo de verdade, menos a internet: o GitHub, o servidor da página e o DNS daqui são de mentira.
 import fs from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { opcoes, Projeto, Relatorio } from "../lib/base.mjs";
@@ -7,7 +5,6 @@ import { agrupa, confere } from "../lib/confere.mjs";
 import { trabalha } from "../web/motor.mjs";
 import { projeto } from "./ajuda.mjs";
 
-/** Um zip de verdade, montado à mão. */
 export function zip(arquivos, { comentario = "" } = {}) {
   const partes = [], indice = []; let onde = 0;
   for (const [nome, conteudo] of Object.entries(arquivos)) {
@@ -21,7 +18,6 @@ export function zip(arquivos, { comentario = "" } = {}) {
   return new File([Buffer.concat([...partes, ...indice, f, Buffer.from(comentario)])], "loja.zip");
 }
 
-/** O GitHub de mentira: a lista de arquivos e o conteúdo de cada um. */
 const github = (arquivos) => async (u) => {
   if (u.includes("/git/trees/")) return Response.json({ sha: "a".repeat(40), tree: Object.entries(arquivos).map(([path, c]) => ({ type: "blob", mode: "100644", path, size: Buffer.byteLength(c) })) });
   const f = new URL(u).pathname.split("/").slice(4).map(decodeURIComponent).join("/");
@@ -42,7 +38,6 @@ async function doDisco(arquivos, git) {
   const p = projeto(arquivos, { git, ignora: "" });
   try { opcoes.en = false; const rel = new Relatorio(); await confere(new Projeto(p.raiz), {}, rel, { semRede: true, semLoja: true }); return { itens: agrupa(rel.itens) }; } finally { p.fim(); }
 }
-/** { porta: itens } */
 export async function portas(arquivos, quais = NOMES) {
   const r = {};
   for (const k of quais) r[k] = (await PORTAS[k]({ ".gitignore": ".env*\n!.env.example\n", ...arquivos })).itens;
@@ -55,7 +50,6 @@ function embrulha(lista) {
   for (const [cab, corpo] of lista) for (const x of [letras.encode(JSON.stringify(cab)), letras.encode(corpo)]) { const n = Buffer.alloc(4); n.writeUInt32BE(x.length); p.push(n, x); }
   const b = Buffer.concat(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 }
-/** Os mesmos arquivos publicados em https://ze.com.br, abertos como um visitante. */
 export async function noSite(arquivos) {
   const abre = (u) => { const f = decodeURIComponent(new URL(u).pathname.slice(1)) || "index.html", c = arquivos[f]; return c === undefined ? [{ s: 404, h: [["content-type", "text/html"]] }, "nada"] : [{ s: 200, h: [["content-type", TIPO[f.split(".").pop()] ?? "text/plain"], ["content-encoding", "br"]] }, c]; };
   const busca = async (u, o) => (u.startsWith("https://cloudflare-dns.com/") ? Response.json({ Status: 0 }) : new Response(embrulha(JSON.parse(o.body).abrir.map(({ u: x }) => abre(x)))));

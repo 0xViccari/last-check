@@ -17,7 +17,7 @@ test("relatório traz veredito, contas e consertos", () => {
   opcoes.en = false;
   const h = relatorioHtml({ nome: "minha-loja", itens: rel().itens, trava: 1, avisa: 1, ok: 1, quando: new Date("2026-12-26T18:00:00Z") });
   assert.match(h, /<!DOCTYPE html>/);
-  assert.match(h, /Ainda não\./); // tem trava → não vai
+  assert.match(h, /Ainda não\./);
   assert.match(h, /minha-loja/);
   assert.match(h, /Troque a chave\./);
   assert.match(h, /<b>1<\/b>/);
@@ -37,7 +37,7 @@ test("o único script do relatório copia o pedido, e a trava do arquivo só dei
 test("o botão de copiar está no começo e no bloco, e só existe quando há pedido para copiar", () => {
   opcoes.en = false; const [topo, resto] = cheio().split("</header>");
   assert.match(topo, /<a class="copiar levar" href="#ia"/); assert.match(resto, /<section class="sobre-lima ia" id="ia">/);
-  assert.match(resto, /<button type="button" class="copiar"[^>]* hidden>/); // sem script, some: botão que não funciona engana
+  assert.match(resto, /<button type="button" class="copiar"[^>]* hidden>/);
   opcoes.en = true; assert.match(cheio(), /Copy the request for my AI/); opcoes.en = false;
   const limpo = new Relatorio(); limpo.nota("Banco", "b", "Tudo trancado", "ok");
   const golpe = new Relatorio(); golpe.nota("Instruções para a IA", "ia-cala", "Manda a IA esconder algo de você", "trava", "SKILL.md:3", "Não instale.");
@@ -101,7 +101,7 @@ test("o estilo não muda com o projeto: a página de exemplo libera ele pela som
   opcoes.en = false; const a = cheio(), b = relatorioHtml({ nome: "outro </style> nome", itens: [], trava: 0, avisa: 0, ok: 0 });
   opcoes.en = true; const c = cheio(); opcoes.en = false;
   assert.equal(estilo(a), estilo(b)); assert.equal(estilo(a), estilo(c));
-  assert.doesNotMatch(a, /\sstyle="/); // estilo solto na tag não passaria pela trava da página
+  assert.doesNotMatch(a, /\sstyle="/);
 });
 
 test("só o exemplo diz que é exemplo, e a contagem concorda com o número", () => {
@@ -117,7 +117,6 @@ test("cada assunto tem o seu ícone", () => {
   for (const n of nomes) assert.notEqual(icone(n), sem, n);
 });
 
-/** :has dentro de :has é inválido, e o navegador joga a regra inteira fora sem avisar. */
 function hasDentroDeHas(css) {
   const pilha = [];
   for (let i = 0; i < css.length; i++) {
@@ -139,7 +138,7 @@ test("marcar o que já foi arrumado funciona sem script: cada caixa tem o seu ca
     assert.ok(estilo.includes(`:root:has(#m${i}:checked) .k${i}`), `sem regra ${i}`);
     assert.equal(h.split(` k${i}"`).length - 1, 2, `quadradinho e cartão ${i}: o papel mostra o que foi medido, não o que foi marcado`);
   }
-  assert.match(h, /Só uma nova conferência diz se ficou certo/); // marcar não é prova, e o relatório diz isso
+  assert.match(h, /Só uma nova conferência diz se ficou certo/);
   assert.equal(hasDentroDeHas(estilo.replace(/data:font[^)]*/, "")), "");
 });
 

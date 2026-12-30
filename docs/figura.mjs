@@ -1,5 +1,3 @@
-// Gera docs/exemplo.svg e docs/example.svg (e as versões de celular, só com o que decide) com a saída verdadeira da ferramenta numa loja feita com defeitos de propósito.
-//   node docs/figura.mjs
 import fs from "node:fs";
 import { chave, projeto } from "../testes/ajuda.mjs";
 
@@ -21,7 +19,6 @@ for (const [lang, arq, cmd, larg, cabe] of [["pt", "exemplo.svg", "npx github:0x
   const pequena = larg < 600;
   saidas[lang] ??= p.roda(`--lang=${lang}`, "--so=seguranca", "--com-rede").texto.trimEnd().split("\n");
   const texto = saidas[lang].filter((l) => !pequena || !/^ {6}|^0xViccari/.test(l));
-  // Só o que acusa e o cabeçalho de cada grupo: a lista inteira não cabe numa imagem
   const linhas = [`$ ${cmd}`, ...texto].filter((l) => !/^ {2}✓/.test(l) || l.includes("dono.test")).filter((l, i, t) => !(/^\S/.test(l) && !/^(Ainda não|Not yet)/.test(l) && t[i - 1] === "" && t[i + 1] === "")).filter((l, i, t) => l || t[i - 1]).flatMap((l) => { const r = []; for (let s = l; s.length;) { if (s.length <= cabe) { r.push(s); break; } const c = s.lastIndexOf(" ", cabe); r.push(s.slice(0, c)); s = `${" ".repeat(pequena ? 4 : 6)}${s.slice(c + 1)}`; } return r.length ? r : [""]; });
   const cor = (l) => (l.startsWith("$") ? "#fff" : /^ {2}✕|^(Ainda não|Not yet)/.test(l) ? "#ff7b72" : /^ {2}!/.test(l) ? "#f2cc60" : /^ {2}✓/.test(l) ? "#7ee787" : /^ {4,6}|^(Achei|Found|Passar|Passing|0xViccari)/.test(l) ? "#9aa4b2" : "#fff");
   const A = 21, alto = 58 + linhas.length * A + 14;

@@ -9,7 +9,6 @@ import { site } from "../lib/site.mjs";
 import { chave, rapido } from "./ajuda.mjs";
 
 const BONS = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "content-security-policy": "default-src 'self'; frame-ancestors 'self'", "set-cookie": "session=1; HttpOnly; SameSite=Lax" };
-/** Sobe um site de mentira, confere e devolve os itens e o que foi pedido a ele. */
 async function no(rotas, cfg = {}) {
   opcoes.en = false;
   const pedidos = [], s = http.createServer((q, r) => { pedidos.push(`${q.method} ${q.url}`); const [c, h, t] = rotas[q.url.split("?")[0]]?.(q) ?? [404, {}, "nada"]; r.writeHead(c, { "content-type": "text/html", ...h }); r.end(t); });

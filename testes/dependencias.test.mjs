@@ -26,7 +26,6 @@ test("compara versão por número e escolhe a menor que corrige tudo", () => {
   assert.equal(corrigida([v("1.2.0"), v()], "a", "1.1.0"), null);
 });
 
-/** Base de falhas de mentira, no formato da osv.dev. */
 const base = (falhas) => async (u, o) => {
   if (u.endsWith("querybatch")) return Response.json({ results: JSON.parse(o.body).queries.map((q) => (falhas[q.package.name] ? { vulns: [{ id: `G-${q.package.name}` }] } : {})) });
   const n = u.split("G-")[1]; return Response.json({ id: `G-${n}`, ...falhas[n] });

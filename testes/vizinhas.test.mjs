@@ -1,4 +1,3 @@
-// A entrada que destoa das vizinhas: nenhuma linha dela parece errada, só a comparação mostra. E o que não pode virar alarme.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";

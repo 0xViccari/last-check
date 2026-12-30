@@ -1,4 +1,3 @@
-// O resumo aparece na página do GitHub: texto de um projeto estranho não pode virar link, imagem, HTML nem chamar ninguém.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

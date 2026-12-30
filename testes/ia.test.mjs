@@ -1,4 +1,3 @@
-// O app que usa IA paga. Cada regra tem o par errado e o certo, e o certo não pode ser acusado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -24,17 +23,15 @@ test("quem tem conta usa a IA à vontade: só acusa se ninguém conta o uso no p
     assert.equal(nivel({ [R]: rota(CHAMA), ...outro }, "ia-sem-cota"), undefined, JSON.stringify(outro));
     assert.equal(nivel({ [R]: rota(CHAMA), ...outro }, "ia-gasto"), "ok", JSON.stringify(outro));
   }
-  // Palavra parecida não é limite: texto da instrução, chave do servidor, orçamento de raciocínio.
   for (const x of ["const REGRAS = 'Your knowledge is limited. Avoid too many words.';", "const k = Deno.env.get('OPENAI_API_KEY');", "const providerOptions = { thinking: { budgetTokens: 2000 } };", "const visto = localStorage.getItem(key);", "const headers = { 'X-API-KEY': chaveDaBusca };", "if (erro.status === 429) espera();", "const tipo = 'credito';", "// limite\nconst aviso = 'limite de caracteres';"]) assert.equal(nivel({ [R]: rota(CHAMA), "lib/x.ts": x }, "ia-sem-cota"), "avisa", x);
-  // A chamada da IA mora em outro arquivo.
   const longe = { "lib/resumo.ts": "export const resume = (messages) => streamText({ model: openai('gpt-5-mini'), messages });", [R]: rota("  const { messages } = await req.json();\n  return resume(messages);", "import { resume } from '@/lib/resumo';\n") };
   assert.equal(nivel(longe, "ia-sem-cota"), "avisa");
   assert.equal(nivel({ ...longe, [R]: longe[R].replace("@/lib/resumo", "@/lib/texto") }, "ia-sem-cota"), undefined);
-  assert.equal(nivel({ "app/api/cron/resumo/route.ts": rota(CHAMA) }, "ia-sem-cota"), undefined); // não é a pessoa que chama
+  assert.equal(nivel({ "app/api/cron/resumo/route.ts": rota(CHAMA) }, "ia-sem-cota"), undefined);
   const py = "@app.post('/chat')\nasync def chat(p: Pergunta, eu=Depends(get_current_user)):\n    r = client.chat.completions.create(model='gpt-5-mini', messages=[{'role': 'user', 'content': p.texto}])\n    return r\n";
   assert.equal(nivel({ "app/main.py": py }, "ia-sem-cota"), "avisa");
   assert.equal(nivel({ "app/main.py": py, "app/limite.py": "limiter = Limiter(key_func=quem)\n" }, "ia-sem-cota"), undefined);
-  assert.equal(roda({ "src/index.ts": "export const soma = (a, b) => a + b;" }).itens.length, 0); // projeto sem IA não ganha linha
+  assert.equal(roda({ "src/index.ts": "export const soma = (a, b) => a + b;" }).itens.length, 0);
 });
 
 test("a IA que chama ferramenta precisa de um número máximo de voltas", () => {
@@ -43,10 +40,8 @@ test("a IA que chama ferramenta precisa de um número máximo de voltas", () => 
   assert.equal(nivel({ [f]: ruim("do", "", "} while (r.stop_reason === \"tool_use\");") }, "ia-sem-fim"), "avisa");
   for (const c of ["for (let i = 0; i < 10; i++)", "while (voltas < 10)", "while (true && passo < MAX)"]) assert.equal(nivel({ [f]: ruim(c) }, "ia-sem-fim"), undefined, c);
   for (const x of ["\n    if (++n > 10) break;", "\n    if (Date.now() > fim) break;", "\n    signal.throwIfAborted(); if (signal.aborted) break;"]) assert.equal(nivel({ [f]: ruim("while (true)", x) }, "ia-sem-fim"), undefined, x);
-  // Conversa no terminal: a cada volta alguém digita. Fila de trabalho: cada volta é um pedido, não a IA chamando a si mesma.
   assert.equal(nivel({ [f]: "while (true) { const q = await rl.question('> '); const r = await client.messages.create({ messages: [q], tools }); if (r.stop_reason === 'tool_use') usa(r); }" }, "ia-sem-fim"), undefined);
   assert.equal(nivel({ [f]: "while (true) { const j = await fila.proximo(); const r = await openai.chat.completions.create({ messages: j.mensagens, tools }); if (r.choices[0].message.tool_calls) await usa(r); }" }, "ia-sem-fim"), undefined);
-  // O contador de dentro e o prazo do pedido não contam as voltas de fora; quem chama a si mesma também não para.
   assert.equal(nivel({ [f]: ruim("while (true)", "\n    for (let i = 0; i < r.content.length; i++) { await db.from('x').limit(10); }") }, "ia-sem-fim"), "avisa");
   assert.equal(nivel({ [f]: ruim("while (!done)") }, "ia-sem-fim"), "avisa");
   const chama = (args, passa) => `export async function agente(${args}) {\n  const r = await client.messages.create({ model: "m", max_tokens: 1024, messages, tools });\n  if (r.stop_reason !== "tool_use") return r;\n  messages.push(await usa(r));\n  return agente(${passa});\n}\n`;
@@ -71,7 +66,6 @@ test("o modelo, a instrução e o tamanho não vêm do navegador", () => {
   const py = (tipo) => `class Pedido(BaseModel):\n    texto: str\n    model: ${tipo}\n\n@app.post('/chat')\nasync def chat(p: Pedido, eu=Depends(get_current_user)):\n    return client.chat.completions.create(model=p.model, messages=[{'role': 'user', 'content': p.texto}])\n`;
   assert.equal(nivel({ "app/main.py": py("str"), ...cota }, "ia-do-visitante"), "avisa");
   assert.equal(nivel({ "app/main.py": py("Literal['gpt-5-mini', 'gpt-5']"), ...cota }, "ia-do-visitante"), undefined);
-  // O servidor pode morar em qualquer pasta.
   assert.equal(nivel({ "src/index.ts": 'app.post("/chat", async (c) => {\n  const { texto, modelo = "gpt-5-mini" } = await c.req.json();\n  return streamText({ model: openai(modelo), prompt: texto }).toTextStreamResponse();\n});', ...cota }, "ia-do-visitante"), "avisa");
   for (const certo of [CHAMA,
     "  const { messages, maxTokens } = await req.json();\n  return Response.json(await client.messages.create({ model: 'm', max_tokens: Math.min(maxTokens, 1024), messages }));",
@@ -89,19 +83,17 @@ test("a busca da IA separa os textos de cada cliente", () => {
   const M = "supabase/migrations/1.sql", app = { "lib/busca.ts": "const { data } = await supabase.rpc('busca_trechos', { pergunta: embedding });" };
   const diz = (sql, mais = app) => nivel({ [M]: sql, ...mais }, "busca-de-todos");
   assert.equal(diz(tabela + funcao("security definer")), "avisa");
-  assert.equal(diz(tabela + funcao()), undefined); // a RLS vale
+  assert.equal(diz(tabela + funcao()), undefined);
   assert.equal(diz(tabela + funcao("security definer", "where user_id = auth.uid()")), undefined);
   assert.equal(diz(tabela + funcao("security definer") + "revoke execute on function busca_trechos from anon, authenticated;"), undefined);
-  assert.equal(diz(tabela.replace("user_id uuid not null, ", "") + funcao("security definer")), undefined); // os textos são de todos
-  assert.equal(diz(tabela + funcao("security definer") + funcao("security definer", "where user_id = auth.uid()")), undefined); // vale a última
-  assert.equal(diz(tabela + funcao("security definer", "where arquivo_id = any(arquivos)")), undefined); // quem chama escolhe os arquivos
+  assert.equal(diz(tabela.replace("user_id uuid not null, ", "") + funcao("security definer")), undefined);
+  assert.equal(diz(tabela + funcao("security definer") + funcao("security definer", "where user_id = auth.uid()")), undefined);
+  assert.equal(diz(tabela + funcao("security definer", "where arquivo_id = any(arquivos)")), undefined);
   const mestre = (fim) => ({ "app/api/busca/route.ts": `const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY);\nconst { data } = await db.rpc('busca_trechos', { pergunta: embedding, quantos: 5 })${fim};` });
   assert.equal(diz(tabela + funcao(), mestre("")), "avisa");
   assert.equal(diz(tabela + funcao(), mestre(".eq('user_id', eu.id)")), undefined);
-  // A chave de serviço está no arquivo, mas quem busca é o cliente da pessoa.
   assert.equal(diz(tabela + funcao(), { "app/api/busca/route.ts": "const registro = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY);\nconst db = createServerClient(url, anon, { cookies });\nconst { data } = await db.rpc('busca_trechos', { pergunta: embedding });" }), undefined);
-  assert.equal(diz(tabela + funcao("security definer").replace("select *", "select id, texto, metadata")), "avisa"); // mostrar não é filtrar
-  // SQL ou Drizzle no código: não há RLS no caminho.
+  assert.equal(diz(tabela + funcao("security definer").replace("select *", "select id, texto, metadata")), "avisa");
   const noCodigo = (onde) => ({ "lib/busca.ts": `const embedding = await vetor(q);\nconst r = await sql\`select texto from trechos ${onde} order by vetor <=> \${embedding} limit 5\`;` });
   assert.equal(diz(tabela, noCodigo("")), "avisa");
   assert.equal(diz(tabela, noCodigo("where user_id = ${eu.id}")), undefined);
@@ -114,8 +106,8 @@ test("a busca da IA separa os textos de cada cliente", () => {
   const vetor = (g, b) => nivel({ "lib/guarda.ts": g, "lib/busca.ts": b }, "busca-de-todos");
   assert.equal(vetor(guarda, busca("")), "avisa");
   assert.equal(vetor(guarda, busca(", filter: { userId }")), undefined);
-  assert.equal(vetor(guarda, `${busca("")}\nconst bons = r.matches.filter((m) => m.score > 0.7);`), "avisa"); // filtra pela nota, não pelo dono
-  assert.equal(vetor(guarda.replace("userId, ", ""), busca("")), undefined); // ninguém disse que o texto tem dono
+  assert.equal(vetor(guarda, `${busca("")}\nconst bons = r.matches.filter((m) => m.score > 0.7);`), "avisa");
+  assert.equal(vetor(guarda.replace("userId, ", ""), busca("")), undefined);
   assert.equal(vetor(guarda.replace("index.", "index.namespace(userId)."), busca("").replace("index.", "index.namespace(userId).")), undefined);
   const py = (x) => `import chromadb\ncol.add(documents=d, metadatas=[{"user_id": u}], ids=i)\ndef busca(q):\n    return col.query(query_embeddings=[q], n_results=5${x})\n`;
   assert.equal(nivel({ "busca.py": py("") }, "busca-de-todos"), "avisa");
@@ -140,7 +132,7 @@ test("a conversa de uma pessoa não aparece para outra", () => {
   const app = { "src/app.ts": 'import { responder } from "./assistente";\napp.post("/chat", logado, async (req, res) => res.json(await responder(req.body.texto)));' };
   const A = "src/assistente.ts", id = "conversa-de-todos";
   assert.equal(nivel({ [A]: cerebro("const memoria: Mensagem[] = [];"), ...app }, id), "avisa");
-  assert.equal(nivel({ [A]: cerebro("const memoria: Mensagem[] = [];") }, id), undefined); // nenhum pedido chega nela: é programa de terminal
+  assert.equal(nivel({ [A]: cerebro("const memoria: Mensagem[] = [];") }, id), undefined);
   assert.equal(nivel({ [A]: cerebro("", "  const memoria = [];\n"), ...app }, id), undefined);
   assert.equal(nivel({ [A]: cerebro("const memoria = [];").replace("(texto: string)", "(texto: string, memoria: Mensagem[])"), ...app }, id), undefined);
   const py = (topo, dentro = "") => `${topo}\n@app.post('/chat')\ndef chat(p: Pergunta, eu=Depends(get_current_user)):\n${dentro}    historico.append({"role": "user", "content": p.texto})\n    return client.chat.completions.create(model='m', messages=historico)\n`;

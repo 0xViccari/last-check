@@ -1,4 +1,3 @@
-// O mapa das entradas: acha cada jeito de escrever rota, diz o que viu, e só avisa quem guardou o mapa.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

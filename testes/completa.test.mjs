@@ -1,4 +1,3 @@
-// Regras da 1.7: cada uma acusa o erro e deixa passar o certo.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { iaBloqueada } from "../lib/achavel.mjs";
@@ -72,7 +71,6 @@ test("página enorme ou feita para travar não prende a conferência", async () 
   }
 });
 
-/** Site de mentira só com respostas prontas: confere a parte do ar sem sair para a internet. */
 const resp = (t = "", s = 200, h = {}) => ({ s, t, h: new Headers({ "content-type": "text/html", ...h }) });
 const sitio = (rotas) => { const pedidos = []; return { pedidos, pega: async (u) => { pedidos.push(u); return rotas[new URL(u).pathname] ?? resp('<a href="/">Voltar ao início</a>', 404); } }; };
 const base = "https://ze.com.br";

@@ -1,4 +1,3 @@
-// As conferências das automações do GitHub: cada uma tem o par certo, que não pode ser acusado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { acoes, acoesComFalha, automacao, codigoDeEstranho, pega } from "../lib/automacao.mjs";
@@ -14,15 +13,12 @@ const nivel = (itens, id) => itens.find((i) => i.id === id)?.nivel;
 const passo = (gatilho, ...linhas) => `on: ${gatilho}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n${linhas.map((l) => `      ${l}`).join("\n")}\n`;
 
 const PARES = [
-  // Texto de estranho
   ["ci-texto", "trava", passo("issues", "- run: echo \"${{ github.event.issue.title }}\""), passo("issues", "- run: echo \"$T\"", "  env:", "    T: ${{ github.event.issue.title }}")],
   ["ci-texto", "trava", passo("issue_comment", "- uses: actions/github-script@v8", "  with:", "    script: |", "      const x = `${{ github.event.comment.body }}`"), passo("issue_comment", "- uses: actions/github-script@v8", "  with:", "    script: |", "      const x = ${{ toJSON(github.event.comment.body) }}")],
   ["ci-texto", "trava", passo("issue_comment", "- run: echo ${{ github.event.comment.body || 'nada' }}"), passo("issue_comment", "- run: echo ${{ contains(github.event.comment.body, '/publica') }}", "- run: echo ${{ github.event.issue.title == 'x' }}")],
   ["ci-texto", "trava", passo("workflow_run", "- run: git checkout ${{ github.event.workflow_run.head_branch }}"), passo("workflow_run", "- run: git checkout ${{ github.event.workflow_run.head_sha }}")],
-  // No pull_request comum o GitHub já tira as chaves: avisa, não trava.
   ["ci-texto", "avisa", passo("pull_request", "- run: echo ${{ github.head_ref }}"), passo("pull_request", "- run: echo ${{ github.sha }}")],
   ["ci-mensagem", "avisa", passo("push", "- run: echo \"${{ github.event.head_commit.message }}\""), passo("push", "- run: echo ${{ github.event.head_commit.id }}", "- if: contains(github.event.head_commit.message, 'x')", "  run: date")],
-  // Código de estranho
   ["ci-alvo", "trava", passo("pull_request_target", "- uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}", "- run: npm test"), passo("pull_request_target", "- uses: actions/checkout@v4.2.2", "- run: npm test")],
   ["ci-alvo", "trava", passo("pull_request_target", "- uses: actions/checkout@v7", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}", "    allow-unsafe-pr-checkout: true"), passo("pull_request", "- uses: actions/checkout@v7", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-alvo", "trava", passo("pull_request_target", "- run: |", "    gh pr checkout 1", "    npm test"), passo("pull_request_target", "- run: gh pr edit 1 --add-label x")],
@@ -31,17 +27,13 @@ const PARES = [
   ["ci-alvo", "trava", passo("pull_request_target", `- uses: actions/checkout@${SHA} # v5.0.1`, "  with:", "    ref: ${{ github.head_ref }}"), passo("pull_request_target", "- if: github.event.pull_request.head.repo.full_name == github.repository", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-recusa", "avisa", passo("pull_request_target", "- uses: actions/checkout@v4", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- uses: actions/checkout@v4")],
   ["ci-recusa", "avisa", passo("pull_request_target", `- uses: actions/checkout@${SHA} # v5.1.0`, "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request", "- uses: actions/checkout@v4")],
-  // Só buscar o PR para comparar não roda nada; escrever o nome de quem pediu não confere nada.
   ["ci-alvo", "trava", passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git checkout pr && npm test"), passo("pull_request_target", "- run: |", "    git fetch origin pull/1/head:pr", "    git diff main..pr --stat")],
   ["ci-alvo", "trava", passo("pull_request_target", "- run: echo \"PR de ${{ github.actor }}\"", "- uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- if: github.actor == 'fulana'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-alvo", "trava", passo("issue_comment", "- uses: actions/checkout@v7", "  with:", "    ref: refs/pull/${{ github.event.issue.number }}/merge"), passo("[pull_request, issue_comment]", "- if: github.event_name == 'pull_request'", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
-  // Pular o robô não é conferir quem pede; só aceitar o próprio repositório, sim.
   ["ci-alvo", "trava", passo("pull_request_target", "- if: github.actor != 'dependabot[bot]' && !contains(github.event.pull_request.labels.*.name, 'pula')", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}"), passo("pull_request_target", "- if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name", "  uses: actions/checkout@v4.2.2", "  with:", "    ref: ${{ github.event.pull_request.head.sha }}")],
   ["ci-texto", "trava", passo("issues", "- run: echo ${{ github.event.issue.body && github.event.issue.title }}"), passo("issues", "- run: echo \"${{ !github.event.issue.body && 'vazia' || 'ok' }} ${{ github.event.issue.title && 'tem' }}\"")],
-  // `#` dentro de um bloco ou de aspas é texto; `script` dentro de `env:` é nome de variável
   ["ci-texto", "trava", passo("issues", "- run: |", "    echo \"Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}\""), passo("issues", "- env:", "    script: ${{ github.event.issue.title }}", "    run: ${{ github.event.issue.title }}", "  run: echo \"$script\"")],
   ["ci-texto", "trava", passo("issues", "- run: \"echo '#1 ${{ github.event.issue.title }}'\""), passo("issues", "- run: echo ${{ contains(github.event.issue.title, 'fix(api)') }} ${{ contains(fromJSON('[\"a\"]'), github.event.issue.title) }}")],
-  // Senha, condição, chaves
   ["ci-senha", "trava", "on: push\njobs:\n  a:\n    container:\n      image: x/y:1\n      credentials:\n        username: eu\n        password: troque123\n", "on: push\njobs:\n  a:\n    container:\n      image: x/y:1\n      credentials:\n        username: eu\n        password: ${{ secrets.SENHA }}\n    env:\n      password: nome-do-campo\n"],
   ["ci-condicao", "avisa", passo("push", "- if: ${{ github.ref == 'refs/heads/main' }} && success()", "  run: date"), passo("push", "- if: ${{ github.ref == 'refs/heads/main' && success() }}", "  run: date")],
   ["ci-condicao", "avisa", passo("push", "- if: |", "    ${{ github.ref == 'refs/heads/main' }}", "  run: date"), passo("push", "- if: |", "    github.ref == 'refs/heads/main' &&", "    success()", "  run: date", "- if: >-", "    ${{ github.ref == 'x' }}", "  run: date", "- if: \"${{ always() }}\"", "  run: date", "- if: &regra ${{ github.ref == 'x' }}", "  run: date", "- if: *regra", "  run: date", "- if: >", "    ${{ github.ref == 'x' }}", "  run: date", "- if: ${{ contains(fromJSON('{\"a\":{\"b\":1}}'), 'x') }}", "  run: date")],
@@ -53,7 +45,6 @@ const PARES = [
   ["ci-robo", "avisa", passo("pull_request_target", "- if: \"'renovate[bot]' == github.actor\"", "  run: gh pr review --approve 1"), passo("pull_request_target", "- if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'", "  run: gh pr review --approve 1")],
   ["ci-robo", "avisa", passo("pull_request", "- if: github.actor == 'dependabot[bot]'", "  run: gh pr merge --auto 1"), passo("pull_request", "- if: github.actor != 'dependabot[bot]'", "  run: npm test", "- if: github.actor == 'dependabot[bot]'", "  run: npm test")],
   ["ci-antigo", "avisa", "on: push\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n", "on: push\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: false\n"],
-  // Etiqueta que muda de lugar
   ["ci-etiqueta", "avisa", passo("push", "- uses: alguem/publica@v2", "  with:", "    token: ${{ secrets.NPM }}"), passo("push", `- uses: alguem/publica@${SHA} # v2`, "  with:", "    token: ${{ secrets.NPM }}", "- uses: actions/setup-node@v7")],
   ["ci-etiqueta", "avisa", `permissions:\n  id-token: write\n${passo("push", "- uses: alguem/publica@v2")}`, passo("push", "- uses: alguem/publica@v2", "  with:", "    token: ${{ secrets.GITHUB_TOKEN }}")],
 ];
@@ -103,7 +94,7 @@ test("automação que começa depois de outra só pesa se a outra roda em pull r
   const antes = (g) => `name: Testes\non: ${g}\njobs: {}\n`, B = ".github/workflows/b.yml", diz = (a, b) => nivel(roda({ [A]: a, [B]: b }), "ci-alvo");
   assert.equal(diz(depois("v4.2.2"), antes("[push, pull_request]")), "trava");
   assert.equal(diz(depois("v4.2.2"), antes("push")), "ok");
-  assert.equal(diz(depois("v4"), antes("pull_request")), "ok"); // o checkout recusa sozinho
+  assert.equal(diz(depois("v4"), antes("pull_request")), "ok");
   const so = (cond) => diz(depois("v4.2.2").replace("    steps:", `    if: ${cond}\n    steps:`), antes("pull_request"));
   assert.equal(so("github.event.workflow_run.event == 'push'"), "ok");
   assert.equal(so("github.event.workflow_run.head_repository.full_name == github.repository"), "ok");
@@ -117,7 +108,7 @@ test("a conferência vale para o trabalho dela e para quem espera por ela", () =
   assert.equal(codigoDeEstranho(`${topo}  testa:\n${baixa}  publica:\n    needs: testa\n    environment: loja\n    steps:\n      - run: ./x\n`), "trava");
   for (const n of ["porta", "[porta, outra]", "\n      - outra\n      - porta"]) assert.equal(codigoDeEstranho(`${topo}${porta}  testa:\n    needs: ${n}\n${baixa}`), null, n);
   assert.equal(codigoDeEstranho(`${topo}${porta}  meio:\n    needs: porta\n    steps:\n      - run: date\n  testa:\n    needs: meio\n${baixa}`), null);
-  assert.equal(codigoDeEstranho(`${topo}  a:\n    needs: b\n${baixa}  b:\n    needs: a\n    steps:\n      - run: date\n`), "trava"); // um espera o outro: não entra em laço
+  assert.equal(codigoDeEstranho(`${topo}  a:\n    needs: b\n${baixa}  b:\n    needs: a\n    steps:\n      - run: date\n`), "trava");
 });
 
 test("etiqueta só pesa no trabalho que tem chave, e o cofre inteiro não vai para a casa dos outros", () => {
@@ -128,7 +119,7 @@ test("etiqueta só pesa no trabalho que tem chave, e o cofre inteiro não vai pa
   const chama = (de) => `on: push\njobs:\n  b:\n    uses: ${de}/fluxos/.github/workflows/x.yml@${SHA}\n    secrets: inherit\n`, pk = { "package.json": '{"repository":"minha/loja"}' };
   assert.equal(nivel(roda({ [A]: chama("outra"), ...pk }), "ci-chaves"), "avisa");
   assert.equal(nivel(roda({ [A]: chama("minha"), ...pk }), "ci-chaves"), undefined);
-  assert.equal(nivel(roda(chama("outra")), "ci-chaves"), undefined); // sem saber de quem é o projeto, não acusa
+  assert.equal(nivel(roda(chama("outra")), "ci-chaves"), undefined);
 });
 
 test("lê a versão da etiqueta e a do comentário ao lado do commit", () => {

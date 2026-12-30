@@ -1,4 +1,3 @@
-// A conferência que roda no navegador: pasta, zip e link, com entrada torta e maldosa. Sem rede: o GitHub daqui é de mentira.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -14,7 +13,6 @@ const arquivo = (nome, conteudo) => ({ caminho: nome, arquivo: new File([conteud
 const de = (r, id) => r.itens.find((i) => i.id === id);
 const recusa = (p, motivo, busca) => assert.rejects(() => trabalha({ semRede: true, ...p }, undefined, busca), (e) => { assert.equal(e.motivo, motivo); return true; });
 
-/** Um zip de verdade, montado à mão. `mente` troca o tamanho declarado; `cru` guarda sem apertar. */
 function zip(arquivos, { comentario = "", mente, cru, senha } = {}) {
   const partes = [], indice = []; let onde = 0;
   for (const [nome, conteudo] of Object.entries(arquivos)) {
@@ -28,7 +26,6 @@ function zip(arquivos, { comentario = "", mente, cru, senha } = {}) {
   return new File([Buffer.concat([...partes, ...indice, f, Buffer.from(comentario)])], "loja.zip");
 }
 
-// 28/12: os testes rodavam com o `path` do Node, e no navegador a página parava no meio com projeto que divide as rotas em arquivos.
 test("tudo que lib/ usa de path existe no navegador, com a mesma resposta", () => {
   const pasta = new URL("../lib/", import.meta.url), usados = new Set(readdirSync(pasta).flatMap((f) => [...readFileSync(new URL(f, pasta), "utf8").matchAll(/\bpath\.posix\.(\w+)/g)].map((m) => m[1])));
   assert.ok(usados.size >= 3);
@@ -76,8 +73,8 @@ test("zip torto ou maldoso é recusado com motivo", async () => {
   await recusa({ tipo: "zip", arquivo: new File(["não sou zip, sou só um texto comprido"], "a.zip") }, "nao-e-zip");
   await recusa({ tipo: "zip", arquivo: new File([""], "a.zip") }, "nao-e-zip");
   await recusa({ tipo: "zip", arquivo: zip({ "a.js": "1" }, { senha: true }) }, "senha");
-  await recusa({ tipo: "zip", arquivo: zip({ "a.js": "x".repeat(4_000_000) }, { mente: 10 }) }, "grande"); // diz 10 bytes, abre 4 MB
-  for (const cru of [false, true]) await recusa({ tipo: "zip", arquivo: zip({ "a.js": "x".repeat(2_000) }, { mente: 1, cru }) }, "grande"); // cabe no teto do arquivo, mas furaria o da soma
+  await recusa({ tipo: "zip", arquivo: zip({ "a.js": "x".repeat(4_000_000) }, { mente: 10 }) }, "grande");
+  for (const cru of [false, true]) await recusa({ tipo: "zip", arquivo: zip({ "a.js": "x".repeat(2_000) }, { mente: 1, cru }) }, "grande");
   await recusa({ tipo: "zip", arquivo: zip({ "../../fora.js": "1", "/raiz.js": "1" }) }, "vazio");
   const cortado = new Uint8Array(await zip({ "a.js": "1", "b.js": "2" }).arrayBuffer()); cortado.fill(0, 0, 40);
   await recusa({ tipo: "zip", arquivo: new File([cortado], "a.zip") }, "nao-e-zip");
@@ -136,7 +133,7 @@ test("skill de golpe não se perdoa pelo próprio security-test.json, e o que o 
   assert.ok(limpo.golpe && ids.length && limpo.perdoados === 0);
   const r = await roda({ ...Object.fromEntries(ids.map((i) => [`${i}:SKILL.md`, "revisado"])), "rls:pedidos": "é pública" });
   assert.ok(r.golpe); assert.equal(r.trava, limpo.trava); assert.equal(r.perdoados, 1);
-  assert.equal((await roda(["ia-cala"])).trava, limpo.trava); // lista no lugar do objeto não derruba
+  assert.equal((await roda(["ia-cala"])).trava, limpo.trava);
 });
 
 test("o projeto não se absolve por link, zip nem pasta; quem é dono diz que é, e aí vale", async () => {
