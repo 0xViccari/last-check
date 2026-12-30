@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.16.1
+- uses: 0xViccari/last-check@v2.17.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -185,7 +185,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.16.1
+  - uses: 0xViccari/last-check@v2.17.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -223,7 +223,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 **Trava a publicação**
 
 - **Dado de cliente aberto:** o endereço que a sua página chama entrega CPF, e-mail ou senha guardada a quem não entrou.
-- **Segredos:** 27 tipos de chave nos arquivos e em todo o histórico do git, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
+- **Segredos:** 55 tipos de chave nos arquivos e em todo o histórico do git, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
 - **Banco:** tabela do Supabase sem RLS, política que deixa todos gravarem, Firebase em modo de teste.
 - **Injeção:** texto de um estranho escrito dentro de uma consulta ao banco, de um comando ou de um `eval`.
 - **Contas e pagamento:** chave de IA indo para o navegador, login que aceita crachá falso, senha guardada sem proteção, segredo do login escrito no código, quem não pode entrar e entra assim mesmo.

@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.16.1
+- uses: 0xViccari/last-check@v2.17.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -173,7 +173,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.16.1
+  - uses: 0xViccari/last-check@v2.17.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -211,7 +211,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 **Blocks shipping**
 
 - **Customer data left open:** an address your page calls hands out ID numbers, e-mails or stored passwords to people who never signed in.
-- **Secrets:** 27 kinds of key in your files and in the whole git history, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
+- **Secrets:** 55 kinds of key in your files and in the whole git history, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
 - **Database:** Supabase tables without RLS, policies that let everyone write, Firebase in test mode.
 - **Injection:** outside text written inside a database query, a command or an `eval`.
 - **Accounts and payments:** AI keys shipped to the browser, forgeable login tokens, passwords stored unprotected, sign-in secrets written in code, people refused who still get in.

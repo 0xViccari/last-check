@@ -1,5 +1,12 @@
 # Versões
 
+## 2.17.0
+
+**De 27 para 55 tipos de chave.**
+
+- **Mais serviços reconhecidos.** Notion, Linear, Perplexity, Brevo, Airtable, Square, Postman, Sentry, PlanetScale, Grafana, Facebook e Instagram, Cloudflare, 1Password, Doppler, Databricks, Heroku, Fly, RubyGems, Vault, Pulumi, Terraform, Teams, Bedrock, age, Shippo, EasyPost, Azure e Artifactory. No GitLab, mais formatos de token.
+- **De onde vieram.** Os formatos novos foram adaptados das regras do gitleaks (MIT); a licença está em `lib/segredos.LICENCA.txt`.
+
 ## 2.16.1
 
 - **Recado interno contado como conversa.** "O dono perguntou", "definição do dono, 2025-03-10", "10/03: saiu, reprovado pelo dono" e uma fala entre aspas atribuída ao cliente agora viram aviso. "Dono do álbum", "saldo do dono" e afins seguem de fora.
