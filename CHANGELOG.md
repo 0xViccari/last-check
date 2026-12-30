@@ -1,5 +1,11 @@
 # Versões
 
+## 2.12.1
+
+**Página compactada deixa de levar bronca à toa.**
+
+- Site que sai sem aspas no HTML (`<meta name=viewport …>`) era acusado de não ter ajuste de celular, ícone, idioma ou descrição. O navegador lê igual, e agora a conferência também.
+
 ## 2.12.0
 
 **Site e projeto numa rodada só, e três conferências novas para o que está no ar.**
