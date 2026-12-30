@@ -4,7 +4,6 @@ import { opcoes, Projeto, Relatorio } from "../lib/base.mjs";
 import { injecoes } from "../lib/injecoes.mjs";
 import { projeto } from "./ajuda.mjs";
 
-/** Monta um projeto com os arquivos dados, roda só a parte de injeção e devolve os ids achados. */
 function roda(arquivos, cfg = {}) {
   opcoes.en = false;
   const p = projeto(arquivos, { git: false });
@@ -19,19 +18,18 @@ test("acha cada tipo de injeção, uma vez por linha", () => {
   const r = roda({
     "api.js": [
       "export function busca(req, res) {",
-      "  db.query(`SELECT * FROM u WHERE nome = '${req.query.nome}'`);", // sql
-      "  execSync('convert ' + req.body.arquivo);", // comando
-      "  fs.readFile(req.params.caminho, cb);", // arquivo
-      "  fetch(req.query.url).then(ok);", // endereco
-      "  el.innerHTML = req.body.texto;", // html
+      "  db.query(`SELECT * FROM u WHERE nome = '${req.query.nome}'`);",
+      "  execSync('convert ' + req.body.arquivo);",
+      "  fs.readFile(req.params.caminho, cb);",
+      "  fetch(req.query.url).then(ok);",
+      "  el.innerHTML = req.body.texto;",
       "}",
-      "eval(nomeDoModulo);", // codigo: não exige dado de fora
+      "eval(nomeDoModulo);",
     ].join("\n"),
   });
   for (const k of ["sql", "comando", "arquivo", "endereco", "html", "codigo"]) {
     assert.ok(r.ids.some((id) => id.startsWith(`inj:api.js`) && r.item(id)), k);
   }
-  // Consulta e comando com o pedido escrito dentro do texto são erro certo; nos outros a proteção pode estar em outro lugar.
   assert.deepEqual(r.itens.filter((i) => i.nivel === "trava").map((i) => i.id), ["inj:api.js:2", "inj:api.js:3"]);
   assert.ok(r.itens.every((i) => i.detalhe.startsWith("api.js:")), "aponta arquivo e linha");
 });
@@ -39,12 +37,12 @@ test("acha cada tipo de injeção, uma vez por linha", () => {
 test("código seguro não vira alarme", () => {
   const r = roda({
     "ok.js": [
-      "db.query('SELECT * FROM u WHERE id = $1', [req.params.id]);", // com parâmetro
-      "db.query(`SELECT * FROM paises WHERE ativo = true`);", // sem dado de fora
-      "execFile('git', ['log', '--oneline']);", // lista, sem shell",
-      "fetch('https://api.interna/precos');", // endereço fixo
-      "el.textContent = req.body.texto;", // texto, não HTML
-      "const base = fs.readFileSync(path.join(PASTA, path.basename(req.query.f)));", // tem guarda de caminho
+      "db.query('SELECT * FROM u WHERE id = $1', [req.params.id]);",
+      "db.query(`SELECT * FROM paises WHERE ativo = true`);",
+      "execFile('git', ['log', '--oneline']);",
+      "fetch('https://api.interna/precos');",
+      "el.textContent = req.body.texto;",
+      "const base = fs.readFileSync(path.join(PASTA, path.basename(req.query.f)));",
     ].join("\n"),
   });
   assert.deepEqual(r.ids, ["injecao"]);
@@ -90,7 +88,6 @@ test("servidor MCP: argumento de ferramenta virando comando é dado de fora", ()
   const topo = 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";';
   const r = roda({
     "mcp.js": [topo, "server.tool('chave', forma, async ({ comment }) => {", "  execSync(`ssh-keygen -C \"${comment}\"`);", "  execSync('git log ' + ramo);", "});"].join("\n"),
-    // argumentos em lista, comando fixo e a mesma linha fora de um servidor MCP: nada a dizer
     "bom.js": [topo, "execFileSync('ssh-keygen', ['-C', `${comment}`]);", "execSync('git status');"].join("\n"),
     "montar.js": "execSync(`git tag v${versao}`);",
   });

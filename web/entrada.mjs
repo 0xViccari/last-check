@@ -1,5 +1,3 @@
-// Como o projeto chega no navegador: pasta arrastada, zip ou link do GitHub. Tudo é lido no aparelho da pessoa; nada é enviado.
-// O zip pode ser de um estranho: tem teto de arquivos e de tamanho, e nada do que vem nele é executado.
 import { BINARIO, eEnv, TRAVA } from "../lib/base.mjs";
 import { daPasta, pronta } from "../lib/memoria.mjs";
 
@@ -46,7 +44,7 @@ async function abreDeflate(bytes, max) {
   for (let n = 0; ;) {
     const { done, value } = await leitor.read();
     if (done) break;
-    if ((n += value.length) > max) { await leitor.cancel(); throw new Recusa("grande"); } // o zip mentiu sobre o tamanho
+    if ((n += value.length) > max) { await leitor.cancel(); throw new Recusa("grande"); }
     partes.push(value);
   }
   return new Blob(partes).text();
@@ -54,7 +52,6 @@ async function abreDeflate(bytes, max) {
 
 export async function doZip(arquivo, passo) {
   const v = new DataView(await arquivo.arrayBuffer()), bytes = new Uint8Array(v.buffer), nomeDe = new TextDecoder();
-  // O índice do zip fica no fim, atrás de um comentário de até 64 KB.
   let fim = v.byteLength - 22;
   for (const limite = Math.max(0, fim - 65_535); fim >= limite && v.getUint32(fim, true) !== 0x06054b50; fim--);
   if (fim < 0 || v.byteLength < 22 || v.getUint32(fim, true) !== 0x06054b50) throw new Recusa("nao-e-zip");
@@ -76,14 +73,12 @@ export async function doZip(arquivo, passo) {
     abre() {
       if (x.onde + 30 > v.byteLength || v.getUint32(x.onde, true) !== 0x04034b50) throw new Recusa("nao-e-zip");
       const ini = x.onde + 30 + v.getUint16(x.onde + 26, true) + v.getUint16(x.onde + 28, true), dado = bytes.subarray(ini, ini + x.preso);
-      // O teto da soma usa o tamanho que o zip declara: abrir mais do que o declarado seria passar por fora dele.
       if (x.metodo === 0) { if (dado.length > x.tamanho) throw new Recusa("grande"); return nomeDe.decode(dado); }
       if (x.metodo !== 8) throw new Recusa("nao-e-zip");
       return abreDeflate(dado, Math.min(x.tamanho, teto(x.nome)));
     },
   })).filter((e) => e.caminho && interessa(e.caminho)));
   if (!entradas.length) throw new Recusa("vazio");
-  // O zip que o GitHub gera leva o commit no comentário: ali tudo foi publicado. Zip feito à mão é só uma pasta.
   const veioDoGit = /^[0-9a-f]{40}$/.test(comentario);
   return { nome: (cima || arquivo.name?.replace(/\.zip$/i, "") || "projeto").replace(veioDoGit ? /-(?:main|master|[0-9a-f]{40})$/ : /$^/, ""), veioDoGit, total: entradas.length, ...(await junta(entradas, passo)) };
 }
@@ -108,7 +103,6 @@ export async function doGitHub(link, passo, busca = fetch) {
   if (a.status === 403 || a.status === 429) throw new Recusa("limite");
   if (!a.ok) throw new Recusa("rede");
   const { tree = [], truncated = false, sha } = await a.json();
-  // Pelo nome do ramo, o GitHub entrega cópia guardada por 5 minutos: quem conserta e testa de novo via o defeito velho. Pela versão exata, não.
   const versao = /^[0-9a-f]{40}$/.test(sha) ? sha : r.ramo;
   const todos = tree.filter((x) => x.type === "blob" && x.mode !== "120000" && interessa(x.path)).map((x) => ({ caminho: x.path, tamanho: x.size ?? 0 }));
   if (!todos.length) throw new Recusa("vazio");

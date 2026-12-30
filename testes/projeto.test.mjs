@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chave, projeto } from "./ajuda.mjs";
 
-/** Cada linha: id da regra, nível esperado, projeto com o defeito e o mesmo projeto certo. */
 const PARES = [
   ["android-debug", "trava", { "app/src/main/AndroidManifest.xml": '<application android:debuggable="true"/>' }, { "app/src/main/AndroidManifest.xml": '<!-- android:debuggable="true" --><application android:label="x"/>' }],
   ["android-http", "avisa", { "app/AndroidManifest.xml": '<application android:usesCleartextTraffic="true"/>' }, { "app/AndroidManifest.xml": '<application android:usesCleartextTraffic="false"/>' }],

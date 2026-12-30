@@ -1,4 +1,3 @@
-// Dado de pessoas que a página entrega a qualquer um, pasta e site numa rodada só, e "certo" só para o que foi lido.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -13,7 +12,6 @@ import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { abreNoNavegador } from "../lib/papel.mjs";
 import { chamados, cpfValido, pessoasEm, pessoasNoAr } from "../lib/pessoas.mjs";
 
-/** CPF inventado na hora, com os dois números do fim certos: nenhum fica escrito aqui. */
 const cpf = (semente) => { const n = String(semente).padStart(9, "1"); for (let a = 0; a < 100; a++) { const x = n + String(a).padStart(2, "0"); if (cpfValido(x)) return x.replace(/(...)(...)(...)(..)/, "$1.$2.$3-$4"); } };
 const json = (x, h = {}) => ({ s: 200, t: JSON.stringify(x), h: new Headers({ "content-type": "application/json", ...h }) });
 const ve = async (rotas, textos, cfg = {}) => {

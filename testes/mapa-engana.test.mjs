@@ -1,4 +1,3 @@
-// Código comum que fazia o mapa dizer "vi login" sem ninguém conferir nada, ou perder a entrada. Cada caso já enganou uma versão dele.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { semComentario } from "../lib/base.mjs";
@@ -7,7 +6,6 @@ import { entradas } from "../lib/mapa.mjs";
 
 const API = "export async function POST(req) {\n  const { userId } = await req.json();\n  await db.user.delete({ where: { id: userId } });\n  return Response.json({ ok: true });\n}\n";
 const MW = (m) => `import { createServerClient } from '@supabase/ssr';\nexport async function middleware(request) {\n  const response = NextResponse.next({ request });\n  const { data: { user } } = await supabase.auth.getUser();\n${m}  return response;\n}\nexport const config = { matcher: ['/((?!_next/static|favicon.ico).*)'] };\n`;
-/** [nome, arquivos, entrada, o que o mapa deve dizer]; undefined = não é entrada */
 const casos = [
   ["middleware só renova cookie", { "middleware.ts": MW(""), "app/api/admin/delete/route.ts": API }, "POST /api/admin/delete", ""],
   ["middleware só protege /dashboard", { "middleware.ts": MW("  if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {\n    return NextResponse.redirect(new URL('/login', request.url));\n  }\n"), "app/api/admin/delete/route.ts": API }, "POST /api/admin/delete", ""],

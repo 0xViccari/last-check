@@ -1,19 +1,14 @@
-// A prova pedida pelo dono da ferramenta: o mesmo projeto como repositório, zip, pasta, terminal e site no ar dá a mesma resposta.
-// Dividido em partes (portas-1 a portas-6) para rodarem ao mesmo tempo: cada projeto entra por seis portas.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CODIGO, SITE_CERTO, SITES } from "./cenarios.mjs";
 import { noSite, portas } from "./portas.mjs";
 
-/** O que uma porta enxerga e a outra não tem como ver. Nada fora daqui pode ser diferente. */
 export const SO_ALI = {
-  terminal: ["segredo-historico"], // o histórico do git só existe na pasta de quem tem o projeto
-  terminalSemGit: ["sem-git"], // e só ali dá para saber que o projeto não usa git
+  terminal: ["segredo-historico"],
+  terminalSemGit: ["sem-git"],
 };
-/** Lido do endereço: resposta do servidor, certificado, domínio e o que o navegador baixa. */
 export const SO_NO_AR = ["https", "certificado", "hsts", "nosniff", "moldura", "referencia", "csp", "cors", "cookie", "navegador", "og-imagem", "email-falso", "script-sem-dono", "erro-404", "erro-404-saida", "js-pesado", "resposta-lenta", "fone-solto", "dado-aberto", "vazia", "link-quebrado"];
-/** Lido dos arquivos: código, chaves e banco, que o visitante não recebe. */
-export const SO_NOS_ARQUIVOS = ["segredo-arquivos", "env-no-git", "gitignore", "nome-publico", "arquivo-de-chave", "tls", "codigo", "injecao", "imagem-pesada", "aparencia:fontes", "lgpd:dado"];
+export const SO_NOS_ARQUIVOS = ["segredo-arquivos", "env-no-git", "gitignore", "nome-publico", "arquivo-de-chave", "tls", "codigo", "injecao", "imagem-pesada", "aparencia:fontes", "lgpd:dado", "sobra-caminho", "sobra-diario", "sobra-sessao"];
 export const TOTAL = CODIGO.length * 2 + SITES.length + 1;
 
 const casa = (id, q) => (q instanceof RegExp ? q.test(id) : id === q), resumo = (itens, fora = []) => itens.filter((i) => !fora.includes(i.id)).map((i) => `${i.nivel} ${i.id} ${i.detalhe}`).sort();

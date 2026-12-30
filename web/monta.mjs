@@ -1,6 +1,3 @@
-// Junta o motor num arquivo só, para o navegador:
-//   node web/monta.mjs pasta/de/saida
-// Precisa do esbuild só para montar (npm i --no-save esbuild, ou ESBUILD=caminho/do/pacote). Quem usa a ferramenta não precisa dele.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

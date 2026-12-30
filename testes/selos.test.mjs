@@ -1,4 +1,3 @@
-// O README é a primeira coisa que alguém vê: selo com "invalid" ou versão velha derruba a confiança no resto.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";

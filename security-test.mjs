@@ -60,7 +60,6 @@ if (tem("versao", "version")) fim(VERSAO, 0);
 if (estranha) fim(t(`Não conheço ${estranha.nome}.${estranha.perto ? ` Você quis dizer --${estranha.perto}?` : ""} Ajuda: --ajuda`, `Unknown option ${estranha.nome}.${estranha.perto ? ` Did you mean --${estranha.perto}?` : ""} Help: --help`), 2);
 const soltos = args.filter((a) => !a.startsWith("--")), enderecos = soltos.filter((a) => /^https?:\/\//.test(a)), ordem = soltos.find((a) => ["iniciar", "init", "exemplo", "demo"].includes(a));
 const ehPasta = (a) => { try { return fs.statSync(a).isDirectory(); } catch { return false; } };
-// Pasta e endereço juntos: confere os dois numa rodada só.
 const pastaSolta = !enderecos.some(doRepositorio) && !ordem && !valor("pasta", "dir") ? soltos.find(ehPasta) : undefined;
 const estranho = soltos.find((a) => !enderecos.includes(a) && a !== ordem && a !== pastaSolta);
 if (estranho) fim(t(`Não entendi "${estranho}". Endereço começa com https://, e pasta precisa existir. Ajuda: --ajuda`, `I did not get "${estranho}". Addresses start with https://, and a folder has to exist. Help: --help`), 2);
@@ -100,7 +99,7 @@ if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteir
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
 const deles = repo ? doProprioProjeto(fs.existsSync(path.join(raiz, "security-test.json")) ? fs.readFileSync(path.join(raiz, "security-test.json"), "utf8") : "") : null;
-let cfg = exemplo ? exemplo.cfg : repo ? { ...deles.cfg, nome: repo.nome } : {}; // repositório baixado não se absolve: o que ele manda ignorar conta, e a pessoa fica sabendo
+let cfg = exemplo ? exemplo.cfg : repo ? { ...deles.cfg, nome: repo.nome } : {};
 if (!repo && !exemplo && fs.existsSync(arqCfg)) try { cfg = emPortugues(JSON.parse(fs.readFileSync(arqCfg, "utf8"))); } catch (e) { fim(t(`Não consegui ler ${arqCfg}: ${e.message}`, `Could not read ${arqCfg}: ${e.message}`), 2); }
 
 const dosDois = pastaSolta !== undefined && enderecos.length > 0;
@@ -144,7 +143,6 @@ if (!soSite) {
   lembraMotivo(rel.itens, deles?.motivos);
   if (visto.oQueE) diz(tinta("2", visto.oQueE));
   oQueE = visto.oQueE;
-  // As falhas antigas. Repositório baixado e exemplo não passam por aqui: o arquivo que viesse neles perdoaria o que quisesse.
   const arqBase = path.join(raiz, BASE), escrita = repo || exemplo || !fs.existsSync(arqBase) ? null : fs.readFileSync(arqBase, "utf8");
   if (escrita !== null) {
     base = le(escrita);
@@ -176,7 +174,6 @@ if (!soSite) {
 }
 let deixou = 0;
 if (!soSite && !repo && !exemplo) {
-  // A resposta da IA da pessoa. Repositório baixado não passa por aqui: a resposta que viesse nele não vale nada.
   const p = new Projeto(raiz), lida = p.texto(RESPOSTA);
   if (lida !== null) cobra(p, lida, rel);
   const mapa = p.texto(MAPA);
@@ -191,7 +188,6 @@ for (const s of locais) {
   await site(s, cfgDoSite, rel);
   if (querTela) await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen") });
 }
-// Pasta e site no ar dizem a mesma coisa duas vezes: vale o que o visitante vê.
 if (daPasta && rel.itens.length > daPasta) { const noAr = new Set(rel.itens.slice(daPasta).map((i) => i.id)); rel.itens = rel.itens.filter((i, n) => n >= daPasta || !/^(?:legal:id|legal:termos|lgpd:politica|lgpd:cookie)$/.test(i.id) || !noAr.has(i.id)); }
 
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕"), antiga: tinta("2", "·") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
@@ -199,7 +195,6 @@ for (const g of grupos) {
   if (!tem("tudo", "all") && rel.itens.every((x) => x.grupo !== g || x.nivel === "antiga")) continue;
   diz(`\n${tinta("1", g)}`);
   const doGrupo = agrupa(rel.itens.filter((x) => x.grupo === g)), certos = doGrupo.filter((x) => x.nivel === "ok");
-  // O que está certo vira uma linha: quem lê precisa ver primeiro o que falta.
   if (certos.length > 1 && !tem("tudo", "all")) diz(`  ${marca.ok} ${tinta("2", t(`${certos.length} conferidos e certos`, `${certos.length} checked and fine`))}`);
   for (const i of doGrupo) {
     if ((i.nivel === "antiga" || (i.nivel === "ok" && certos.length > 1)) && !tem("tudo", "all")) continue;
@@ -209,7 +204,7 @@ for (const g of grupos) {
   }
 }
 const linhas = agrupa(rel.itens), [trava, avisa, ok, antigas] = ["trava", "avisa", "ok", "antiga"].map((n) => linhas.filter((i) => i.nivel === n).length);
-const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok"), ...(base ? { antiga: rel.conta("antiga") } : {}) }; // no JSON e no diário vai cada item, então a conta também é por item
+const cru = { trava: rel.conta("trava"), avisa: rel.conta("avisa"), ok: rel.conta("ok"), ...(base ? { antiga: rel.conta("antiga") } : {}) };
 const vereda = veredito(rel.itens, deFora);
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
 if (antigas) { const graves = linhas.filter((i) => i.era === "trava").length; diz(t(`Antigas, ainda abertas: ${antigas}${graves ? ` (${graves} grave${graves === 1 ? "" : "s"})` : ""}. Veja com --tudo.`, `Old, still open: ${antigas}${graves ? ` (${graves} blocking)` : ""}. List them with --all.`)); }
@@ -226,7 +221,6 @@ if (ofereceIa({ trava, avisa, temIa: tem("ia", "ai") || !!valor("ia", "ai"), tty
 if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`${deixou === 1 ? "É 1 arquivo" : `São ${deixou} arquivos`}. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} file${deixou === 1 ? "" : "s"} to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
 if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
-  // Uma linha por rodada, para ver a evolução. Guarda contagem e nível por item, nunca o detalhe (pode ter caminho ou nome de chave). Repo público: deixe fora do Git.
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
   const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, ...cru, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
   const m = novo ? undefined : mudou(fs.readFileSync(alvo, "utf8"), linha);
@@ -269,7 +263,6 @@ else if (aMostra) {
 } else if (process.stdout.isTTY && !exemplo && !deFora && podeMostrar(rel.itens)) diz(tinta("2", t("Quer mostrar? --cartao faz a imagem para postar, --selo faz o do README.", "Want to show it? --card makes an image to post, --badge makes the README one.")));
 if (entrega) {
   const arq = path.resolve(entrega), presa = impede(rel.itens).length;
-  // Com falha grave aberta a folha não sai, nem a que ficou na linha de base: seria o papel dizendo ao cliente que está pronto.
   if (presa) diz(tinta("31", t(`A folha de entrega não saiu: ${presa === 1 ? "1 falha grave ainda está aberta" : `${presa} falhas graves ainda estão abertas`}. Resolva e rode de novo.`, `No handover sheet: ${presa === 1 ? "1 serious finding is" : `${presa} serious findings are`} still open. Fix and run again.`)));
   else {
     const q = tipos(projeto), motivos = [cfg.aceitos, cfg.dependenciasAceitas].flatMap((o) => Object.values(o ?? {})).filter((m) => typeof m === "string" && m.trim());
@@ -278,7 +271,6 @@ if (entrega) {
   }
 }
 if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "summary")), resumo({ nome, itens: linhas, trava, avisa, ok, antigas, vereda, recados }));
-// O GitHub conta os caminhos a partir da raiz do repositório, que na Action é a pasta de onde se roda.
 const rumo = path.relative(process.cwd(), raiz), daqui = repo || rumo.startsWith("..") || path.isAbsolute(rumo) ? "" : rumo;
 if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: daqui })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
 if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, daqui)) diz(a);

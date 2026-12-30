@@ -1,4 +1,3 @@
-// A folha de entrega vai para as mãos de um cliente: ela não pode sair com falha grave, prometer segurança nem mostrar coisa de dentro do projeto.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -16,7 +15,6 @@ function limpa() {
   r.nota("Injeção", "x", "Consulta com texto solto", "avisa", "src/rota-secreta.ts:42", "Use parâmetro em `db.query`.");
   return r.itens;
 }
-/** Projeto de verdade numa pasta, com a chave montada aqui para este arquivo não ser acusado. */
 function pasta(arquivos) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "entrega-"));
   for (const [f, s] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), s); }
@@ -59,7 +57,6 @@ test("no terminal: projeto com chave no código sai com 1 e sem folha; projeto l
   const chave = `sk_${"live"}_${"4eC39HqLyjWDarjtT1zdp7dcAbCdEf"}`, ruim = pasta({ "package.json": "{}", "pago.js": `const stripe = "${chave}";\n` });
   const r = roda(ruim, "--entrega");
   assert.equal(r.cod, 1); assert.match(r.tudo, /A folha de entrega não saiu/); assert.ok(!fs.existsSync(path.join(ruim, "folha-de-entrega.html")));
-  // Guardar a falha na linha de base não libera a folha.
   roda(ruim, "--linha-de-base");
   const de = roda(ruim, "--entrega");
   assert.equal(de.cod, 1); assert.ok(!fs.existsSync(path.join(ruim, "folha-de-entrega.html")));

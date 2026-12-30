@@ -1,4 +1,3 @@
-// Achados da auditoria de 26/12/2026: cada teste falhava antes da correção.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analisaHtml, bloqueiaTudo } from "../lib/achavel.mjs";
@@ -6,7 +5,6 @@ import { familiasDeFonte } from "../lib/aparencia.mjs";
 import { historico } from "../lib/segredos.mjs";
 import { projeto, rapido } from "./ajuda.mjs";
 
-/** Chave privada de mentira, montada em pedaços. */
 const corpo = "MIIEow" + "IBAAKCAQEAu8Yq3nT5wLzR7kXc2VbN9mPfGhJdSaQeWrTyUiOpLkJhGfDsAzXc", ssh = "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW";
 const pem = (tipo, c) => ["-----BEGIN", tipo + "PRIVATE", "KEY-----"].join(" ") + "\n" + c + "\n" + ["-----END", tipo + "PRIVATE", "KEY-----"].join(" ") + "\n";
 const com = (arquivos, fn) => { const p = projeto(arquivos); try { return fn(p); } finally { p.fim(); } };

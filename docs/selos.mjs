@@ -1,5 +1,3 @@
-// Selos do README, desenhados aqui: o serviço de fora falhava de vez em quando, e o GitHub guardava a imagem com "invalid".
-//   node docs/selos.mjs          escreve docs/selos/*.svg com a versão do package.json
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,4 +1,3 @@
-// Correções e regras da 2.1.0. Primeiro o que a ferramenta dizia errado ou calava; depois cada regra nova com o par ruim e o par bom.
 import assert from "node:assert/strict";
 import http from "node:http";
 import { test } from "node:test";
@@ -23,13 +22,11 @@ opcoes.en = false;
 const BONS = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin", "content-security-policy": "default-src 'self'; frame-ancestors 'self'" };
 const semDns = { resolveTxt: async () => { throw Object.assign(new Error("x"), { code: "ETIMEOUT" }); }, resolveCname: async () => { throw Object.assign(new Error("x"), { code: "ENODATA" }); } };
 const le = (rel) => ({ itens: rel.itens, item: (id) => rel.itens.find((i) => i.id === id), nivel: (id) => rel.itens.find((i) => i.id === id)?.nivel });
-/** Servidor de verdade neste computador. */
 async function servidor(rotas) {
   const s = http.createServer((q, r) => { const [c, h, t] = rotas[q.url.split("?")[0]]?.(q) ?? [404, {}, "nada"]; r.writeHead(c, { "content-type": "text/html", ...h }); r.end(t); });
   await new Promise((ok) => s.listen(0, "127.0.0.1", ok));
   return { u: `http://127.0.0.1:${s.address().port}/`, fecha: () => s.close() };
 }
-/** Site com domínio próprio, sem internet: `rotas` responde pelo endereço inteiro. */
 async function dominioFalso(pedido, rotas, cfg = {}, extra = {}) {
   const antes = globalThis.fetch, pedidos = [];
   globalThis.fetch = async (u) => { pedidos.push(String(u)); const r = rotas[String(u)]; if (r instanceof Error) throw r; const [s, h, t] = r ?? [404, {}, "nada"]; return new Response(s === 204 ? null : t, { status: s, headers: { "content-type": "text/html", ...h } }); };
@@ -83,7 +80,6 @@ test("fontes: next/font, @fontsource e o espelho do Bunny contam; o mesmo nome d
   assert.equal(familiasDeFonte('import localFont from "next/font/local"; import { useState } from "react";').size, 0);
   const roda = (fontes) => { const rel = new Relatorio(); aparencia(new ProjetoMemoria({ "package.json": '{"dependencies":{"next":"16.0.0"}}', "app/layout.tsx": `import { ${fontes} } from "next/font/google";` }), {}, rel, { lista: ["Next.js"] }); return le(rel).nivel("aparencia:fontes"); };
   assert.equal(roda("Inter, Lora, Oswald"), "avisa"); assert.equal(roda("Inter, Lora"), "ok");
-  // Alarme falso visto num projeto de verdade: script que desenha imagem lê a fonte do disco e monta HTML com letra provisória.
   const rel = new Relatorio(), desenha = ["caprasimo", "figtree", "lora"].map((n) => `readFile("node_modules/@fontsource/${n}/files/a.woff");`).join("") + "const html = `<style>@font-face{font-family:T;src:url(a)}@font-face{font-family:A;src:url(b)}@font-face{font-family:C;src:url(c)}</style>`;";
   aparencia(new ProjetoMemoria({ "package.json": '{"dependencies":{"next":"16.0.0"}}', "scripts/cartao.tsx": desenha }), {}, rel, { lista: ["Next.js"] }); assert.equal(le(rel).nivel("aparencia:fontes"), "ok");
 });
@@ -95,8 +91,6 @@ test("projeto com páginas demais: o que não foi lido vira dúvida, não acusa�
   assert.ok(grande.item("legal:id").nivel === "ok" || grande.item("legal:id").incompleto || grande.item("legal:id").duvida, "o rodapé existe, só não foi lido");
   assert.equal(roda({ "a.html": '<html lang="pt-BR"><body><p>R$ 10,00 comprar agora</p></body></html>' }).item("legal:id").nivel, "avisa");
 });
-
-// ---- Regras novas: o par ruim é acusado, o par bom passa, e o que não deu para ver não vira nem um nem outro.
 
 const DIA = 86_400_000;
 const roda = async (arquivos, cfg = {}) => { const rel = new Relatorio(); await confere(new ProjetoMemoria(arquivos), cfg, rel, { semRede: true, soSeguranca: true, semProvas: true }); return le(rel); };
@@ -198,7 +192,7 @@ const falta = (c) => Object.assign(new Error(c), { code: c });
 const dnsDe = (t) => ({ resolveTxt: async (n) => { if (t[n] instanceof Error) throw t[n]; if (!t[n]) throw falta("ENODATA"); return [[t[n]]]; }, resolveCname: async () => { throw falta("ENODATA"); } });
 test("SPF: conta o que vem dentro de cada include e só acusa acima de 10", async () => {
   const roda = async (t) => { const rel = new Relatorio(); await dominio({ base: "https://ze.com.br", home: "", pega: async () => ({ s: 404, t: "", h: new Headers() }), dns: dnsDe({ "_dmarc.ze.com.br": "v=DMARC1; p=reject", ...t }) }, {}, rel); return le(rel); };
-  const dentro = { "a.com": "v=spf1 a mx ip4:1.2.3.4 include:b.com -all", "b.com": "v=spf1 include:c.com exists:%{i}.x.com ~all", "c.com": "v=spf1 ip4:1.1.1.1 ptr -all" }; // a.com vale 1+a+mx+(b: 1+exists+(c: 1+ptr)) = 7
+  const dentro = { "a.com": "v=spf1 a mx ip4:1.2.3.4 include:b.com -all", "b.com": "v=spf1 include:c.com exists:%{i}.x.com ~all", "c.com": "v=spf1 ip4:1.1.1.1 ptr -all" };
   temNome(await roda({ ...dentro, "ze.com.br": "v=spf1 include:a.com include:a.com -all" }), "spf-longo");
   assert.match((await roda({ ...dentro, "ze.com.br": "v=spf1 include:a.com include:a.com -all" })).item("spf-longo").detalhe, /pede 14/);
   assert.equal((await roda({ ...dentro, "ze.com.br": "v=spf1 a mx ptr include:a.com ~all" })).nivel("spf-longo"), "ok", "10 é o limite, e cabe");
@@ -242,7 +236,7 @@ test("next.config: imagem de qualquer site avisa; endereço escrito, sem tratame
   for (const x of ['images: { remotePatterns: [{ hostname: "**.loja.com.br" }] }', 'images: { unoptimized: true, remotePatterns: [{ hostname: "**" }] }', 'output: "export", images: { remotePatterns: [{ hostname: "**" }] }', 'images: { loader: "custom", loaderFile: "./l.ts", remotePatterns: [{ hostname: "**" }] }', '// images: { remotePatterns: [{ hostname: "**" }] }']) assert.equal((await cfg(x)).nivel("imagem-de-fora"), undefined, x);
 });
 
-const VALOR = ["q8Zr2Lx9", "Vw4Tn7Bc", "Yk1Hs6Pd"].join(""); // montado em pedaços: nenhum leitor confunde com vazamento
+const VALOR = ["q8Zr2Lx9", "Vw4Tn7Bc", "Yk1Hs6Pd"].join("");
 test("wrangler: segredo em vars trava, e o valor nunca aparece", async () => {
   for (const [f, s] of [["wrangler.toml", `name = "x"\n[vars]\nADMIN_TOKEN = "${VALOR}"\n`], ["wrangler.toml", `[env.production.vars]\nJWT_SECRET = '${VALOR}'\n`], ["wrangler.toml", `vars = { DB_PASSWORD = "${VALOR}" }\n`], ["api/wrangler.jsonc", `{\n  // nota\n  "vars": { "COR": "azul", "RESEND_API_KEY": "${VALOR}" }\n}`], ["wrangler.json", `{"env":{"production":{"vars":{"SESSION_SECRET":"${VALOR}"}}}}`]]) {
     const r = await roda({ [f]: s }); temNome(r, "segredo-wrangler", "trava"); assert.ok(r.item("segredo-wrangler").voce); assert.ok(!JSON.stringify(r.itens).includes(VALOR), "o valor não sai");

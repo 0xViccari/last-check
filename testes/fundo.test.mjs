@@ -1,4 +1,3 @@
-// A segunda leitura: quem lê é a IA da pessoa, e aqui se prova que a ferramenta não acredita nela sem conferir.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

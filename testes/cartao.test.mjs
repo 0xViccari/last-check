@@ -1,4 +1,3 @@
-// O cartão e o selo vão para a rede social de quem testou: não podem contar o que está aberto, nem de quem é o projeto.
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +25,7 @@ test("o cartão não leva nome, arquivo, assunto nem a ordem do que está aberto
   assert.doesNotMatch(c, /loja-da-ana|pedidos|Banco|Tabela|rls/i);
   assert.match(c, /31 pontos certos\. Nada trava\./); assert.match(c, /não que está seguro/); assert.match(c, /29 de dezembro de 2026/);
   const cores = [...c.matchAll(/<path fill="#(84ff2b|ffce54)" d="M[\d.]+ [\d.]+h([\d.]+)v\2h-\2z"/g)].map((m) => m[1]);
-  assert.equal(cores.length, 33); assert.deepEqual(cores.slice(-2), ["ffce54", "ffce54"]); // os abertos sempre no fim
+  assert.equal(cores.length, 33); assert.deepEqual(cores.slice(-2), ["ffce54", "ffce54"]);
 });
 
 test("a marca vai junto, e nada é buscado de fora", () => {

@@ -1,4 +1,3 @@
-// Linha de base: a falha antiga não trava, a nova trava, e ninguém consegue perdoar uma falha nova sem que apareça.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -10,10 +9,9 @@ import { chave as CHAVES, projeto } from "./ajuda.mjs";
 
 const CLI = fileURLToPath(new URL("../security-test.mjs", import.meta.url));
 const ruim = (tabela, x = "q") => `export async function ${x}(req, res) {\n  const r = await db.query("select * from ${tabela} where nome = '" + req.query.${x} + "'");\n  res.json(r);\n}\n`;
-delete process.env.GITHUB_BASE_REF; // estes testes também rodam dentro de um PR de verdade
+delete process.env.GITHUB_BASE_REF;
 const PACOTE = { name: "loja", dependencies: {} };
 const texto = (p) => fs.readFileSync(path.join(p.raiz, BASE), "utf8");
-/** A base precisa da conferência inteira, e aqui não há rede: grava pela mesma função que o programa usa. */
 function guarda(p) {
   const r = spawnSync(process.execPath, [CLI, `--pasta=${p.raiz}`, "--linha-de-base", "--lang=pt"], { encoding: "utf8", timeout: 60_000 });
   return { codigo: r.status, texto: r.stdout + r.stderr };
@@ -100,14 +98,12 @@ test("pull request não perdoa a si mesmo: vale o arquivo do ramo de destino", (
     guarda(p); p.grava("base"); p.git("update-ref", "refs/remotes/origin/main", "HEAD");
     assert.equal(noPr().codigo, 0);
     process.env.GITHUB_BASE_REF = "nao-existe"; assert.equal(guarda(p).codigo, 0, "guardar dentro de um PR lê o arquivo da pasta"); delete process.env.GITHUB_BASE_REF;
-    // O PR abre uma falha e recria o arquivo do zero para escondê-la.
     p.poe({ "api/b.js": ruim("b") }); fs.rmSync(path.join(p.raiz, BASE)); guarda(p); p.grava("pr");
     assert.equal(p.roda().codigo, 0, "fora do PR o arquivo novo vale: por isso ele fica à vista no Git");
     const r = noPr();
     assert.equal(r.codigo, 1);
     assert.match(r.texto, /não est(?:á|ão) no ramo de destino/);
     assert.equal(r.itens.filter((i) => i.nivel === "trava").length, 1);
-    // Sem o ramo de destino, ou com ele sem arquivo que sirva, nada é perdoado.
     const semRamo = noPr("nao-existe"); assert.equal(semRamo.codigo, 1); assert.match(semRamo.texto, /Não achei o ramo/);
     for (const conteudo of [null, "{quebrado"]) {
       p.git("checkout", "-q", "--orphan", conteudo ? "torto" : "vazio"); if (conteudo) p.poe({ [BASE]: conteudo }); else p.git("rm", "-q", "--cached", BASE);

@@ -1,4 +1,3 @@
-// O teste de site pela página: o motor pede ao servidor dela, em lotes, e confere aqui. Sem rede: o servidor e o DNS são de mentira.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desembrulha, dnsPublico, enderecoDoSite, janela } from "../web/janela.mjs";
@@ -12,7 +11,6 @@ function embrulha(lista) {
   const b = Buffer.concat(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 }
 const html = (t) => ({ s: 200, h: [["content-type", "text/html; charset=utf-8"], ["content-encoding", "br"]], t });
-/** Um site de mentira atrás da janela. `rotas` responde por endereço inteiro. */
 function mundo(rotas, dns = {}) {
   const pedidos = [], viagens = [];
   const busca = async (u, o) => {

@@ -1,5 +1,3 @@
-// O que o NodeGoat, o Juice Shop e o nodejs-goof ensinaram: falhas clássicas que a ferramenta deixava passar.
-// Cada uma aqui está escrita de outro jeito, com o par certo do lado, que não pode ser acusado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { anotacoes } from "../lib/anotacoes.mjs";
@@ -16,7 +14,6 @@ function acha(texto, arq = "server/rota.js") {
   return rel.itens.filter((i) => i.nivel !== "ok");
 }
 const ids = (...a) => acha(...a).map((i) => `${i.nivel}:${i.id}`);
-/** ruins: [linhas, o que tem de aparecer]; bons: linhas que não podem acusar nada. */
 function par(nome, ruins, bons) {
   test(nome, () => {
     for (const [codigoRuim, quer, arq] of ruins) assert.ok(ids(codigoRuim, arq).includes(quer), `${quer} em ${codigoRuim} → ${ids(codigoRuim, arq)}`);

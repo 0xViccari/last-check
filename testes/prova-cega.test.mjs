@@ -1,5 +1,3 @@
-// Prova às cegas: outra IA escreveu 20 falhas comuns e 20 arquivos certos sem saber o que a ferramenta procura.
-// A 1.13.0 achou 4 das 20. Aqui cada classe que passou está escrita de outro jeito, com o par certo do lado.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
@@ -86,7 +84,6 @@ par("Python grava tudo o que veio", "conta.py", L("dados = request.get_json()", 
 test("abrir o crachá para ver de quem é e conferir depois não é erro", () => {
   assert.deepEqual(ids({ "auth.py": L("def de_quem(t):", '    return jwt.decode(t, options={"verify_signature": False})["iss"]', "def entra(t):", '    return jwt.decode(t, CHAVE, algorithms=["RS256"])') }), []);
 });
-// Segunda prova às cegas: a 1.14.0 achou 7 de 20 antes destas. O que passou estava quase todo em Python e PHP.
 const api = (porta, miolo, caminho = "/pedidos/{pedido_id}") => L("from fastapi import APIRouter, Depends", `@rotas.get("${caminho}")`, `async def abre(pedido_id: int, ${porta}`, "    sessao=Depends(get_db)):", ...miolo);
 par("rota Python: pedido aberto sem ver de quem é", "app/pedidos.py", api("eu=Depends(get_current_user),", ["    return sessao.get(Pedido, pedido_id)"]), "avisa:sem-dono",
   api("eu=Depends(get_current_user),", ["    p = sessao.get(Pedido, pedido_id)", "    if p.cliente_id != eu.id:", "        raise HTTPException(404)", "    return p"]), api("chefe=Depends(exige_admin),", ["    return sessao.get(Pedido, pedido_id)"]), api("", ["    return sessao.get(Produto, pedido_id)"]));
@@ -112,7 +109,6 @@ par("aviso da Stripe sem conferência, com tabela de assinaturas", "server/webho
   "app.post('/webhook', async (req, res) => { if (!confereAssinatura(req)) return res.sendStatus(401); const e = req.body; if (e.type === 'invoice.paid') await db.query('UPDATE assinaturas SET ativa = true WHERE cliente = $1', [e.data.object.customer]); res.end(); });");
 test("palavra que só parece comentário não é comentário de visitante", () => assert.deepEqual(ids({ "src/Painel.vue": '<template><i v-html="painel.preview" /></template>' }), []));
 
-// Terceira prova às cegas: 9 de 20 antes destas.
 const mostra = (meio) => L("<?php class FaturaController { public function abrir(Request $request, $id) {", "  if (!Auth::check()) { return redirect('/entrar'); }", "  $f = Fatura::find($id);", ...meio, "  return view('fatura', ['f' => $f]);", "} }");
 par("Laravel: fatura aberta sem ver de quem é", "app/Http/Controllers/FaturaController.php", mostra([]), "avisa:sem-dono", mostra(["  if ($f->cliente_id !== Auth::id()) { abort(403); }"]), mostra(["  $this->authorize('view', $f);"]));
 const vende = (preco) => L("<?php class Loja { public function fecha(Request $request) {", "  $item = Item::find($request->input('item'));", ...preco, "  Order::create(['item' => $item->id, 'total' => $total]);", "} }");
@@ -133,7 +129,6 @@ par("chave sorteada com o sorteio comum", "server/entrar.js", "const sessionToke
 par("código sorteado com o random do Python", "app/codigo.py", "otp = ''.join(random.choices(string.digits, k=6))", "avisa:sorteio-fraco", "otp = f'{secrets.randbelow(10**6):06d}'", "carta = random.choice(baralho)");
 par("pasta do projeto servida como site", "server.js", "app.use(express.static('.'));", "avisa:pasta-exposta", "app.use(express.static(path.join(__dirname, 'public')));", "app.use(express.static('public'));");
 
-// Quarta prova: 3 de 20 na 1.14.0. Quase tudo era uma conferência que alguém esqueceu de escrever.
 const acao = (meio) => L('"use server";', "export async function abreBoleto(boletoId: string) {", ...meio, "  return prisma.boleto.findFirst({ where: { id: boletoId } });", "}");
 par("ação do servidor que mostra o boleto de qualquer um", "app/acoes/boleto.ts", acao([]), "avisa:acao-sem-login", acao(["  const eu = await requireUser();", "  await confereDono(eu, boletoId);"]));
 const entra = (corpo, meio) => L("router.post('/entrar', async (req, res) => {", `  const { ${corpo} } = req.body;`, "  const p = await db.query('SELECT id FROM pessoas WHERE email = $1', [email]);", ...meio, "  res.json({ t: jwt.sign({ id: p.id }, process.env.CHAVE) });", "});");
@@ -190,7 +185,6 @@ test("tipo do Redis, função própria e Object.values não são erro", () => {
   assert.deepEqual(ids({ "src/cache.ts": "interface R { eval(script: string, n: number): Promise<unknown>; }", "server/api/liga.ts": "const a = await open(req.params.id);", "server/api/limpa.ts": "if (Object.values(req.body).every((v) => typeof v === 'string')) next();" }), []);
 });
 
-// Quinta prova: 4 de 20, com as regras da quarta já no lugar.
 const troca2 = (sql, args) => L("router.patch('/reservas/:id', requireAuth, async (req, res) => {", `  await db.query(${sql}, [req.body.dia, ${args}]);`, "  res.end();", "});");
 par("Express: muda a reserva de outro pelo número", "server/routes/reservas.js", troca2("'UPDATE reservas SET dia = $1 WHERE id = $2'", "req.params.id"), "avisa:sem-dono", troca2("'UPDATE reservas SET dia = $1 WHERE id = $2 AND cliente_id = $3'", "req.params.id, req.user.id"));
 const link = (meio) => L("export async function GET(req) {", '  const t = req.nextUrl.searchParams.get("t");', "  const l = await prisma.loginLink.findUnique({ where: { codigo: t } });", "  if (!l) return new Response(null, { status: 401 });", ...meio, "  await abreSessao(l.pessoaId);", "}");

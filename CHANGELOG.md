@@ -1,5 +1,15 @@
 # Versões
 
+## 2.15.0
+
+**O que não devia subir para o GitHub junto com o código.**
+
+- **Pasta do seu computador.** Caminho com o seu nome de usuário escrito em código, texto ou configuração vira aviso, com arquivo e linha. Exemplo como `C:/Users/seu-usuario` fica de fora.
+- **Endereço da conversa com a IA.** O link da sessão que algumas ferramentas põem nos arquivos e nos commits aparece no aviso, também no histórico do Git. O relatório nunca mostra o link inteiro.
+- **Diário da IA e pedido interno.** Pasta de memória, plano ou conversa do assistente dentro do projeto, e comentário que conta quem pediu em vez do que o código faz. `CLAUDE.md`, `AGENTS.md` e skill são instrução e ficam de fora.
+- **Menos alarme falso.** Letra de reserva do próprio sistema não conta como fonte, catálogo de serviço sem preço não é oferta incompleta, página que fala de "texto de exemplo" não tem texto de exemplo, e avisar o Google da escolha do visitante não é rastrear.
+- **Código mais enxuto.** Saíram os comentários soltos; ficou a linha que diz o que cada regra detecta.
+
 ## 2.14.0
 
 **A conferência abre o site no Chrome, encontra o que a IA esqueceu no código e faz dois PDFs.**

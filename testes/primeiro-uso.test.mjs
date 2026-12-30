@@ -1,4 +1,3 @@
-// O que uma pessoa encontra na primeira vez. Cada caso daqui já deu errado um dia.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,7 +17,6 @@ import { modelo } from "../lib/provas.mjs";
 
 const CLI = fileURLToPath(new URL("../security-test.mjs", import.meta.url));
 const roda = (...a) => { const r = spawnSync(process.execPath, [CLI, "--lang=pt", ...a], { encoding: "utf8", cwd: os.tmpdir() }); return { codigo: r.status, texto: r.stdout + r.stderr }; };
-/** Projeto na memória, sem git e sem rede: rápido, e é o mesmo caminho que o navegador usa. */
 async function olha(textos, { cfg = {}, ...op } = {}) {
   opcoes.en = false;
   const rel = new Relatorio();
@@ -48,7 +46,6 @@ test("exemplo: roda sem projeto, trava, e consertado deixa de travar", async () 
 test("o nome do problema diz o problema, e todo id que acusa tem nome", async () => {
   const { de } = await olha({ "a.ts": `const k = "${["sk", "live", "9fK2mQ7xT4bV8nR3pL6s"].join("_")}"` });
   assert.equal(de("segredo-arquivos").item, "Chave escrita no código");
-  // Todo id literal passado a nota() nas partes, e os das tabelas de regra
   const pasta = new URL("../lib/", import.meta.url), ids = new Set();
   for (const f of fs.readdirSync(pasta)) {
     const s = fs.readFileSync(new URL(f, pasta), "utf8");

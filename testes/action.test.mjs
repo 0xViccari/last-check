@@ -1,4 +1,3 @@
-// Roda o passo de verdade do action.yml, com o mesmo bash da Action: opção que não chega na ferramenta é promessa vazia.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -9,10 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const yml = fs.readFileSync(path.join(RAIZ, "action.yml"), "utf8").replaceAll("\r\n", "\n"), passo = yml.split("      run: |\n")[1].replace(/^ {8}/gm, "");
-// No Windows, `bash` solto pode ser o do WSL: usa o que veio com o git, como a Action.
 const bash = process.platform === "win32" ? path.join(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "../../../bin/bash.exe") : "bash";
 
-/** Troca a ferramenta por um eco dos argumentos: aqui interessa o que o passo manda, não o que ela acha. */
 function manda(entradas) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "acao-"));
   try {
