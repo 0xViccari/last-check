@@ -6,7 +6,7 @@ import { opcoes, Relatorio } from "../lib/base.mjs";
 import { confere } from "../lib/confere.mjs";
 import { FALHA } from "../lib/falhas.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
-import { comentarios, limpaSobras, SOBRAS, sobras, sobrasNoAr, exemplos, caminhos, sessaoDaIa, pedidoInterno, DIARIO } from "../lib/sobras.mjs";
+import { comentarios, limpaSobras, SOBRAS, sobras, sobrasNoAr, exemplos, caminhos, sessaoDaIa, dadosPessoais, pedidoInterno, DIARIO } from "../lib/sobras.mjs";
 import { projeto, rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
@@ -50,7 +50,7 @@ const BOM = [
 for (const [nome, f, s] of BOM) test(`legítimo, ${nome}: não acusa`, () => assert.deepEqual(sobras(s, f).map((x) => `${x.tipo}: ${x.trecho}`), []));
 
 test("a pasta com um de cada: um aviso por tipo, nenhum trava, com arquivo e linha", async () => {
-  const l = { "sobra-diario/a.js": "// O dono pediu verde\nexport {};", "sobra-caminho/LEIA.md": "Rode C:/Users/Ana/loja/a.mjs", "sobra-sessao/LEIA.md": "https://claude.ai/code/session_01ABCDEFGHIJKLMN" }; for (const [id, , f, s] of RUIM) l[`${id}/${f}`] ??= s;
+  const l = { "sobra-diario/a.js": "// O dono pediu verde\nexport {};", "sobra-caminho/LEIA.md": "Rode C:/Users/Ana/loja/a.mjs", "sobra-pessoal/a.js": "const quem = 'marcia.teles@gmail.com';", "sobra-sessao/LEIA.md": "https://claude.ai/code/session_01ABCDEFGHIJKLMN" }; for (const [id, , f, s] of RUIM) l[`${id}/${f}`] ??= s;
   const rel = new Relatorio(); await confere(new ProjetoMemoria(l), {}, rel, { semRede: true, semProvas: true });
   for (const id of SOBRAS) { const i = rel.itens.find((x) => x.id === id); assert.equal(i?.nivel, "avisa", id); assert.equal(i.item, FALHA[id][0]); assert.match(i.lugares[0].onde, /^sobra-[a-z]+\/.+:\d+$/); assert.ok(i.extra, "não é alerta de segurança"); }
 });
@@ -122,6 +122,24 @@ test("as três marcas chegam ao relatório da pasta", async () => {
 test("diário da IA e pedido interno aparecem; instrução do projeto e regra do sistema não", async () => {
   for (const f of [".claude/memory/session-log.md", "docs/session-log-2026-12.md", ".aider.chat.history.md", ".specstory/history/a.md", "CLAUDE.local.md", ".cursor/plans/a.md"]) assert.ok(DIARIO.test(f), f);
   for (const f of ["CLAUDE.md", "AGENTS.md", ".claude/skills/a/SKILL.md", ".claude/settings.json", "src/session.ts", "src/chat-history.tsx", "docs/arquitetura.md"]) assert.ok(!DIARIO.test(f), f);
-  for (const s of ["// O dono pediu o botão verde", "/* feito a pedido do cliente */", "// the client asked us to hide this", "// my boss wants it blue"]) assert.ok(pedidoInterno(`${s}\nexport {};`, "a.js"), s);
-  for (const s of ["// O cliente pediu reembolso: devolve o valor", "// só o dono do pedido abre", "// the customer asked for a refund", "// quem pediu recebe o aviso", 'const x = "o dono pediu";']) assert.equal(pedidoInterno(`${s}\nexport {};`, "a.js"), null, s);
+  for (const s of ["// O dono pediu o botão verde", "/* feito a pedido do cliente */", "// the client asked us to hide this", "// my boss wants it blue", "// Enxugada (dono, 28/12: \"texto demais\")", "// 30/12, dono: \"tudo esticado\"", "// Sem CNPJ na tela por decisão do dono", "// hidden on mobile (client, 12/28)", "// Decisao do dono (16/12/2026): só em português", "// 23/12/2026, decisão do dono: cai na mesma proporção"]) assert.ok(pedidoInterno(`${s}\nexport {};`, "a.js"), s);
+  for (const s of ["// O cliente pediu reembolso: devolve o valor", "// só o dono do pedido abre", "// the customer asked for a refund", "// quem pediu recebe o aviso", "// decisão do dono do álbum: mostra ou esconde", "// dono: quem criou a festa", "// O que o dono quer saber na hora", "// Recebe a decisão do dono, com pedido assinado", "// o que espera decisão do dono, e a decisão dele", "// vence em 30/12, o dono recebe aviso", 'const x = "o dono pediu";']) assert.equal(pedidoInterno(`${s}\nexport {};`, "a.js"), null, s);
+});
+test("CPF, e-mail pessoal e servidor no código aparecem cobertos; exemplo, contato público e rede de casa não", async () => {
+  const cpf = "168.995.350-09", linhas = (s, f = "a.js") => dadosPessoais(s, f).map((x) => x.join(" "));
+  assert.deepEqual(linhas(`// a\nconst c = "${cpf}";`), ["2 CPF ***.***.***-09"]);
+  assert.deepEqual(linhas('const c = "marcia.teles@gmail.com";'), ["1 ma***@gmail.com"]);
+  assert.deepEqual(linhas("ssh -p 22 deploy@45.67.89.10 'ls'", "a.sh"), ["1 servidor 45.***.***.***"]);
+  assert.deepEqual(linhas("# no painel, libera o IP 45.67.89.10", ".env.example"), ["1 servidor 45.***.***.***"]);
+  assert.deepEqual(linhas("VPS_HOST=root@45.67.89.10", "a.sh"), ["1 servidor 45.***.***.***"]);
+  for (const [s, f] of [['"123.456.789-09"'], ['"111.111.111-11"'], ['"168.995.350-00"'], [`placeholder="${cpf}"`], ['"voce@gmail.com"'], ['"a.b@gmail.com"'], ['"joao.silva@hotmail.com"'], ['"contato@minhaloja.com.br"'], ['"marcia.teles@gmail.com"', "index.html"], [cpf, "termos.html"], ["ssh ana@192.168.0.10"], ["ssh ana@203.0.113.7"], ["versão 45.67.89.10"], ["o servidor 10.0.0.4 responde"], ['"author": "marcia.teles@gmail.com"', "package.json"]]) assert.deepEqual(dadosPessoais(s, f ?? "a.js"), [], s);
+  const roda = async (arq) => { const rel = new Relatorio(); await confere(new ProjetoMemoria(arq), {}, rel, { semRede: true, semProvas: true }); return rel.itens.find((x) => x.id === "sobra-pessoal"); };
+  const i = await roda({ "a.js": `const c = "${cpf}";` });
+  assert.equal(i.nivel, "avisa"); assert.ok(!JSON.stringify(i).includes("168.995"), "o número não vai para o relatório");
+  assert.equal((await roda({ "testes/a.test.js": `const c = "${cpf}";` })).nivel, "ok");
+});
+test("cada pedido interno vira uma linha do relatório, também dentro de teste e em documento", async () => {
+  const rel = new Relatorio(); await confere(new ProjetoMemoria({ "a.js": "// O dono pediu verde\n// O dono quer azul\nexport {};", "testes/a.test.js": "// 30/12, dono: \"maior\"\nexport {};", "docs/passos.md": "Abra C:/Users/marcia.teles/loja" }), {}, rel, { semRede: true, semProvas: true });
+  assert.equal(rel.itens.find((x) => x.id === "sobra-diario").lugares.length, 3);
+  assert.equal(rel.itens.find((x) => x.id === "sobra-caminho").nivel, "avisa");
 });
