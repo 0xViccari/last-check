@@ -1,5 +1,14 @@
 # Versões
 
+## 2.16.0
+
+**Dado seu que ia junto com o código.**
+
+- **CPF, e-mail pessoal e endereço de servidor.** Número de CPF que confere, conta de Gmail, Hotmail e afins escrita no código, e o IP usado em `ssh` ou `VPS_HOST` viram aviso, com arquivo e linha. O relatório mostra o dado coberto. Exemplo conhecido, página de termos, contato na tela e rede de casa ficam de fora.
+- **Recado interno em mais formas.** `(dono, 28/12: "...")`, `30/12, cliente: "..."` e "por decisão do dono" agora contam, também em arquivo de teste.
+- **Todas as ocorrências.** Antes o aviso trazia só a primeira de cada arquivo.
+- **`settings.local.json` do assistente** entra na lista do que fica só no seu computador, e o caminho do seu PC é procurado também em `docs/`.
+
 ## 2.15.0
 
 **O que não devia subir para o GitHub junto com o código.**
