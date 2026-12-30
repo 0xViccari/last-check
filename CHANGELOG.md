@@ -1,5 +1,11 @@
 # Versões
 
+## 2.12.2
+
+**As anotações da própria conferência não vão para o ar.**
+
+- Projeto sem etapa de build publica a pasta inteira, e o `security-test.json` ia junto: não tem chave, mas diz onde está cada prova e qual falha você aceitou. A conferência do site agora avisa quando ele abre.
+
 ## 2.12.1
 
 **Página compactada deixa de levar bronca à toa.**
