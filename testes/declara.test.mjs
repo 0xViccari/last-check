@@ -45,6 +45,8 @@ test("preço e endereço declarados batem com o que se lê", () => {
 test("página interna que diz ser a home some da busca", () => {
   const c = (h) => pg(`<link rel="canonical" href="${h}">`);
   assert.ok(canonicalNaHome(c("https://ze.com.br/"), "/precos")); assert.ok(!canonicalNaHome(c("https://ze.com.br/precos"), "/precos")); assert.ok(!canonicalNaHome(c("https://ze.com.br/"), "/")); assert.ok(!canonicalNaHome(c("https://ze.com.br/"), "index.html"));
+  for (const raiz of ["public/index.html", "loja/public/index.html", "landing/index.html"]) assert.ok(!canonicalNaHome(c("https://ze.com.br/"), raiz), raiz);
+  for (const dentro of ["precos/index.html", "public/precos/index.html", "public/precos.html"]) assert.ok(canonicalNaHome(c("https://ze.com.br/"), dentro), dentro);
 });
 test("painel e pagamento ficam fora da busca: noindex, robots.txt e cabeçalho valem", () => {
   const casa = pg(""), painel = pg("");
