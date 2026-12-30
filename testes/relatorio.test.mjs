@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { opcoes, Relatorio } from "../lib/base.mjs";
-import { icone } from "../lib/relatorio-arte.mjs";
+import { COPIA, icone, SOMA_COPIA } from "../lib/relatorio-arte.mjs";
 import { relatorioHtml } from "../lib/relatorio-html.mjs";
 
 function rel() {
@@ -21,7 +22,26 @@ test("relatório traz veredito, contas e consertos", () => {
   assert.match(h, /Troque a chave\./);
   assert.match(h, /<b>1<\/b>/);
   assert.match(h, /Injeção/);
-  assert.doesNotMatch(h, /<script/i); // relatório nunca roda script
+});
+
+test("o único script do relatório copia o pedido, e a trava do arquivo só deixa rodar esse", () => {
+  const soma = (x) => `sha256-${createHash("sha256").update(x).digest("base64")}`;
+  assert.equal(SOMA_COPIA, soma(COPIA), "mudou o script: atualize a soma");
+  assert.doesNotMatch(COPIA, /fetch|XMLHttp|WebSocket|sendBeacon|import|eval|Function|innerHTML|https?:|<|localStorage|cookie/);
+  opcoes.en = false; const h = cheio(), trava = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(h)[1];
+  assert.deepEqual([...h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]), [COPIA]);
+  assert.ok(h.indexOf("http-equiv") < h.indexOf("<style>"), "a trava vem antes de tudo");
+  assert.match(trava, /^default-src 'none';/); assert.equal(/script-src ([^;]+)/.exec(trava)[1], `'${SOMA_COPIA}'`);
+});
+
+test("o botão de copiar está no começo e no bloco, e só existe quando há pedido para copiar", () => {
+  opcoes.en = false; const [topo, resto] = cheio().split("</header>");
+  assert.match(topo, /<a class="copiar levar" href="#ia"/); assert.match(resto, /<section class="sobre-lima ia" id="ia">/);
+  assert.match(resto, /<button type="button" class="copiar"[^>]* hidden>/); // sem script, some: botão que não funciona engana
+  opcoes.en = true; assert.match(cheio(), /Copy the request for my AI/); opcoes.en = false;
+  const limpo = new Relatorio(); limpo.nota("Banco", "b", "Tudo trancado", "ok");
+  const golpe = new Relatorio(); golpe.nota("Instruções para a IA", "ia-cala", "Manda a IA esconder algo de você", "trava", "SKILL.md:3", "Não instale.");
+  for (const [r, trava, ok] of [[limpo, 0, 1], [golpe, 1, 0]]) assert.doesNotMatch(relatorioHtml({ nome: "x", itens: r.itens, trava, avisa: 0, ok }), /<script|script-src|class="copiar/i);
 });
 
 test("escapa o que veio do projeto e nunca injeta HTML", () => {

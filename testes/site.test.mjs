@@ -23,6 +23,11 @@ test("site bem fechado passa, e só recebe GET", async () => {
   assert.deepEqual(r.itens.filter((i) => i.nivel !== "ok"), []);
   assert.ok(r.pedidos.every((p) => p.startsWith("GET ")));
 });
+test("política que aceita script solto avisa e ensina a impressão; com a impressão, passa", async () => {
+  const ve = (p) => no({ "/": () => [200, { ...BONS, "content-security-policy": `script-src 'self' ${p}; frame-ancestors 'self'` }, "<html></html>"] });
+  const solto = (await ve("'unsafe-inline'")).item("csp"), certo = (await ve("'sha256-AAAA'")).item("csp");
+  assert.equal(solto.nivel, "avisa"); assert.match(solto.conserto, /sha256/); assert.equal(certo.nivel, "ok");
+});
 test("site aberto: cada falha aparece, sem mostrar a chave", async () => {
   const r = await no({
     "/": (q) => [200, { "access-control-allow-origin": q.headers.origin ?? "*", "access-control-allow-credentials": "true", "set-cookie": "auth_token=1" }, '<script src="/a.js"></script>'],

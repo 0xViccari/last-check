@@ -123,3 +123,108 @@ test("consulta em várias linhas com o pedido dentro trava; convertida, com par�
   for (const [miolo, antes] of [["id = ${Number(req.params.id)}"], ["id = ${parseInt(req.params.id, 10)}"], ["id = $1"], ["id = ${req.params.id}", "sql"], ["loja = ${LOJA}"]])
     assert.equal((await consulta(miolo, antes)).tem(SQL), false, miolo);
 });
+
+// Vistos em 29/12/2026, ao passar a ferramenta nos projetos do próprio autor.
+test("testar-x.py é teste; a rota com esse nome dentro de api continua conferida", async () => {
+  const mau = "import os\nfrom flask import request\ndef roda():\n    return eval(request.args['q'])\n";
+  assert.equal((await olha({ "ferramentas/testar-rede.py": mau })).tem(/^inj:/), false);
+  assert.equal((await olha({ "ferramentas/rede.py": mau })).tem(/^inj:/), true);
+  assert.equal((await olha({ "api/testar-rede.py": mau })).tem(/^inj:/), true);
+});
+
+test("modelo de e-mail não é página do site; a página ao lado continua cobrada", async () => {
+  const carta = "<html><body><p>Confirme sua conta</p></body></html>";
+  assert.equal((await olha({ "supabase/templates/confirmation.html": carta, "emails/senha.html": carta })).tem(/^(?:titulo|og|h1lang|aparencia:viewport)$/), false);
+  assert.equal((await olha({ "public/index.html": carta, "emails/senha.html": carta })).de("titulo").nivel, "avisa");
+});
+
+test("código devolvido longe de qualquer troca de senha não é o código da senha", async () => {
+  const outro = 'def posse(host):\n    codigo = "site-" + secrets.token_hex(16)\n    return {"host": host, "codigo": codigo, "dns": "TXT"}\n';
+  const troca = 'def forgot_password(email):\n    codigo = secrets.token_hex(16)\n    return {"email": email, "codigo": codigo}\n';
+  const longe = "# x\n".repeat(3000);
+  assert.equal((await olha({ "site.py": `# confere se a tela de forgot password existe\n${longe}${outro}` })).de("codigo-na-resposta")?.nivel ?? "ok", "ok");
+  assert.equal((await olha({ "conta.py": `${longe}${troca}` })).de("codigo-na-resposta").nivel, "trava");
+  assert.equal((await olha({ "curto.py": troca })).de("codigo-na-resposta").nivel, "trava");
+});
+
+test("chave escrita em sequência é de mentira; a embaralhada trava", async () => {
+  const slack = (x) => ["https://hooks.slack.com/services", "T0" + x.slice(0, 8), "B0" + x.slice(8, 16), x.slice(16)].join("/");
+  assert.equal((await olha({ "a.js": `const l = "${slack("A1B2C3D4A1B2C3D4XyZ123abcXyZ123abcXyZ1")}"` })).de("segredo-arquivos").nivel, "ok");
+  assert.equal((await olha({ "a.js": `const l = "${slack("K7QW9RT2M4ZX8LPVq8Rw2Lk9Tz4Vb7Nx3Hc6Yd")}"` })).de("segredo-arquivos").nivel, "trava");
+});
+
+test("projeto de uso interno responde só pela segurança; o de estranho não se declara interno", async () => {
+  const { doProprioProjeto } = await import("../lib/perdao.mjs");
+  const roda = async (cfg) => { const rel = new Relatorio(); await confere(new ProjetoMemoria({ ".gitignore": ".env*\n", "index.html": "<html><body>Painel</body></html>", "a.js": `const k = "${["sk", "live", "K7qW9rT2mZ4xV8bN1cL5pD3f"].join("_")}"` }), cfg, rel, { semRede: true }); return rel.itens; };
+  const texto = JSON.stringify({ interno: "painel da equipe, atrás de login" }), dono = doProprioProjeto(texto, true), outro = doProprioProjeto(texto);
+  assert.equal(outro.cfg.interno, undefined); assert.equal(outro.perdoados, 1);
+  const meu = await roda(dono.cfg), dele = await roda(outro.cfg);
+  assert.equal(meu.some((i) => /^(?:sitemap|og|titulo|aparencia:|legal:)/.test(i.id)), false);
+  assert.equal(meu.find((i) => i.id === "segredo-arquivos").nivel, "trava"); // segurança nunca sai
+  assert.equal(meu.find((i) => i.id === "interno-do-dono").detalhe, "painel da equipe, atrás de login");
+  assert.equal(dele.some((i) => i.id === "sitemap"), true);
+});
+
+test("app em subdomínio pode ficar fora da busca; o site principal, não", async () => {
+  const { paginaNoAr } = await import("../lib/pagina.mjs");
+  const ve = async (base) => { const rel = new Relatorio(); await paginaNoAr({ base, casa: { t: '<html lang="pt"><head><meta name="robots" content="noindex"><title>Entrar</title></head><body><h1>Entrar</h1></body></html>', h: new Headers(), em: base, s: 200 }, pega: async () => ({ s: 404, t: "", h: new Headers(), em: base }), local: false }, {}, rel); return rel.itens.find((i) => i.id === "noindex")?.nivel; };
+  assert.equal(await ve("https://app.loja.com.br/"), "ok");
+  assert.equal(await ve("https://loja.com.br/"), "avisa");
+  assert.equal(await ve("https://app.com/"), "avisa");
+});
+
+test("nome de arquivo conferido por expressão fechada não sai da pasta; a frouxa continua acusada", async () => {
+  const rota = (re, antes = "if (!nomeOk(req.params.nome)) return res.status(400).end();") => ({ "server.js": `const nomeOk = n => ${re}.test(String(n || ''));\napp.get('/a/:nome', (req, res) => {\n  ${antes}\n  res.send(fs.readFileSync(path.join(DIR, req.params.nome), 'utf8'));\n});\n` });
+  const ARQ = /^inj:/, acusa = async (x) => (await olha(x)).tem(ARQ);
+  assert.equal(await acusa(rota("/^[a-z0-9][a-z0-9-]{0,39}\\.md$/")), false);
+  for (const re of ["/^[a-z0-9.\\/-]+\\.md$/", "/^.+\\.md$/", "/[a-z0-9-]+\\.md/", "/^[^x]+$/", "/^[\\w.]+$/", "/^\\S+$/"]) assert.equal(await acusa(rota(re)), true, re);
+  assert.equal(await acusa(rota("/^[a-z0-9-]+\\.md$/", "nomeOk(req.params.nome);")), true, "conferir e não barrar não vale");
+  assert.equal(await acusa(rota("/^[a-z0-9-]+\\.md$/", "if (!nomeOk(req.params.outro)) return;")), true, "conferiu outro campo");
+  // A rota de cima conferiu; a de baixo, não.
+  const duas = rota("/^[a-z0-9-]+\\.md$/"); duas["server.js"] += "app.get('/b/:nome', (req, res) => {\n  res.send(fs.readFileSync(path.join(DIR, req.params.nome), 'utf8'));\n});\n";
+  assert.equal((await olha(duas)).tem(ARQ), true);
+});
+
+test("CPF com etiqueta no meio identifica quem vende; letra do logotipo não conta como fonte", async () => {
+  const loja = (quem) => ({ "public/index.html": `<!doctype html><html lang="pt-BR"><head><title>Loja</title></head><body><button>Adicionar ao carrinho</button><ul>${quem}<li>Rua das Flores, 10, CEP 01000-000</li></ul><a href="mailto:oi@loja.com.br">contato</a></body></html>` });
+  assert.equal((await olha(loja("<li><b>CPF:</b> 000.000.000-00</li>"))).de("legal:id").nivel, "ok");
+  assert.match((await olha(loja("<li>Peça sem CPF na nota</li>"))).de("legal:id").detalhe, /CNPJ/);
+  const fontes = (l) => ({ "index.html": `<!doctype html><html lang="pt"><head><title>x</title><style>${l.map((n) => `@font-face{font-family:"${n}";src:url(/${n.replaceAll(" ", "")}.woff2)}`).join("")}</style></head><body><h1>x</h1></body></html>` });
+  assert.equal((await olha(fontes(["Inter", "Bricolage", "Marca Loja", "Loja Logo"]))).de("aparencia:fontes").nivel, "ok");
+  assert.equal((await olha(fontes(["Inter", "Bricolage", "Anton"]))).de("aparencia:fontes").nivel, "avisa");
+});
+
+test("três telas na mesma página, uma aberta por vez, têm um H1; duas abertas continuam com dois", async () => {
+  const { analisaHtml } = await import("../lib/achavel.mjs");
+  const p = (x) => analisaHtml(`<html lang="pt"><body>${x}</body></html>`).h1;
+  assert.equal(p('<section><h1>A</h1></section><section id="b" hidden><div><h1>B</h1></div></section><section hidden="hidden"><h1>C</h1></section>'), 1);
+  assert.equal(p('<section><h1>A</h1></section><section aria-hidden="true" data-x="hidden"><h1>B</h1></section>'), 2);
+  assert.equal(p('<section hidden><h1>A</h1></section><section hidden><h1>B</h1></section>'), 2, "nenhuma aberta: não dá para dizer qual vale");
+  assert.equal(p('<div hidden><p>x</p></div><h1>A</h1><h1>B</h1>'), 2);
+  assert.equal(p("<h1>A</h1>"), 1); assert.equal(p("<p>x</p>"), 0);
+  const t0 = Date.now(); p("<h1>a</h1>".repeat(3) + '<div "'.repeat(60_000)); p("<div hidden>".repeat(60_000) + "<h1>a</h1><h1>b</h1>"); assert.ok(Date.now() - t0 < 1500, `${Date.now() - t0} ms`);
+});
+
+test("trava ligada num laço com os nomes escritos vale para cada nome da lista, e só para eles", async () => {
+  const tabelas = "create table pedidos (id int);\ncreate table itens (id int);\ncreate table avisos (id int);\n";
+  const laco = (nomes, feito = "alter table public.%I enable row level security") => `do $$\ndeclare t text;\nbegin\n  foreach t in array array[${nomes.map((n) => `'${n}'`).join(",")}]\n  loop\n    if to_regclass('public.' || t) is not null then\n      execute format('${feito}', t);\n    end if;\n  end loop;\nend $$;\n`;
+  const rls = async (sql) => (await olha({ "supabase/migrations/001.sql": tabelas + sql })).de("rls");
+  assert.equal((await rls(laco(["pedidos", "itens", "avisos"]))).nivel, "ok");
+  const falta = await rls(laco(["pedidos", "itens"])); assert.notEqual(falta.nivel, "ok"); assert.match(falta.detalhe, /^avisos/);
+  assert.notEqual((await rls(laco(["pedidos", "itens", "avisos"], "alter table public.%I disable row level security"))).nivel, "ok");
+  assert.notEqual((await rls(`${laco(["pedidos", "itens", "avisos"])}alter table itens disable row level security;`)).nivel, "ok");
+  assert.equal((await rls("")).nivel, "trava");
+});
+
+test("tela que o robots.txt fecha não deve descrição a ninguém; a aberta deve", async () => {
+  const nua = "<html lang=\"pt\"><head><title>Tela</title></head><body><h1>Tela</h1></body></html>", boa = nua.replace("</title>", "</title><meta name=\"description\" content=\"Uma página com descrição de verdade para a busca.\">");
+  const titulo = async (robots, x) => (await olha({ "robots.txt": robots, "index.html": boa, ...x })).de("titulo");
+  const logado = "User-agent: *\nAllow: /calculadora\nAllow: /$\nDisallow: /\n";
+  assert.equal((await titulo(logado, { "modulos/perfil.html": nua })).nivel, "ok");
+  assert.match((await titulo(logado, { "modulos/perfil.html": nua, "calculadora.html": nua })).detalhe, /calculadora/);
+  assert.match((await titulo("User-agent: *\nDisallow: /admin\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
+  assert.match((await titulo("User-agent: RoboRuim\nDisallow: /\n\nUser-agent: *\nAllow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/, "regra de outro robô não vale");
+  assert.equal((await titulo("User-agent: *\nDisallow: /*/perfil\n", { "modulos/perfil.html": nua })).nivel, "ok");
+  // Site inteiro fechado é descuido, não área logada: continua cobrado.
+  assert.match((await titulo("User-agent: *\nDisallow: /\n", { "modulos/perfil.html": nua })).detalhe, /perfil/);
+});

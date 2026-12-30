@@ -38,7 +38,7 @@ Só segurança, sem lei nem busca: `--so=seguranca`. Para fora vão só nomes e 
 
 **[Abrir e mexer neste relatório →](https://www.viccari.com.br/last-check-exemplo)** Marque o que arrumou e o veredito muda.
 
-O seu sai no botão "Relatório interativo" da página ou pelo terminal: um arquivo só, sem uma linha de script. O PDF é para imprimir ou mandar a um cliente.
+O seu sai no botão "Relatório interativo" da página ou pelo terminal: um arquivo só, com o pedido para a sua IA a um toque de copiar. O PDF é para imprimir ou mandar a um cliente.
 
 ```
 npx github:0xViccari/last-check --html=relatorio.html
@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.10.0
+- uses: 0xViccari/last-check@v2.11.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -179,7 +179,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.10.0
+  - uses: 0xViccari/last-check@v2.11.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -285,6 +285,8 @@ Sai com `1` quando algo trava.
 ```json
 { "aceitos": { "stripe:src/antigo.ts": "chave trocada em 20/12" }, "dependenciasAceitas": { "pacote": "não usamos a parte com falha" } }
 ```
+
+**Painel, robô ou programa só seu:** ponha `"interno": "painel da equipe, atrás de login"`. A conferência fica só na segurança, sem cobrar busca, termos de uso nem aparência.
 
 ## Entregar para um cliente
 

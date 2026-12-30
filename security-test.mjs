@@ -167,7 +167,10 @@ if (!soSite && !repo && !exemplo) {
   if (aFundo) { const q = pendentes(p, lida); deixou = q.lista.length; if (deixou) fs.writeFileSync(path.join(raiz, ROTEIRO), roteiro(nome, q)); }
 }
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
+const daPasta = rel.itens.length;
 for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
+// Pasta e site no ar dizem a mesma coisa duas vezes: vale o que o visitante vê.
+if (daPasta && rel.itens.length > daPasta) { const noAr = new Set(rel.itens.slice(daPasta).map((i) => i.id)); rel.itens = rel.itens.filter((i, n) => n >= daPasta || !/^(?:legal:id|legal:termos|lgpd:politica|lgpd:cookie)$/.test(i.id) || !noAr.has(i.id)); }
 
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕"), antiga: tinta("2", "·") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
 for (const g of grupos) {
