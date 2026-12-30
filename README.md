@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.12.2
+- uses: 0xViccari/last-check@v2.14.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -118,7 +118,7 @@ Vale a pena: chave no código, pacote com falha e banco aberto só aparecem nos 
 | O que decidi | Por quê |
 |---|---|
 | **Zero dependência** | Ferramenta de segurança não pode trazer mais uma porta para dentro. |
-| **A mesma resposta em toda entrada** | Link, zip, pasta e terminal passam pelos mesmos cenários a cada mudança: 113, contando os de site no ar. |
+| **A mesma resposta em toda entrada** | Link, zip, pasta e terminal passam pelos mesmos cenários a cada mudança: 114, contando os de site no ar. |
 | **Projeto de estranho não se absolve** | Ele pode marcar o próprio erro como alarme falso. Aqui conta do mesmo jeito. |
 | **"Não deu para conferir" aparece** | Silêncio não é aprovação. |
 | **Alarme falso é defeito** | Quando apareceu no meu próprio site, a correção saiu na versão seguinte. |
@@ -185,7 +185,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.12.2
+  - uses: 0xViccari/last-check@v2.14.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -271,7 +271,9 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 | `--ia[=arquivo]` | a lista do que falta, na ordem, para colar na sua IA |
 | `--abrir` | abre o relatório interativo no navegador assim que termina |
 | `--html=arquivo` | relatório interativo, num arquivo só, que abre no celular |
-| `--pdf=arquivo` | o relatório para entregar: capa, resumo, situação por área, risco e correção. Com `--por="Seu nome" --cliente="Nome do cliente"` os dois vão na capa. Usa o Chrome, o Edge ou o Brave que você já tem |
+| `--tela` | abre o site no Chrome em cinco larguras e mede: rolagem para o lado, texto cortado, botão pequeno, foto espremida, tela que pula e rastreador antes do sim. `--tela=pasta` guarda as fotos |
+| `--limpar` | mostra o que a IA esqueceu no código e dá para tirar sem risco; com `--aplicar`, tira |
+| `--pdf=arquivo` | o relatório para entregar: capa, resumo, situação por área, risco e correção. No fim vai o pedido pronto para colar na sua IA. Com `--por="Seu nome" --cliente="Nome do cliente"` os dois vão na capa e sai a versão do cliente: só as falhas e o que elas causam. `--com-conserto` devolve a correção; `--so-falhas` tira em qualquer caso. Usa o Chrome, o Edge ou o Brave que você já tem |
 | `--cartao=arquivo.png`, `--selo` | a imagem para postar e o selo do README e do site: [só quando nada trava](#passou-mostre) |
 | `--entrega` | a [folha para o seu cliente](#entregar-para-um-cliente): só sai sem falha grave aberta |
 | `--so=seguranca` | deixa de fora busca, lei e aparência |

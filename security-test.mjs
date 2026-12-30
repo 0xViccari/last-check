@@ -14,6 +14,9 @@
  *
  *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
+ *   npx github:0xViccari/last-check https://seusite.com --tela   abre no Chrome em cinco larguras: rolagem, corte, botão pequeno, pulo e rastreador antes do sim
+ *   npx github:0xViccari/last-check --limpar         mostra o que dá para tirar sem risco (recado da IA, console, comentário que repete); com --aplicar, tira; com --provar junto, roda os seus testes e desfaz se quebrar
+ *
  *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
  *
  *   npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"   a folha para o seu cliente: o que foi conferido, o que está aberto e o que passa para o nome dele
@@ -40,10 +43,12 @@ import { abreNoNavegador, emPdf, emPng } from "./lib/papel.mjs";
 import { modelo } from "./lib/provas.mjs";
 import { tipos } from "./lib/regras.mjs";
 import { baixa, doRepositorio } from "./lib/repo.mjs";
-import { doProprioProjeto } from "./lib/perdao.mjs";
+import { doProprioProjeto, lembraMotivo } from "./lib/perdao.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
 import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
+import { tela } from "./lib/tela.mjs";
+import { limpeza } from "./lib/limpeza.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
 const lingua = valor("lang", "idioma") ?? process.env.SECURITY_TEST_LANG ?? Intl.DateTimeFormat().resolvedOptions().locale;
@@ -82,12 +87,15 @@ const aFundo = tem("a-fundo", "deep");
 if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const soMapa = tem("mapa", "map");
 if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+if (tem("aplicar", "apply") && !tem("limpar", "clean")) fim(t("--aplicar só vale junto de --limpar.", "--apply only works with --clean."), 2);
+if (tem("limpar", "clean") && (enderecos.length || ordem)) fim(t("--limpar roda dentro da pasta do projeto, sem endereço junto.", "--clean runs inside the project folder, with no address."), 2);
 const guardaBase = tem("linha-de-base", "baseline"), parcial = tem("offline", "sem-rede", "sem-historico", "no-history") || !!valor("so", "only");
 if (guardaBase && (enderecos.length || ordem)) fim(t("--linha-de-base roda dentro da pasta do projeto, sem endereço junto.", "--baseline runs inside the project folder, with no address."), 2);
 const entrega = valor("entrega", "handover"), paraQuem = valor("cliente", "client"), deQuem = valor("por", "by");
 if (entrega && (enderecos.length || ordem || guardaBase)) fim(t("--entrega roda dentro da pasta do projeto, sem endereço junto. O site no ar entra pelo campo \"site\" do security-test.json.", "--handover runs inside the project folder, with no address. The live site comes from the \"site\" field of security-test.json."), 2);
 if (entrega && parcial) fim(t("--entrega precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--handover needs the full check: drop --offline, --no-history and --only."), 2);
 if (!entrega && !valor("pdf") && !valor("html", "relatorio", "report") && (paraQuem || deQuem)) fim(t("--cliente e --por só valem junto de --pdf, --html ou --entrega.", "--client and --by only work with --pdf, --html or --handover."), 2);
+if (!valor("pdf") && !valor("html", "relatorio", "report") && tem("so-falhas", "findings-only", "com-conserto", "with-fixes")) fim(t("--so-falhas e --com-conserto só valem junto de --pdf ou --html.", "--findings-only and --with-fixes only work with --pdf or --html."), 2);
 if (guardaBase && parcial) fim(t("--linha-de-base precisa da conferência inteira: tire --offline, --sem-historico e --so.", "--baseline needs the full check: drop --offline, --no-history and --only."), 2);
 const raiz = baixado?.raiz ?? path.resolve(valor("pasta", "dir") ?? pastaSolta ?? "."), arqCfg = path.resolve(raiz, valor("config") ?? "security-test.json");
 if (!fs.existsSync(raiz)) fim(t(`Não existe: ${raiz}`, `Not found: ${raiz}`), 2);
@@ -107,6 +115,8 @@ if (ordem && !exemplo) {
   diz(t(`Criei ${path.basename(arqCfg)}${q.lista.length ? ` para ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} regras esperam um teste que as prove.`, `Created ${path.basename(arqCfg)}${q.lista.length ? ` for ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} rules are waiting for a test.`));
   process.exit(0);
 }
+
+if (tem("limpar", "clean")) process.exit(limpeza(new Projeto(raiz), { aplica: tem("aplicar", "apply"), prova: tem("provar", "prove"), diz: (s) => console.log(s) }));
 
 if (soMapa) {
   const p = new Projeto(raiz), lista = entradas(p), abertas = lista.filter((x) => !x.ve), arq = path.join(raiz, MAPA), nomes = NOME(), c = fs.existsSync(arq) ? compara(lista, fs.readFileSync(arq, "utf8")) : null;
@@ -131,6 +141,7 @@ if (!soSite) {
   const quem = tipos(proj);
   if (quem.lista.length) diz(tinta("2", `${t("Achei aqui", "Found here")}: ${[...quem.lista, quem.pagamento && t("pagamento", "payments"), quem.ia && t("IA", "AI")].filter(Boolean).join(", ")}`));
   const visto = await confere(proj, cfg, rel, { semHistorico: tem("sem-historico", "no-history"), semRede: tem("offline", "sem-rede"), rodar: !repo && tem("provar", "prove"), semLoja: !!exemplo, soSeguranca: tem("so=seguranca", "only=security") });
+  lembraMotivo(rel.itens, deles?.motivos);
   if (visto.oQueE) diz(tinta("2", visto.oQueE));
   oQueE = visto.oQueE;
   // As falhas antigas. Repositório baixado e exemplo não passam por aqui: o arquivo que viesse neles perdoaria o que quisesse.
@@ -174,7 +185,12 @@ if (!soSite && !repo && !exemplo) {
 }
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 const daPasta = rel.itens.length;
-for (const s of locais) await site(s, enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, rel);
+const cfgDoSite = enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, querTela = tem("tela", "screen") || valor("tela", "screen");
+if (querTela && !locais.length) fim(t("--tela precisa de um endereço no ar (ou http://localhost). Ex.: --tela https://seu-site.com.br", "--screen needs a live address (or http://localhost). E.g.: --screen https://your-site.com"), 2);
+for (const s of locais) {
+  await site(s, cfgDoSite, rel);
+  if (querTela) await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen") });
+}
 // Pasta e site no ar dizem a mesma coisa duas vezes: vale o que o visitante vê.
 if (daPasta && rel.itens.length > daPasta) { const noAr = new Set(rel.itens.slice(daPasta).map((i) => i.id)); rel.itens = rel.itens.filter((i, n) => n >= daPasta || !/^(?:legal:id|legal:termos|lgpd:politica|lgpd:cookie)$/.test(i.id) || !noAr.has(i.id)); }
 
@@ -222,7 +238,7 @@ if (tem("ia", "ai") || valor("ia", "ai")) {
   const texto = paraIa(nome, tem("tudo", "all") ? rel.itens.map((i) => (i.era ? { ...i, nivel: i.era } : i)) : rel.itens, { site: !!soSite }), arq = valor("ia", "ai");
   if (arq) { fs.writeFileSync(path.resolve(arq), `${texto}\n`); diz(tinta("2", t(`Lista para a sua IA em ${path.resolve(arq)}.`, `List for your AI at ${path.resolve(arq)}.`))); } else diz(`\n${texto}`);
 }
-const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, site: !!soSite, versao: VERSAO, exemplo: !!exemplo, por: deQuem || "", cliente: paraQuem || "", oQueE });
+const relatorio = () => relatorioHtml({ nome, itens: linhas, trava, avisa, ok, antigas, noAr: deFora, site: !!soSite, versao: VERSAO, exemplo: !!exemplo, por: deQuem || "", cliente: paraQuem || "", oQueE, soFalhas: tem("so-falhas", "findings-only") || (!!paraQuem && !tem("com-conserto", "with-fixes")) });
 if (valor("html", "relatorio", "report")) {
   const arq = path.resolve(valor("html", "relatorio", "report"));
   fs.writeFileSync(arq, relatorio());
@@ -235,7 +251,7 @@ if (tem("abrir", "open")) {
 }
 if (valor("pdf")) {
   const arq = path.resolve(valor("pdf")), html = relatorio();
-  if (emPdf(html, arq)) diz(tinta("2", t(`PDF em ${arq}.`, `PDF at ${arq}.`)));
+  if (emPdf(html, arq)) diz(tinta("2", t(`PDF em ${arq}.`, `PDF at ${arq}.`) + (paraQuem && !tem("com-conserto", "with-fixes") ? t(" Versão do cliente: só as falhas e o que elas causam. Com o conserto: --com-conserto.", " Client version: only the flaws and what they can cause. To include the fixes: --with-fixes.") : "")));
   else { const reserva = `${arq.replace(/\.pdf$/i, "")}.html`; fs.writeFileSync(reserva, html); diz(tinta("33", t(`Não achei Chrome, Edge nem Brave para fazer o PDF. O relatório ficou em ${reserva}: abra e use "Salvar como PDF".`, `No Chrome, Edge or Brave found to make the PDF. The report is at ${reserva}: open it and use "Save as PDF".`))); }
 }
 const aMostra = !!valor("cartao", "card") || tem("selo", "badge");

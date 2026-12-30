@@ -1,5 +1,26 @@
 # Versões
 
+## 2.14.0
+
+**A conferência abre o site no Chrome, encontra o que a IA esqueceu no código e faz dois PDFs.**
+
+- **`--tela`: o que só aparece depois de desenhar.** Abre a home em cinco larguras (360 a 1920 px) e até quatro outras páginas em duas, no Chrome, Edge ou Brave que já está no computador. Aponta página, largura e elemento: o que rola para o lado, texto cortado, botão pequeno colado em outro, foto espremida, tela que pula ao carregar (CLS), foto principal com `loading="lazy"` e rastreador que sai antes do primeiro toque. Nada é clicado. `--tela=pasta` guarda as fotos. O que não abriu consta como não conferido.
+- **O que a IA deixou para trás.** Recado esquecido, texto de exemplo, `TODO` sem dono, `console.log` e código morto, com arquivo e linha. `--limpar` mostra o que dá para tirar sem risco, `--aplicar` tira e `--provar` roda os seus testes depois.
+- **Dois PDFs.** Um para corrigir, com o pedido pronto para a sua IA. Outro para o cliente, só com as falhas e o que elas causam (`--so-falhas`, ou direto com `--cliente`).
+- **O que o site declara tem de bater com o que mostra.** Cartão de compartilhar completo e com foto do tamanho certo, dado estruturado com os campos obrigatórios, nota e preço que existem na página, e endereço oficial de cada página.
+- **Rastreador pelo nome.** Google, Meta, TikTok, Clarity, Hotjar, LinkedIn e outros, e se carrega antes do sim. Site sem nenhum consta como "não se aplica".
+- **Filtro de envio que só olha o nome do arquivo** passa a avisar, e a chave no endereço é achada em mais duas formas, com todos os arquivos.
+- **Menos alarme falso.** Conta feita com lista fechada de nomes, entrada aberta com o motivo escrito ao lado, amostra com o próprio `robots.txt`, logo que leva ao topo, zip do GitHub sem a pasta do git, e projeto que não recebe aviso de pagamento nem tem cupom. Programa que só escuta no próprio computador ganha uma pergunta no lugar de dez avisos.
+- **O motivo que você já escreveu aparece.** Quem confere por zip ou link vê que aquele ponto já tem explicação no `security-test.json`.
+
+## 2.13.0
+
+**A página de erro e o título de cada página entram na conferência.**
+
+- **Página de erro com caminho de volta.** Além de responder 404, ela agora precisa ter um link do próprio site ou uma busca. A tela padrão do servidor vira aviso.
+- **Cada página com o seu título.** Antes, no site no ar, só a home era lida. Agora a conferência lê também as páginas que ela liga (até 15) e avisa quando o título se repete, falta, ou falta a descrição. Na pasta, avisa do título repetido.
+- **O que só se vê usando a tela** ganhou uma lista curta em `docs/perguntas-ao-dono.md`: botão principal, aviso de carregando, erro de formulário, confirmação e celular estreito. A skill manda a IA conferir se ela tiver navegador.
+
 ## 2.12.2
 
 **As anotações da própria conferência não vão para o ar.**

@@ -89,6 +89,7 @@ export const SITES = [
   ["loja sem termos de uso", "legal:termos", site(pagina({ corpo: '<h1>Pão</h1><p>Cesta de café R$ 89,00</p><button>Comprar</button>', pe: "CNPJ 11.222.333/0001-81 Rua das Flores, 100, Joinville/SC contato@ze.com.br" }))],
   ["loja sem dizer quem responde", "legal:id", site(pagina({ corpo: '<h1>Pão</h1><p>Cesta de café R$ 89,00</p><button>Comprar</button><a href="/carrinho">Carrinho</a>' }))],
   ["rastreia sem avisar", "lgpd:cookie", site(pagina({ topo: "<script>!function(f){f.fbq=function(){}}(window);fbq('init','123456789012345');</script><script async src=\"https://connect.facebook.net/pt_BR/fbevents.js\"></script>" }))],
+  ["rastreador carrega antes do sim", "rastreio-antes", site(pagina({ topo: "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-ABC123\"></script><script>gtag('config','G-ABC123')</script>", corpo: "<h1>Pão</h1><button>Recusar cookies</button>" }))],
   ["parcela sem o preço à vista", "lei:avista", site(pagina({ corpo: "<h1>Bolo</h1><p>12x de R$ 19,90</p><button>Comprar</button>", pe: "CNPJ 11.222.333/0001-81 Rua das Flores, 100, Joinville/SC contato@ze.com.br" }))],
   ["código de endereço que foi tomado", "script-tomado", site(pagina({ topo: '<script src="https://cdn.polyfill.io/v3/polyfill.min.js"></script>' }))],
 ];

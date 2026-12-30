@@ -144,7 +144,7 @@ test("o projeto não se absolve por link, zip nem pasta; quem é dono diz que é
   const busca = async (u) => { const { hostname, pathname } = new URL(u); return hostname === "api.github.com" ? Response.json({ tree: Object.entries(arqs).map(([path, c]) => ({ path, type: "blob", mode: "100644", size: c.length })) }) : new Response(arqs[decodeURIComponent(pathname.split("/").slice(4).join("/"))] ?? ""); };
   const soltos = () => Object.entries(arqs).map(([f, c]) => arquivo(`loja/${f}`, c));
   const portas = (mais) => Promise.all([trabalha({ tipo: "link", link: "dono/loja", semRede: true, ...mais }, undefined, busca), trabalha({ tipo: "zip", semRede: true, arquivo: zip(arqs), ...mais }), trabalha({ tipo: "pasta", semRede: true, arquivos: soltos(), ...mais })]);
-  for (const r of await portas({})) { assert.equal(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(r.perdoados, 1); assert.equal(r.meu, false); assert.ok(!r.itens.some((i) => /confia em mim/.test(i.detalhe))); assert.equal(de(r, "prova:preco").nivel, "ok"); }
+  for (const r of await portas({})) { assert.equal(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(r.perdoados, 2, "o aceito e o que \"não se aplica\""); assert.equal(r.meu, false); assert.ok(!r.itens.some((i) => /confia em mim/.test(i.detalhe))); assert.equal(de(r, "prova:preco").nivel, "ok"); }
   for (const r of await portas({ meu: true })) { assert.notEqual(de(r, "segredo-arquivos").nivel, "trava"); assert.equal(r.meu, true); }
   for (const r of await portas({ meu: "true" })) assert.equal(de(r, "segredo-arquivos").nivel, "trava", "só o clique da pessoa vale");
 });

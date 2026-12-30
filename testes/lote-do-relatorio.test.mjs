@@ -137,6 +137,39 @@ test("endereço inventado: 200 com página avisa; 404, senha na frente, proteç�
   for (const [porque, resposta] of [["senha", [200, '<html><input type="password"></html>']], ["proteção", [429, "<html>"]], ["vai para outra página", [302, ""]], ["pede para não ser guardada", [200, '<html><meta name="robots" content="noindex"></html>']]]) assert.notEqual((await noAr(pag, { "*": resposta })).nivel("erro-404"), "avisa", porque);
   assert.equal((await noAr(pag, { "*": [200, pag] }, { h: { "x-robots-tag": "noindex" } })).nivel("erro-404"), undefined);
 });
+test("página de erro: a tela padrão avisa; com link, busca ou montada no navegador, não", async () => {
+  const pag = "<html><body><h1>Loja</h1></body></html>", com = (t404) => noAr(pag, { "*": [404, t404] });
+  temNome(await com("<html><body><center><h1>404 Not Found</h1></center><hr><center>nginx</center></body></html>"), "erro-404-saida");
+  assert.equal((await com("")).nivel("erro-404-saida"), "avisa");
+  assert.equal((await com('<html><a href="https://outro.com/">Hospedado por</a></html>')).nivel("erro-404-saida"), "avisa", "link da hospedagem não é volta");
+  assert.equal((await com('<html><!-- <a href="/">volta</a> --></html>')).nivel("erro-404-saida"), "avisa");
+  for (const bom of ['<html><a href="/">Voltar ao início</a></html>', "<html><a href='https://loja.com.br/ajuda'>Ajuda</a></html>", '<html><form action="/busca"><input name="q"></form></html>']) assert.equal((await com(bom)).nivel("erro-404-saida"), "ok", bom);
+  assert.equal((await com('<html><div id="root"></div><script type="module" src="/a.js"></script></html>')).nivel("erro-404-saida"), undefined);
+  assert.equal((await noAr(pag, { "*": [200, pag] })).nivel("erro-404-saida"), undefined, "quem responde 200 já é avisado no outro item");
+});
+test("título de cada página: repetido, sem título ou sem descrição avisam; página certa, de lei, escondida e cópia declarada não", async () => {
+  const p = (titulo, resto = "") => `<html><head>${titulo ? `<title>${titulo}</title>` : ""}<meta name="description" content="Uma descrição com tamanho de verdade, a de ${titulo}">${resto}</head><body>x</body></html>`;
+  const casa = p("Loja", "").replace("<body>", '<body><a href="/a">a</a><a href="/b">b</a>'), com = (a, b) => noAr(casa, { "/a": [200, a], "/b": [200, b] });
+  assert.equal((await com(p("Camisas"), p("Calças"))).nivel("titulo-paginas"), "ok");
+  const rep = await com(p("Loja"), p("Calças")); temNome(rep, "titulo-paginas"); assert.match(rep.item("titulo-paginas").detalhe, /\/a título repetido/);
+  assert.match((await com(p(""), p("Calças"))).item("titulo-paginas").detalhe, /\/a sem título/);
+  assert.match((await com("<html><title>Camisas</title></html>", p("Calças"))).item("titulo-paginas").detalhe, /\/a sem descrição/);
+  assert.match((await com(p("Camisas").replace("a de Camisas", "a de Calças"), p("Calças"))).item("titulo-paginas").detalhe, /\/a descrição repetida/);
+  assert.match((await com(p("Página 1"), p("Calças"))).item("titulo-paginas").detalhe, /título que não diz nada/);
+  assert.equal((await com(p("Loja", '<meta name="robots" content="noindex">'), p("Calças"))).nivel("titulo-paginas"), "ok");
+  assert.equal((await com(p("Loja", '<link rel="canonical" href="https://www.loja.com.br/">'), p("Calças"))).nivel("titulo-paginas"), "ok");
+  assert.equal((await com('<html><title>Loja</title><div id="root"></div><script type="module" src="/x.js"></script></html>', p("Calças"))).nivel("titulo-paginas"), "ok");
+  assert.equal((await noAr(p("Loja"))).nivel("titulo-paginas"), undefined, "uma página só não se compara");
+  const volta = await noAr(casa.replace("/b", "/"), { "/a": [200, p("Camisas")], "/": [200, casa] }); assert.equal(volta.nivel("titulo-paginas"), "ok", "o link para o início é a própria home");
+  const lei = await noAr(casa.replace("/a", "/termos"), { "/termos": [200, "<html><title>Termos</title></html>"], "/b": [200, p("Calças")] }); assert.equal(lei.nivel("titulo-paginas"), "ok");
+  const barrou = await noAr(casa, { "/a": [429, ""], "/b": [200, p("Loja")] }); assert.equal(barrou.nivel("titulo-paginas"), undefined);
+});
+test("título repetido na pasta também avisa", async () => {
+  const p = (x) => `<!doctype html><html lang="pt-BR"><head><title>${x}</title></head><body><h1>${x}</h1></body></html>`;
+  const tudo = async (arquivos) => { const rel = new Relatorio(); await confere(new ProjetoMemoria(arquivos), {}, rel, { semRede: true, semProvas: true }); return le(rel); };
+  temNome(await tudo({ "index.html": p("Loja"), "sobre.html": p("Loja") }), "titulo-paginas");
+  assert.equal((await tudo({ "index.html": p("Loja"), "sobre.html": p("Sobre a loja") })).nivel("titulo-paginas"), "ok");
+});
 test("foto do link: quebrada, página no lugar e localhost avisam; a que abre passa; a de fora não se afirma", async () => {
   const com = (u) => `<html><meta property="og:image" content="${u}"></html>`;
   temNome(await noAr(com("https://www.loja.com.br/og.png")), "og-imagem");
@@ -260,5 +293,5 @@ test("arquivo feito para travar não prende as regras novas", () => rapido(10_00
   familiasDeFonte(cheio("import {")); semTrava(new ProjetoMemoria({ "requirements.txt": cheio("a[") }), {});
 }));
 test("cada regra nova tem nome e risco nas duas línguas", () => {
-  for (const id of ["cookie-de-fora", "certificado", "erro-404", "og-imagem", "link-social", "spf-longo", "pacote-inventado", "visao-aberta", "funcao-sem-porta", "imagem-de-fora", "segredo-wrangler"]) { assert.equal(FALHA[id]?.length, 2, id); assert.equal(risco(id)?.length, 2, id); assert.notEqual(...FALHA[id]); }
+  for (const id of ["cookie-de-fora", "certificado", "erro-404", "erro-404-saida", "titulo-paginas", "og-imagem", "link-social", "spf-longo", "pacote-inventado", "visao-aberta", "funcao-sem-porta", "imagem-de-fora", "segredo-wrangler"]) { assert.equal(FALHA[id]?.length, 2, id); assert.equal(risco(id)?.length, 2, id); assert.notEqual(...FALHA[id]); }
 });

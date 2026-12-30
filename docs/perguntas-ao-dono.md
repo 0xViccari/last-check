@@ -16,6 +16,18 @@ Conferido em dezembro de 2026. Leis mudam: confira o texto oficial antes de deci
 | vende comida embalada | A página mostra ingredientes, alergênicos e glúten? | [Lei 10.674/2003](https://www.planalto.gov.br/ccivil_03/leis/2003/l10.674.htm) e Anvisa |
 | atende quem está na Europa | O rastreador só carrega depois do sim? | [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) e ePrivacy |
 
+## O que só se vê usando a tela
+
+Nenhum programa sem navegador responde a isto. Abra o site no celular, ou peça à sua IA que abra, e confira:
+
+1. **O botão principal aparece sem rolar?** Se a página é comprida, ele continua à mão no meio dela?
+2. **Toquei e demorou: a tela avisa que está trabalhando?** Sem isso a pessoa toca duas vezes. Teste com a internet do celular no 3G.
+3. **Preenchi errado: a mensagem diz o que corrigir, ao lado do campo, e guarda o que já escrevi?**
+4. **Enviei: a tela confirma que chegou e diz o que acontece agora?**
+5. **Em 320 pixels de largura, e com a letra do celular aumentada, algo sai da tela?**
+
+**Contador de visitas não é obrigatório.** Se puser um que usa cookie, precisa do aviso que deixa recusar. Os que não usam dispensam o aviso.
+
 **Marco legal da inteligência artificial:** em dezembro de 2026 ainda era projeto (PL 2338/2023). Quem disser que já é obrigatório está enganado.
 
 ## O que ficou de fora do teste, de propósito

@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import http from "node:http";
+import { test } from "node:test";
+import { Relatorio } from "../lib/base.mjs";
+import { navegador } from "../lib/papel.mjs";
+import { rastreadoresPedidos } from "../lib/rastreio.mjs";
+import { abre, julga, outrasPaginas, pulo, tela } from "../lib/tela.mjs";
+
+const boa = { pagina: "/", largura: 360, status: 200, sobra: 0, fora: [], cortados: [], nCortados: 0, pequenos: [], nPequenos: 0, tortas: [], pulo: { valor: 0.02, de: [] }, maior: { nome: "h1", foto: false, ms: 300 }, rastreadores: [] };
+const nota = (medidas, cfg = {}) => { const r = new Relatorio(); julga(medidas, cfg, r); return (id) => r.itens.find((i) => i.id === id); };
+
+test("tela boa passa em tudo; cada defeito acusa com página, largura e elemento", () => {
+  const ok = nota([boa]);
+  for (const id of ["tela-rola", "tela-corta", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(ok(id).nivel, "ok", id);
+  for (const [id, x, re] of [["tela-rola", { sobra: 48, fora: ["table.precos"] }, /\/ · 360 px: sobram 48 px, table\.precos/], ["tela-corta", { nCortados: 1, cortados: ["p.nome"] }, /p\.nome/], ["tela-toque", { nPequenos: 2, pequenos: ["a 16×16"] }, /16×16/], ["tela-torta", { tortas: ["img foto.png"] }, /foto\.png/], ["tela-pula", { pulo: { valor: 0.31, de: ["div.banner"] } }, /CLS 0\.31, div\.banner/], ["tela-principal", { maior: { nome: "img.capa", foto: true, preguica: true, ms: 2100 } }, /img\.capa.*2100 ms/], ["tela-rastreio", { rastreadores: ["Meta Pixel"] }, /Meta Pixel: \/ · 360 px/]]) {
+    const i = nota([boa, { ...boa, ...x }])(id); assert.equal(i.nivel, "avisa", id); assert.match(i.detalhe, re); assert.ok(i.risco && i.conserto, id);
+    assert.equal(nota([{ ...boa, ...x }], { aceitos: { [id]: "de propósito" } })(id), undefined, id);
+  }
+});
+
+test("o que não deu para medir consta como não conferido, nunca como certo", async () => {
+  const r = nota([{ pagina: "/", largura: 360, erro: "net::ERR_X" }]); assert.match(r("tela-aberta").detalhe, /não conferi 1 de 1/); assert.equal(r("tela-aberta").duvida, true); assert.equal(r("tela-rola"), undefined);
+  assert.match(nota([boa, { ...boa, status: 403 }])("tela-aberta").detalhe, /respondeu 403/); assert.match(nota([boa, { ...boa, vazia: true }])("tela-aberta").detalhe, /vazia/);
+  const s = new Relatorio(); await tela("https://a.com.br/", {}, s, { ligar: async () => null });
+  assert.equal(s.itens.length, 1); assert.match(s.itens[0].detalhe, /não conferi: não achei Chrome/); assert.equal(s.itens[0].duvida, true); assert.equal(await abre(""), null);
+});
+
+test("nota do pulo: soma o que é seguido, separa o que tem pausa e diz quem pulou", () => {
+  assert.deepEqual(pulo([]), { valor: 0, de: [] });
+  assert.deepEqual(pulo([{ t: 100, v: 0.06, de: ["img.a"] }, { t: 300, v: 0.07, de: ["div.b"] }, { t: 5000, v: 0.05, de: ["p.c"] }]), { valor: 0.13, de: ["img.a", "div.b"] });
+});
+
+test("rastreador pelo pedido: Google esperando o sim não conta; com cookie gravado, conta", () => {
+  assert.deepEqual(rastreadoresPedidos(["https://www.googletagmanager.com/gtag/js?id=G-1", "https://region1.google-analytics.com/g/collect?v=2&gcs=G100"]), []);
+  assert.deepEqual(rastreadoresPedidos(["https://region1.google-analytics.com/g/collect?v=2&gcs=G111"]), ["Google Analytics"]);
+  assert.deepEqual(rastreadoresPedidos(["https://connect.facebook.net/pt_BR/fbevents.js"], ["_ga"]), ["Meta Pixel", "Google Analytics"]);
+  assert.deepEqual(rastreadoresPedidos(["https://plausible.io/api/event"], ["sessao"]), []);
+});
+
+test("outras páginas: só do mesmo site, sem repetir e sem abrir link que muda alguma coisa", () => {
+  const b = "https://a.com.br/";
+  assert.deepEqual(outrasPaginas([b, "https://a.com.br/precos", "https://a.com.br/precos/?x=1", "https://b.com/z", "https://a.com.br/logout", "https://a.com.br/carrinho?add=3", "https://a.com.br/guia.pdf", "https://a.com.br/painel.webp", "mailto:x@y.z", "https://a.com.br/sobre"], b), ["https://a.com.br/precos", "https://a.com.br/sobre"]);
+});
+
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8B8ABv8C/3QKcQsAAAAASUVORK5CYII=", "base64");
+const RUIM = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif"><div id=vaga></div><h1>Pão da casa</h1>
+<div class="larga" style="width:700px">tabela larga demais</div><p class="cortado" style="width:120px;overflow:hidden;white-space:nowrap">Preço de tudo que a pessoa não consegue ler</p>
+<a class="um" href="/a" style="display:inline-block;width:14px;height:14px">a</a><a class="dois" href="/b" style="display:inline-block;width:14px;height:14px">b</a><img class="torta" src="/f.png" style="width:200px;height:200px">
+<script>setTimeout(() => { document.getElementById("vaga").innerHTML = '<div style="height:400px">chegou</div>'; }, 500)</script></body></html>`;
+const BOA = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif"><h1>Pão da casa</h1><p>Leia o <a href="/a">texto</a> todo.</p>
+<div style="overflow-x:auto"><div style="width:900px">tabela que rola dentro dela</div></div><p style="width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Nome comprido cortado de propósito</p>
+<a href="/b" style="display:inline-block;padding:14px">Comprar</a><img src="/f.png" width="200" height="100"></body></html>`;
+
+test("no Chrome de verdade: a página ruim acusa, a boa passa", { skip: !navegador() && "sem Chrome nesta máquina", timeout: 180_000 }, async () => {
+  const srv = http.createServer((q, r) => (q.url === "/f.png" ? r.setHeader("content-type", "image/png").end(PNG) : r.setHeader("content-type", "text/html; charset=utf-8").end(q.url === "/ruim" ? RUIM : BOA)));
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  const nav = await abre();
+  try {
+    const ve = async (p) => { const r = new Relatorio(); await tela(`http://127.0.0.1:${srv.address().port}${p}`, {}, r, { nav }); return (id) => r.itens.find((i) => i.id === id); };
+    const ruim = await ve("/ruim"), certa = await ve("/");
+    assert.match(ruim("tela-rola").detalhe, /360 px: sobram 340 px, div\.larga/); assert.match(ruim("tela-corta").detalhe, /p\.cortado/);
+    assert.match(ruim("tela-toque").detalhe, /a\.um/); assert.match(ruim("tela-torta").detalhe, /f\.png/); assert.equal(ruim("tela-pula").nivel, "avisa", "o banner que chega depois empurra a página");
+    for (const id of ["tela-rola", "tela-corta", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(certa(id)?.nivel, "ok", `${id}: ${certa(id)?.detalhe}`);
+    assert.equal(certa("tela-aberta"), undefined);
+  } finally { await nav.fecha(); srv.close(); }
+});
