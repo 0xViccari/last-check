@@ -14,6 +14,8 @@
  *
  *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
+ *   npx github:0xViccari/last-check --limpar         mostra o que dá para tirar sem risco (recado da IA, console, comentário que repete); com --aplicar, tira; com --provar junto, roda os seus testes e desfaz se quebrar
+ *
  *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
  *
  *   npx github:0xViccari/last-check --entrega --cliente="Padaria Sol" --por="Ana"   a folha para o seu cliente: o que foi conferido, o que está aberto e o que passa para o nome dele
@@ -44,6 +46,7 @@ import { doProprioProjeto } from "./lib/perdao.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
 import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
+import { limpeza } from "./lib/limpeza.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
 const lingua = valor("lang", "idioma") ?? process.env.SECURITY_TEST_LANG ?? Intl.DateTimeFormat().resolvedOptions().locale;
@@ -82,6 +85,8 @@ const aFundo = tem("a-fundo", "deep");
 if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const soMapa = tem("mapa", "map");
 if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+if (tem("aplicar", "apply") && !tem("limpar", "clean")) fim(t("--aplicar só vale junto de --limpar.", "--apply only works with --clean."), 2);
+if (tem("limpar", "clean") && (enderecos.length || ordem)) fim(t("--limpar roda dentro da pasta do projeto, sem endereço junto.", "--clean runs inside the project folder, with no address."), 2);
 const guardaBase = tem("linha-de-base", "baseline"), parcial = tem("offline", "sem-rede", "sem-historico", "no-history") || !!valor("so", "only");
 if (guardaBase && (enderecos.length || ordem)) fim(t("--linha-de-base roda dentro da pasta do projeto, sem endereço junto.", "--baseline runs inside the project folder, with no address."), 2);
 const entrega = valor("entrega", "handover"), paraQuem = valor("cliente", "client"), deQuem = valor("por", "by");
@@ -107,6 +112,8 @@ if (ordem && !exemplo) {
   diz(t(`Criei ${path.basename(arqCfg)}${q.lista.length ? ` para ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} regras esperam um teste que as prove.`, `Created ${path.basename(arqCfg)}${q.lista.length ? ` for ${q.lista.join(", ")}` : ""}. ${Object.keys(pt.provas).length} rules are waiting for a test.`));
   process.exit(0);
 }
+
+if (tem("limpar", "clean")) process.exit(limpeza(new Projeto(raiz), { aplica: tem("aplicar", "apply"), prova: tem("provar", "prove"), diz: (s) => console.log(s) }));
 
 if (soMapa) {
   const p = new Projeto(raiz), lista = entradas(p), abertas = lista.filter((x) => !x.ve), arq = path.join(raiz, MAPA), nomes = NOME(), c = fs.existsSync(arq) ? compara(lista, fs.readFileSync(arq, "utf8")) : null;
