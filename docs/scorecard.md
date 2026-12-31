@@ -20,6 +20,21 @@ All five together: 27 of 100 blind, with 1 false alarm on 100 correct files. Aft
 
 What still gets through on purpose: a link made from an address someone registered (`href={link.url}`) and Markdown shown as a page, because almost every site has one and most are fine; a 4-digit code with no attempt limit, because the limit usually lives in another file; and `CHAVE_AQUI` ("key here"), which the other AI wrote in place of the key and is nobody's key.
 
+## Keys and passwords left in code
+
+Measured on 31 December 2026. No AI helps here: rules only. Another AI wrote small projects with one exposed credential each, from famous services to in-house systems with no public format, and as many correct projects that look wrong, without knowing what the tool looks for.
+
+| Test | 2.21.0 | 2.22.0, before seeing the cases | Correct ones accused |
+|---|---|---|---|
+| First, 40 and 40 | 22 of 40 | 27 of 40 | 0 |
+| Second, 40 and 40 | 19 of 40 | 24 of 40 | 0 |
+| Third, 50 and 50 | 20 of 50 | 30 of 50 | 1 |
+| Fourth, 50 and 50 | 25 of 50 | **43 of 50** | 0 |
+
+Between tests I wrote rules for what got through, so the fourth one is the one that counts. In 7 large public projects, over 19 thousand files read, the name and use rules made 1 accusation: the password of a test account.
+
+**What still gets through:** a key split into pieces, inside a binary file or an image, and the Google key used both for the map on the page and on the server, because the two look the same.
+
 ## With your own AI reading along
 
 Rules find what is written on one line. They do not find that an invite is never used up, or that a route was left out of the staff group: only someone who understands the system sees that. Since 1.16.0, `--deep` writes the script for the AI you already use, then checks its answer against the code itself.

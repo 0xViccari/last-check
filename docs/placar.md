@@ -20,6 +20,21 @@ Somando as cinco: 27 de 100 às cegas, com 1 alarme falso em 100 arquivos certos
 
 O que ainda passa, de propósito: link feito com o endereço que a pessoa cadastrou (`href={link.url}`) e texto em Markdown mostrado como página, porque quase todo site tem um e a maioria está certa; código de 4 números sem limite de tentativas, porque o limite costuma morar em outro arquivo; e `CHAVE_AQUI`, que a outra IA pôs no lugar da chave e não é chave de ninguém.
 
+## Chave e senha esquecidas no código
+
+Medido em 31/12/2026. Aqui não há IA nenhuma ajudando: são só as regras. Outra IA escreveu projetos pequenos com uma credencial exposta em cada, de serviço famoso a sistema interno sem formato público, e o mesmo tanto de projetos certos que parecem errados, sem saber o que a ferramenta procura.
+
+| Prova | 2.21.0 | 2.22.0, antes de ver os casos | Certos acusados |
+|---|---|---|---|
+| Primeira, 40 e 40 | 22 de 40 | 27 de 40 | 0 |
+| Segunda, 40 e 40 | 19 de 40 | 24 de 40 | 0 |
+| Terceira, 50 e 50 | 20 de 50 | 30 de 50 | 1 |
+| Quarta, 50 e 50 | 25 de 50 | **43 de 50** | 0 |
+
+Entre uma prova e outra escrevi regras para o que passou, por isso a que vale é a quarta. Em 7 projetos públicos grandes, com mais de 19 mil arquivos lidos, a regra por nome e por uso fez 1 acusação: a senha de uma conta de teste.
+
+**O que ainda passa:** chave guardada em pedaços, em arquivo binário ou em imagem, e a chave do Google que serve para o mapa do site e para o servidor, porque as duas são iguais por fora.
+
 ## Com a sua IA lendo junto
 
 Regra acha o que está escrito numa linha. Não acha que o convite nunca é gasto, nem que a rota ficou fora do grupo da equipe: isso só aparece para quem entende o sistema. Desde a 1.16.0, `--a-fundo` escreve o roteiro para a IA que você já usa e depois confere a resposta dela no próprio código.

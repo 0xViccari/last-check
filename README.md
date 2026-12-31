@@ -135,7 +135,9 @@ Eles conhecem mais chaves e mais padrões de código. Este olha o que costuma fi
 
 ## A fundo, com a sua IA
 
-Regra sozinha acha o erro escrito numa linha. O resto só acha quem entende o sistema: o convite que nunca é gasto, a rota que ficou fora da área da equipe.
+**O que tem forma conhecida ele procura sozinho, sem IA:** chave exposta, `.env` no git, pacote com falha, tabela aberta. Na última prova às cegas, achou 43 de 50 chaves e senhas esquecidas no código, sem acusar nenhum dos 50 projetos certos.
+
+**Erro de lógica não tem forma:** o convite que nunca é gasto, a rota que ficou fora da área da equipe. Só acha quem entende o sistema, e aí a sua IA lê e ele confere.
 
 ```
 npx github:0xViccari/last-check --a-fundo
@@ -143,7 +145,7 @@ npx github:0xViccari/last-check --a-fundo
 
 Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 20 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
 
-Em 4 sistemas inéditos com 20 falhas escondidas, as regras sozinhas acharam 1. Com uma IA seguindo o roteiro, 20, e nenhum dos 20 lugares que só pareciam errados foi acusado. [Como medi, e o que isso não garante](docs/placar.md).
+Medi só esse segundo tipo em 4 sistemas inéditos, com 20 erros de lógica escondidos: sozinho ele achou 1; com uma IA seguindo o roteiro, os 20, sem acusar nenhum dos 20 lugares que só pareciam errados. [Como medi, e o que isso não garante](docs/placar.md).
 
 ## O mapa das entradas
 
@@ -223,7 +225,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 **Trava a publicação**
 
 - **Dado de cliente aberto:** o endereço que a sua página chama entrega CPF, e-mail ou senha guardada a quem não entrou.
-- **Segredos:** 55 tipos de chave nos arquivos e em todo o histórico do git, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
+- **Segredos:** 95 tipos de chave nos arquivos e em todo o histórico do git, chave de serviço desconhecido pelo nome da variável ou pelo uso, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
 - **Banco:** tabela do Supabase sem RLS, política que deixa todos gravarem, Firebase em modo de teste.
 - **Injeção:** texto de um estranho escrito dentro de uma consulta ao banco, de um comando ou de um `eval`.
 - **Contas e pagamento:** chave de IA indo para o navegador, login que aceita crachá falso, senha guardada sem proteção, segredo do login escrito no código, quem não pode entrar e entra assim mesmo.

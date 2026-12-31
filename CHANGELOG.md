@@ -9,6 +9,15 @@
 - **Uma letra de cada vez.** Duas letras que chegam juntas podem esconder o pulo uma da outra.
 - **Acha mais mapas.** Site que mora numa pasta usa o mapa dela, e vale todo mapa que o `robots.txt` declara.
 
+**Muito mais chave exposta, sem precisar de IA.**
+
+- **De 55 para 95 tipos de chave**, com PagBank, Z-API, Twilio, HubSpot, Discord, Azure, senha de app do Gmail e outros. Parte dos formatos vem do Gitleaks (MIT).
+- **Chave de serviço que nenhuma lista conhece.** O nome da variável denuncia (`api_key`, `chave_api`, `senha`), em código, YAML, JSON, `.ini`, `.properties` e `.env.example`.
+- **Segue a variável.** Ela pode se chamar `k` ou `x1`: se vai parar num `Authorization`, num `token:` ou num `jwt.sign`, é chave.
+- **Senha no comando e no endereço.** `curl -u`, `sshpass -p`, `?api_token=`, `IDENTIFIED BY` no SQL e a senha dentro do endereço do banco ou da câmera.
+- **Mais tipos de arquivo:** SQL, XML, Makefile, notebook, firmware de placa, Perl e Apps Script entram na leitura.
+- **A medida está no placar**, com o que ainda passa.
+
 ## 2.21.0
 
 **O site inteiro, e não só a página inicial.**
