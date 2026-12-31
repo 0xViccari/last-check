@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.23.0
+- uses: 0xViccari/last-check@v2.24.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -142,6 +142,24 @@ The same AI without it also found 30 of 30 in the test where I compared. For log
 
 Using another AI? `--deep` writes a script with 20 questions. Tell it: **"Read security-test-roteiro.md and do what it asks"**, then run again so the tool can check.
 
+## Why use it, if the AI already checks?
+
+Because the same AI that aces the test forgets on delivery. I measured both on 31 December 2026, with an ordinary request and no training.
+
+**When the task is finding flaws, it beats the tool.** Out of 40 new flaws, the AI found 39 and the tool 20.
+
+**When it builds, nobody asked it to look.** Six systems made from a business owner's request:
+
+| | Points the tool still raises |
+|---|---|
+| As the AI delivered them | 44 |
+| After the same AI "checked everything and fixed it" | **44** |
+| After it fixed them with the tool's list in hand | **27** |
+
+None was a serious flaw. They were privacy policy, terms, who owns the site, pinned versions, link card. On its own it fixed other things, which the tool does not see. Some of the 27 only the owner can solve.
+
+Its answer changes from run to run. The tool asks the same questions every time, on your computer, with no account and without sending the code to anyone. Use both: one does not forget, the other understands. [Numbers, limits and what it finds that the tool misses](docs/scorecard.md#if-the-ai-already-checks-why-this).
+
 ## The map of ways in
 
 The AI opens a new route and nobody notices. The map does.
@@ -182,7 +200,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.23.0
+  - uses: 0xViccari/last-check@v2.24.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -220,7 +238,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 **Blocks shipping**
 
 - **Customer data left open:** an address your page calls hands out ID numbers, e-mails or stored passwords to people who never signed in.
-- **Secrets:** 95 kinds of key in your files and in the whole git history, keys from unknown services by variable name or by use, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
+- **Secrets:** 96 kinds of key in your files and in the whole git history, keys from unknown services by variable name or by use, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
 - **Database:** Supabase tables without RLS, policies that let everyone write, Firebase in test mode.
 - **Injection:** outside text written inside a database query, a command or an `eval`.
 - **Accounts and payments:** AI keys shipped to the browser, forgeable login tokens, passwords stored unprotected, sign-in secrets written in code, people refused who still get in.

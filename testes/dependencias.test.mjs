@@ -40,6 +40,7 @@ test("falha alta trava e mostra para onde ir; menor avisa; aceita com motivo pas
   assert.equal(x.nivel, "trava"); assert.match(x.detalhe, /a 1\.0\.0 → 2\.0\.0/);
   assert.equal((await roda(LOCK, { a: { ...grave("a"), database_specific: { severity: "MODERATE" } } }))[0].nivel, "avisa");
   assert.equal((await roda(LOCK, { a: grave("a") }, { dependenciasAceitas: { a: "não usamos a parte com falha" } }))[0].nivel, "ok");
+  assert.match((await roda(LOCK, { a: grave("a") }, { dependenciasAceitas: { a: "não usamos a parte com falha" } }))[0].item, /fora o que você aceitou: a /);
   assert.equal((await roda(LOCK, { a: { ...grave("a"), withdrawn: "2026-01-01" } }))[0].nivel, "ok");
 });
 test("onde não dá para separar o que é de desenvolvimento, falha alta avisa em vez de travar", async () => assert.equal((await roda({ "yarn.lock": 'a@^1:\n  version "1.0.0"\n' }, { a: grave("a") }))[0].nivel, "avisa"));
