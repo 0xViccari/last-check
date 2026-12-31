@@ -7,13 +7,13 @@ import { navegador } from "../lib/papel.mjs";
 import { rastreadoresPedidos } from "../lib/rastreio.mjs";
 import { abre, julga, LETRA_TARDE, outrasPaginas, pulo, tela } from "../lib/tela.mjs";
 
-const boa = { pagina: "/", largura: 360, status: 200, sobra: 0, fora: [], cortados: [], nCortados: 0, pequenos: [], nPequenos: 0, encavalados: [], tortas: [], pulo: { valor: 0.02, de: [] }, maior: { nome: "h1", foto: false, ms: 300 }, rastreadores: [] };
+const boa = { pagina: "/", largura: 360, status: 200, sobra: 0, fora: [], cortados: [], nCortados: 0, pequenos: [], nPequenos: 0, encavalados: [], partidas: [], tortas: [], pulo: { valor: 0.02, de: [] }, maior: { nome: "h1", foto: false, ms: 300 }, rastreadores: [] };
 const nota = (medidas, cfg = {}) => { const r = new Relatorio(); julga(medidas, cfg, r); return (id) => r.itens.find((i) => i.id === id); };
 
 test("tela boa passa em tudo; cada defeito acusa com página, largura e elemento", () => {
   const ok = nota([boa]);
-  for (const id of ["tela-rola", "tela-corta", "tela-encavala", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(ok(id).nivel, "ok", id);
-  for (const [id, x, re] of [["tela-rola", { sobra: 48, fora: ["table.precos"] }, /\/ · 360 px: sobram 48 px, table\.precos/], ["tela-corta", { nCortados: 1, cortados: ["p.nome"] }, /p\.nome/], ["tela-encavala", { encavalados: ["a.marca × a.menu"] }, /a\.marca × a\.menu/], ["tela-toque", { nPequenos: 2, pequenos: ["a 16×16"] }, /16×16/], ["tela-torta", { tortas: ["img foto.png"] }, /foto\.png/], ["tela-pula", { pulo: { valor: 0.31, de: ["div.banner"] } }, /CLS 0\.31, div\.banner/], ["tela-principal", { maior: { nome: "img.capa", foto: true, preguica: true, ms: 2100 } }, /img\.capa.*2100 ms/], ["tela-rastreio", { rastreadores: ["Meta Pixel"] }, /Meta Pixel: \/ · 360 px/]]) {
+  for (const id of ["tela-rola", "tela-corta", "tela-encavala", "tela-parte", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(ok(id).nivel, "ok", id);
+  for (const [id, x, re] of [["tela-rola", { sobra: 48, fora: ["table.precos"] }, /\/ · 360 px: sobram 48 px, table\.precos/], ["tela-corta", { nCortados: 1, cortados: ["p.nome"] }, /p\.nome/], ["tela-parte", { partidas: ['b.codigo "CUPOM1 | 0"'] }, /CUPOM1 \| 0/], ["tela-encavala", { encavalados: ["a.marca × a.menu"] }, /a\.marca × a\.menu/], ["tela-toque", { nPequenos: 2, pequenos: ["a 16×16"] }, /16×16/], ["tela-torta", { tortas: ["img foto.png"] }, /foto\.png/], ["tela-pula", { pulo: { valor: 0.31, de: ["div.banner"] } }, /CLS 0\.31, div\.banner/], ["tela-principal", { maior: { nome: "img.capa", foto: true, preguica: true, ms: 2100 } }, /img\.capa.*2100 ms/], ["tela-rastreio", { rastreadores: ["Meta Pixel"] }, /Meta Pixel: \/ · 360 px/]]) {
     const i = nota([boa, { ...boa, ...x }])(id); assert.equal(i.nivel, "avisa", id); assert.match(i.detalhe, re); assert.ok(i.risco && i.conserto, id);
     assert.equal(nota([{ ...boa, ...x }], { aceitos: { [id]: "de propósito" } })(id), undefined, id);
   }
@@ -47,12 +47,14 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR
 const RUIM = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif"><div id=vaga></div><h1>Pão da casa</h1>
 <div class="larga" style="width:700px">tabela larga demais</div><p class="cortado" style="width:120px;overflow:hidden;white-space:nowrap">Preço de tudo que a pessoa não consegue ler</p>
 <nav style="position:relative;height:30px"><a class="marca" href="/" style="position:absolute;left:0">Padaria Aurora</a><a class="menu" href="/m" style="position:absolute;left:70px">Nossos pães</a></nav>
+<b class="cupom" style="display:block;width:70px;overflow-wrap:anywhere">AURORA2X15OFF</b><i class="hora" style="display:block;width:26px;overflow-wrap:anywhere">08:45</i>
 <a class="um" href="/a" style="display:inline-block;width:14px;height:14px">a</a><a class="dois" href="/b" style="display:inline-block;width:14px;height:14px">b</a><img class="torta" src="/f.png" style="width:200px;height:200px">
 <script>setTimeout(() => { document.getElementById("vaga").innerHTML = '<div style="height:400px">chegou</div>'; }, 500)</script></body></html>`;
 const BOA = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif"><h1>Pão da casa</h1><p>Leia o <a href="/a">texto</a> todo.</p>
 <div style="overflow-x:auto"><div style="width:900px">tabela que rola dentro dela</div></div><p style="width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Nome comprido cortado de propósito</p>
 <header style="position:sticky;top:0;height:30px"><a href="/">Aurora</a></header>
 <div style="position:relative;height:60px"><a href="/c" style="position:absolute;inset:0 auto auto 0;background:#fff;padding:10px">Cartão de baixo</a><a href="/d" style="position:absolute;inset:4px auto auto 4px;background:#fff;padding:10px">Cartão de cima</a></div>
+<div style="width:120px;overflow-wrap:anywhere">https://a.com.br/um/endereco/bem/comprido guarda-chuva-de-praia-grande nome@padariaaurora.com.br Pão quente às 08:45</div><p lang="pt-BR" style="width:60px;hyphens:auto;overflow-wrap:anywhere">Responsabilidade</p>
 <a href="/b" style="display:inline-block;padding:14px">Comprar</a><img src="/f.png" width="200" height="100"><img src="/f.png" style="box-sizing:border-box;height:140px;padding:20px 0"></body></html>`;
 
 test("no Chrome de verdade: a página ruim acusa, a boa passa", { skip: !navegador() && "sem Chrome nesta máquina", timeout: 180_000 }, async () => {
@@ -63,8 +65,8 @@ test("no Chrome de verdade: a página ruim acusa, a boa passa", { skip: !navegad
     const ve = async (p) => { const r = new Relatorio(); await tela(`http://127.0.0.1:${srv.address().port}${p}`, {}, r, { nav }); return (id) => r.itens.find((i) => i.id === id); };
     const ruim = await ve("/ruim"), certa = await ve("/");
     assert.match(ruim("tela-rola").detalhe, /360 px: sobram 340 px, div\.larga/); assert.match(ruim("tela-corta").detalhe, /p\.cortado/);
-    assert.match(ruim("tela-encavala").detalhe, /a\.marca "Padaria Aurora" × a\.menu "Nossos pães"/); assert.match(ruim("tela-toque").detalhe, /a\.um/); assert.match(ruim("tela-torta").detalhe, /f\.png/); assert.equal(ruim("tela-pula").nivel, "avisa", "o banner que chega depois empurra a página");
-    for (const id of ["tela-rola", "tela-corta", "tela-encavala", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(certa(id)?.nivel, "ok", `${id}: ${certa(id)?.detalhe}`);
+    assert.match(ruim("tela-parte").detalhe, /b\.cupom "AUROR\w* \| \w+", i\.hora "08:\d* ?\| ?\d+"/); assert.match(ruim("tela-encavala").detalhe, /a\.marca "Padaria Aurora" × a\.menu "Nossos pães"/); assert.match(ruim("tela-toque").detalhe, /a\.um/); assert.match(ruim("tela-torta").detalhe, /f\.png/); assert.equal(ruim("tela-pula").nivel, "avisa", "o banner que chega depois empurra a página");
+    for (const id of ["tela-rola", "tela-corta", "tela-encavala", "tela-parte", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(certa(id)?.nivel, "ok", `${id}: ${certa(id)?.detalhe}`);
     assert.equal(certa("tela-aberta"), undefined);
   } finally { await nav.fecha(); srv.close(); }
 });

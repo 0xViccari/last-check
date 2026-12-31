@@ -1,5 +1,11 @@
 # Versões
 
+## 2.20.0
+
+**Preço, hora e código inteiros no celular.**
+
+- **Palavra partida no meio.** Quando a caixa aperta e o navegador quebra um cupom, um preço, uma hora ou uma palavra ao meio, o `--tela` avisa e mostra onde partiu: `08: | 45`. Endereço comprido, palavra com hífen e hifenização do idioma ficam de fora.
+
 ## 2.19.0
 
 **Dois defeitos que só aparecem fora do computador de quem programa.**
