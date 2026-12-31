@@ -50,7 +50,7 @@ const RUIM = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="w
 <script>setTimeout(() => { document.getElementById("vaga").innerHTML = '<div style="height:400px">chegou</div>'; }, 500)</script></body></html>`;
 const BOA = `<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width"><body style="margin:0;font:16px sans-serif"><h1>Pão da casa</h1><p>Leia o <a href="/a">texto</a> todo.</p>
 <div style="overflow-x:auto"><div style="width:900px">tabela que rola dentro dela</div></div><p style="width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Nome comprido cortado de propósito</p>
-<a href="/b" style="display:inline-block;padding:14px">Comprar</a><img src="/f.png" width="200" height="100"></body></html>`;
+<a href="/b" style="display:inline-block;padding:14px">Comprar</a><img src="/f.png" width="200" height="100"><img src="/f.png" style="box-sizing:border-box;height:140px;padding:20px 0"></body></html>`;
 
 test("no Chrome de verdade: a página ruim acusa, a boa passa", { skip: !navegador() && "sem Chrome nesta máquina", timeout: 180_000 }, async () => {
   const srv = http.createServer((q, r) => (q.url === "/f.png" ? r.setHeader("content-type", "image/png").end(PNG) : r.setHeader("content-type", "text/html; charset=utf-8").end(q.url === "/ruim" ? RUIM : BOA)));
