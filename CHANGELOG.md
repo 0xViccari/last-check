@@ -12,6 +12,7 @@
 - **Firebase mais justo.** Aula, preço ou anúncio de leitura pública não trava mais. Em troca, ele avisa quando basta ter uma conta para mexer no que é dos outros.
 - **Menos alarme falso.** Política de privacidade que abre numa janela da página conta. `robots.txt`, mapa e `llms.txt` criados pelo servidor ou na construção também. Sistema só da equipe é perguntado, não cobrado como site.
 - **Site em PHP puro** é reconhecido como site, com o login e o envio de arquivo dele.
+- **Pacote com falha que você aceitou continua à vista.** Antes a linha dizia só "nenhum pacote com falha grave".
 - **A dica da prova vem pronta para copiar**, com o nome da regra e o formato.
 - **Por que usar se a IA já confere?** Medi, e a resposta está no README e no placar, com o que ela acha e ele não.
 
