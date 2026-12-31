@@ -49,6 +49,7 @@ import { doProprioProjeto, lembraMotivo } from "./lib/perdao.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
 import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
+import { MARCAVEIS } from "./lib/marca.mjs";
 import { tela, TETO_PAGINAS } from "./lib/tela.mjs";
 import { limpeza } from "./lib/limpeza.mjs";
 import { leTudo, PORQUE } from "./lib/comia.mjs";
@@ -205,7 +206,7 @@ const medi = [];
 for (const s of locais) {
   await site(s, cfgDoSite, rel);
   if (!querTela) continue;
-  const medidas = await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen"), paginas, conta: paginas && process.stderr.isTTY ? (i, n, p) => process.stderr.write(`\r\x1b[K${i}/${n} ${p.slice(0, 60)}${i === n ? "\r\x1b[K" : ""}`) : undefined });
+  const medidas = await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen"), marcar: !!valor("tela", "screen") || !!valor("pdf") || !!valor("html", "relatorio", "report") || tem("abrir", "open"), paginas, conta: paginas && process.stderr.isTTY ? (i, n, p) => process.stderr.write(`\r\x1b[K${i}/${n} ${p.slice(0, 60)}${i === n ? "\r\x1b[K" : ""}`) : undefined });
   if (paginas && medidas) medi.push([new Set(medidas.map((m) => m.pagina)).size, medidas.length]);
 }
 if (daPasta && rel.itens.length > daPasta) { const noAr = new Set(rel.itens.slice(daPasta).map((i) => i.id)); rel.itens = rel.itens.filter((i, n) => n >= daPasta || !/^(?:legal:id|legal:termos|lgpd:politica|lgpd:cookie)$/.test(i.id) || !noAr.has(i.id)); }
@@ -230,6 +231,7 @@ const vereda = veredito(rel.itens, deFora);
 diz(`\n${tinta(trava ? "1;31" : "1;32", vereda)} ${t(`Trava: ${trava}. Avisa: ${avisa}. Certo: ${ok}.`, `Blocking: ${trava}. Warnings: ${avisa}. Fine: ${ok}.`)}`);
 if (antigas) { const graves = linhas.filter((i) => i.era === "trava").length; diz(t(`Antigas, ainda abertas: ${antigas}${graves ? ` (${graves} grave${graves === 1 ? "" : "s"})` : ""}. Veja com --tudo.`, `Old, still open: ${antigas}${graves ? ` (${graves} blocking)` : ""}. List them with --all.`)); }
 for (const r of recados) diz(tinta("33", r));
+if (querTela && !rel.itens.some((i) => i.foto) && rel.itens.some((i) => MARCAVEIS.includes(i.id) && i.nivel === "avisa")) diz(tinta("2", t("Para ver a foto de cada defeito, com ele contornado: rode de novo com --abrir.", "To see a picture of each flaw, outlined: run again with --open.")));
 const primeiro = prioridades(rel.itens);
 if (trava + avisa > 3) { diz(`\n${tinta("1", t("Comece por aqui", "Start here"))}`); primeiro.forEach((i, n) => diz(`  ${n + 1}. ${acao(i)}${i.detalhe ? tinta("2", ` (${i.detalhe.slice(0, 90)})`) : ""}`)); diz(""); }
 diz(tinta("2", t("Passar aqui diz o que foi conferido, não que está seguro.", "Passing means these things were checked, not that you are secure.")));
@@ -240,7 +242,7 @@ if (ofereceIa({ trava, avisa, temIa: tem("ia", "ai") || !!valor("ia", "ai"), tty
   if (!g) diz(tinta("2", t("Alarme falso? Conte em github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml", "False alarm? Tell us at github.com/0xViccari/last-check/issues/new?template=alarme-falso.yml")));
 }
 if (aFundo) diz(deixou ? `\n${tinta("1", t("Agora diga à sua IA:", "Now tell your AI:"))}\n  ${t(`Leia ${ROTEIRO} e faça o que ele pede.`, `Read ${ROTEIRO} and do what it asks.`)}\n${tinta("2", t(`${deixou === 1 ? "É 1 arquivo" : `São ${deixou} arquivos`}. Depois rode de novo: eu confiro o que ela disser. Deixe os dois arquivos fora do Git (${ROTEIRO} e ${RESPOSTA}): eles contam onde estão as falhas.`, `${deixou} file${deixou === 1 ? "" : "s"} to read. Then run again: I check what it says. Keep both files out of Git (${ROTEIRO} and ${RESPOSTA}): they tell where the flaws are.`))}` : t("Todos os arquivos já foram lidos a fundo e nada mudou desde então.", "Every file was already read in depth and nothing changed since."));
-if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens }, null, 1));
+if (valor("json")) fs.writeFileSync(path.resolve(valor("json")), JSON.stringify({ nome, quando: new Date().toISOString(), ...cru, itens: rel.itens.map(({ foto, ...i }) => i) }, null, 1));
 if (tem("diario", "log") || valor("diario", "log")) {
   const alvo = path.resolve(valor("diario", "log") || "security-test-historico.jsonl"), novo = !fs.existsSync(alvo);
   const linha = { quando: new Date().toISOString(), nome, modo: repo ? "repositorio" : soSite ? "site" : "pasta", versao: VERSAO, ...cru, itens: rel.itens.map((i) => ({ grupo: i.grupo, id: i.id, nivel: i.nivel })) };
