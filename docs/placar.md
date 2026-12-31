@@ -68,6 +68,43 @@ As 3 que passaram na primeira estavam em arquivos que a lista de leitura não in
 
 **Não leia isso como garantia.** São 40 falhas inéditas, comuns, escritas por uma IA, em sistemas pequenos de 12 a 14 arquivos. Nos 4 sistemas a IA apontou 12 coisas além das plantadas, que não conferi uma a uma. Uma IA mais fraca acha menos, e a mesma IA pode achar outra coisa amanhã.
 
+## Se a IA já confere, para que ele?
+
+Medido em 31/12/2026. A IA recebeu pedido comum ("confere tudo antes de eu publicar"), sem roteiro e sem saber o que a ferramenta procura. Ela podia ler e editar, não rodar comandos.
+
+### Achar defeito escondido
+
+| Prova | Ele sozinho | A IA sozinha |
+|---|---|---|
+| 40 defeitos, primeira | 16 (18 com a tela) | **40, 39 e 39**, em três rodadas |
+| 40 defeitos inéditos, segunda | 18 (20 com a tela) | **39** |
+
+Na segunda, a versão da ferramenta foi congelada antes de eu abrir o gabarito. Depois dela escrevi regras para o que passou, e esse número melhor não entra aqui. **Para achar defeito num projeto pequeno, a IA é melhor.**
+
+### Entregar
+
+Seis sistemas pedidos como um dono de negócio pede: barbearia, loja, clínica, imobiliária, curso e atendente. Os três braços foram medidos com a mesma versão.
+
+| Sistema | Entregue | A IA conferiu e arrumou | A IA arrumou com a lista |
+|---|---|---|---|
+| Barbearia | 10 | 10 | 8 |
+| Loja | 7 | 7 | 2 |
+| Clínica | 2 | 2 | 2 |
+| Imobiliária | 5 | 5 | 3 |
+| Curso | 9 | 9 | 4 |
+| Atendente | 11 | 11 | 8 |
+| **Soma** | **44** | **44** | **27** |
+
+Regras do negócio sem teste apontado ficam fora da conta: eram 19 nos três braços.
+
+**O que isso não prova.** Nenhum dos 44 travava a publicação. A conta é do que a ferramenta procura, então a lista dela ajuda mais nesta medida. Foi uma rodada por sistema, com um modelo só. Parte do que sobrou pede dado do dono ou instalar pacotes, o que a IA não podia fazer.
+
+**O que ela arrumou e ele não viu:** data falsa num prontuário, desvio para outro site depois do login, a pasta `.git` indo junto, texto que prometia mais do que o código fazia.
+
+### Projetos de verdade
+
+Passei os dois em seis sistemas meus, como estavam antes de uma auditoria. A ferramenta apontou por volta de 43 coisas: anotação da IA e pedido interno junto do código, caminho do computador, e-mail pessoal, pacote com falha grave, letra de 9 px. Na primeira rodada, a IA citou por volta de 7 delas. E achou o que ele não acha: conta que um estranho consegue trancar, número fixo mostrado como real, limite de envio que a hospedagem recusa. Na segunda rodada, a lista dela mudou.
+
 ## Contra falhas de verdade
 
 Os casos acima foram escritos para teste. Estes não: são falhas reais, com aviso público, em projetos que muita gente usa. A lista vem do [banco de provas da Cloudflare](https://github.com/cloudflare/security-audit-skill) (licença MIT), que diz o arquivo com a falha e o arquivo já consertado. Medido em 27/12/2026, com a 1.19.0.

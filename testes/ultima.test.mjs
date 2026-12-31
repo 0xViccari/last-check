@@ -7,6 +7,7 @@ import { injecoes, parametroDaRota } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { defeitos, defeitosTela } from "../lib/pagina.mjs";
 import { risco } from "../lib/riscos.mjs";
+import { tipos } from "../lib/regras.mjs";
 import { pareceInterno, ultima } from "../lib/ultima.mjs";
 import { rapido } from "./ajuda.mjs";
 
@@ -33,7 +34,7 @@ const CASOS = {
   "depuracao": [[{ "main.py": "app = FastAPI(title='x', debug=True)\n" }, { "public/index.php": "<?php ini_set('display_errors', '1');" }, { "Dockerfile": "FROM php:8.4-apache\nENV APP_DEBUG=true\n" }], [{ "main.py": "app = FastAPI(title='x', debug=DEV)\n" }, { "docker-compose.dev.yml": "environment:\n  APP_DEBUG: true\n" }, { "public/index.php": "<?php ini_set('display_errors', '0');" }]],
   "docker-raiz": [[{ "Dockerfile": "FROM node:24-slim\nCOPY . .\nCMD [\"node\", \"a.js\"]\n" }, { "Dockerfile": "FROM python:3.12\nUSER root\nCMD python a.py\n" }], [{ "Dockerfile": "FROM node:24-slim\nUSER node\nCMD [\"node\", \"a.js\"]\n" }, { "Dockerfile": "FROM node:24 AS monta\nRUN x\nFROM nginx:1.29\nCMD [\"nginx\"]\n" }]],
   "letra-miuda": [[{ "a.css": ".tabela td { font-size: 9px; }" }, { "src/A.tsx": "<p className=\"mt-1 text-[8px]\">x</p>" }], [{ "a.css": ".tabela td { font-size: 14px; } .x { font-size: clamp(.5rem, 2vw, 3rem); }" }, { "a.css": ".contador { font-size: 9px; }" }, { "a.css": "@media print { .rodape { font-size: 8px; } }" }]],
-  "link-quebrado": [[{ "index.html": PAG('<a href="exames.html">Exames</a>') }, { "site/index.html": PAG('<img src="/img/Foto.JPG" alt="x">'), "site/img/foto.jpg": "x" }],
+  "arquivo-que-falta": [[{ "index.html": PAG('<a href="exames.html">Exames</a>') }, { "site/index.html": PAG('<img src="/img/Foto.JPG" alt="x">'), "site/img/foto.jpg": "x" }],
     [{ "index.html": PAG('<a href="exames.html">Exames</a>'), "exames.html": PAG("x") }, { "index.html": PAG('<a href="/a/b.html?x=1#y">B</a><a href="https://x.com.br/z.html">Z</a><a href="mailto:a@b.co">e</a>'), "a/b.html": PAG("x") }, { "index.html": PAG('<!-- <a href="velho.html">x</a> -->') }, { "index.html": PAG('<a href="velho.html">x</a>'), "_redirects": "/velho /novo 301" }, { "ui/index.html": PAG('<script src="/libs/a.js"></script>'), "ui/public/libs/a.js": "x" }]],
   "foto-do-link-falta": [[{ "index.html": PAG("x", '<link rel="canonical" href="https://loja.com.br/"><meta property="og:image" content="https://loja.com.br/img/capa.png">') }], [{ "index.html": PAG("x", '<link rel="canonical" href="https://loja.com.br/"><meta property="og:image" content="https://loja.com.br/img/capa.png">'), "img/capa.png": "x" }, { "index.html": PAG("x", '<link rel="canonical" href="https://loja.com.br/"><meta property="og:image" content="https://fotos.outro.com/capa.png">') }]],
 };
@@ -78,5 +79,12 @@ test("sistema só da equipe é perguntado, não cobrado como site", () => {
 test("robots, mapa e resumo respondidos pelo servidor contam", () => {
   const ve = (js) => { const r = new Relatorio(); achavel(new ProjetoMemoria({ "index.html": PAG("<h1>Loja</h1>"), "src/loja.js": js }), {}, r); return (id) => r.itens.find((i) => i.id === id)?.nivel; };
   const com = ve("loja.get('/robots.txt', a);\nloja.get('/sitemap.xml', b);\nloja.get('/llms.txt', c);"), sem = ve("loja.get('/', a);");
-  for (const id of ["robots", "sitemap", "llms"]) { assert.equal(com(id), "ok", id); assert.equal(sem(id), "avisa", id); }
+  const nasce = ve("const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source });\nemit('robots.txt', a); emit('sitemap.xml', b); emit('llms.txt', c);");
+  for (const id of ["robots", "sitemap", "llms"]) { assert.equal(com(id), "ok", id); assert.equal(nasce(id), "ok", id); assert.equal(sem(id), "avisa", id); }
+});
+
+test("site em PHP puro é site, e a senha conferida é login", () => {
+  const topo = "<!doctype html><html lang=\"pt-BR\"><head><title>Casas</title></head><body>", site = { "index.php": "<?php require 'inc/topo.php'; ?><h1>Casas</h1>", "inc/topo.php": topo, "admin/entrar.php": "<?php if (password_verify($senha, $linha['hash'])) { $_SESSION['id'] = 1; }", "admin/foto.php": "<?php move_uploaded_file($a, $b);" };
+  const q = tipos(new ProjetoMemoria(site)); assert.ok(q.lista.includes("PHP") && q.login && q.envio);
+  const so = tipos(new ProjetoMemoria({ "index.php": "<?php echo json_encode($r);" })); assert.ok(!so.lista.includes("PHP") && !so.login);
 });

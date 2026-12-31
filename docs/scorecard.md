@@ -68,6 +68,43 @@ The 3 missed in the first one sat in files the reading list did not include (Rai
 
 **Do not read this as a guarantee.** These are 40 new, common flaws written by an AI, in small systems of 12 to 14 files. In the 4 systems the AI also pointed at 12 things beyond the planted ones, which I did not check one by one. A weaker AI finds less, and the same AI may find something else tomorrow.
 
+## If the AI already checks, why this?
+
+Measured on 31 December 2026. The AI got an ordinary request ("check everything before I publish"), with no script and without knowing what the tool looks for. It could read and edit, not run commands.
+
+### Finding a hidden flaw
+
+| Test | The tool alone | The AI alone |
+|---|---|---|
+| 40 flaws, first | 16 (18 with the screen) | **40, 39 and 39**, in three runs |
+| 40 new flaws, second | 18 (20 with the screen) | **39** |
+
+In the second, the tool's version was frozen before I opened the answers. Afterwards I wrote rules for what got through, and that better number is not shown here. **For finding flaws in a small project, the AI is better.**
+
+### Delivering
+
+Six systems requested the way a business owner would: barber shop, store, clinic, real estate, course and support agent. All three columns were measured with the same version.
+
+| System | Delivered | The AI checked and fixed | The AI fixed with the list |
+|---|---|---|---|
+| Barber shop | 10 | 10 | 8 |
+| Store | 7 | 7 | 2 |
+| Clinic | 2 | 2 | 2 |
+| Real estate | 5 | 5 | 3 |
+| Course | 9 | 9 | 4 |
+| Support agent | 11 | 11 | 8 |
+| **Total** | **44** | **44** | **27** |
+
+Business rules with no test pointed to are left out: there were 19 in all three.
+
+**What this does not prove.** None of the 44 blocked publishing. The count is of what the tool looks for, so its own list helps most on this measure. It was one run per system, with a single model. Part of what was left needs the owner's data or installing packages, which the AI could not do.
+
+**What it fixed and the tool did not see:** a forged date in a medical record, a redirect to another site after login, the `.git` folder going along, text that promised more than the code did.
+
+### Real projects
+
+I ran both on six systems of mine, as they were before an audit. The tool raised around 43 things: AI notes and internal requests next to the code, computer paths, a personal email, packages with serious flaws, 9 px text. In its first run the AI named around 7 of them. And it found what the tool does not: an account a stranger can lock, a fixed number shown as real, an upload limit the host refuses. In the second run its list changed.
+
 ## Against real flaws
 
 The cases above were written for testing. These were not: they are real flaws, publicly disclosed, in projects many people use. The list comes from [Cloudflare's benchmark](https://github.com/cloudflare/security-audit-skill) (MIT license), which names the file with the flaw and the fixed one. Measured on 2026-12-27, with 1.19.0.

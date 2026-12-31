@@ -1,5 +1,20 @@
 # Versões
 
+## 2.24.0
+
+**O defeito aparece marcado na foto da tela, e a última olhada pega o que a IA esquece na entrega.**
+
+- **Foto marcada.** Com `--tela` e `--html`, cada defeito de tela vem com um quadro em cima, na largura em que apareceu.
+- **Quatro medidas novas na tela.** Botão coberto por outra coisa, botão que o leitor de tela não sabe o nome, letra apagada demais e letra miúda.
+- **O que vai junto sem querer.** Planilha ou cópia do banco com dado de gente, gravação de rede, registro de erro, dado pessoal escrito no registro, título do modelo que ninguém trocou.
+- **Dado de exemplo no lugar do seu.** "Atendente 1, Atendente 2" ou "PREENCHER" prestes a ir ao ar.
+- **Promoção que venceu.** Faixa ou aviso com data que já passou.
+- **Firebase mais justo.** Aula, preço ou anúncio de leitura pública não trava mais. Em troca, ele avisa quando basta ter uma conta para mexer no que é dos outros.
+- **Menos alarme falso.** Política de privacidade que abre numa janela da página conta. `robots.txt`, mapa e `llms.txt` criados pelo servidor ou na construção também. Sistema só da equipe é perguntado, não cobrado como site.
+- **Site em PHP puro** é reconhecido como site, com o login e o envio de arquivo dele.
+- **A dica da prova vem pronta para copiar**, com o nome da regra e o formato.
+- **Por que usar se a IA já confere?** Medi, e a resposta está no README e no placar, com o que ela acha e ele não.
+
 ## 2.23.0
 
 **Erro de lógica: a sua IA lê junto, num comando só.**

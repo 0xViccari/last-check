@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.23.0
+- uses: 0xViccari/last-check@v2.24.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -154,6 +154,24 @@ A mesma IA sem ele também achou 30 de 30 na prova em que comparei. Em lógica, 
 
 Usa outra IA? `--a-fundo` escreve o roteiro com 20 perguntas. Diga a ela: **"Leia security-test-roteiro.md e faça o que ele pede"**, e rode de novo para ele conferir.
 
+## Por que usar, se a IA já confere?
+
+Porque a mesma IA que acerta a prova esquece na entrega. Medi os dois em 31/12/2026, com pedido comum, sem treinar ninguém.
+
+**Quando a tarefa é achar defeito, ela é melhor que ele.** Em 40 defeitos inéditos, a IA achou 39 e ele 20.
+
+**Quando ela constrói, ninguém pediu para achar.** Seis sistemas feitos a partir do pedido de um dono de negócio:
+
+| | Pontos que ele ainda aponta |
+|---|---|
+| Como a IA entregou | 44 |
+| Depois de a mesma IA "conferir tudo e arrumar" | **44** |
+| Depois de ela arrumar com a lista dele na mão | **27** |
+
+Nenhum era falha grave. Eram política de privacidade, termos, dono do site, versões travadas, cartão do link. Sozinha, ela arrumou outras coisas, que ele não vê. Parte dos 27 só o dono resolve.
+
+Ela muda de resposta a cada rodada. Ele faz as mesmas perguntas sempre, no seu computador, sem conta e sem mandar o código para ninguém. Use os dois: ele não esquece, ela entende. [Números, limites e o que ela acha e ele não](docs/placar.md#se-a-ia-já-confere-para-que-ele).
+
 ## O mapa das entradas
 
 A IA abre uma rota nova e ninguém percebe. O mapa percebe.
@@ -194,7 +212,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.23.0
+  - uses: 0xViccari/last-check@v2.24.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -232,7 +250,7 @@ Outra IA escreveu 100 falhas para tentar passar por ele, e rodei em três projet
 **Trava a publicação**
 
 - **Dado de cliente aberto:** o endereço que a sua página chama entrega CPF, e-mail ou senha guardada a quem não entrou.
-- **Segredos:** 95 tipos de chave nos arquivos e em todo o histórico do git, chave de serviço desconhecido pelo nome da variável ou pelo uso, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
+- **Segredos:** 96 tipos de chave nos arquivos e em todo o histórico do git, chave de serviço desconhecido pelo nome da variável ou pelo uso, `.env` que já foi para o git, segredo com nome público (`NEXT_PUBLIC_`, `VITE_`) ou em `vars` do Cloudflare.
 - **Banco:** tabela do Supabase sem RLS, política que deixa todos gravarem, Firebase em modo de teste.
 - **Injeção:** texto de um estranho escrito dentro de uma consulta ao banco, de um comando ou de um `eval`.
 - **Contas e pagamento:** chave de IA indo para o navegador, login que aceita crachá falso, senha guardada sem proteção, segredo do login escrito no código, quem não pode entrar e entra assim mesmo.

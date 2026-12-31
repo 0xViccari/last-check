@@ -100,6 +100,6 @@ test("a política numa janela da própria página conta; o título sozinho, não
 
 test("dado de exemplo que ficou no lugar do verdadeiro", () => {
   CASO(dadoDeExemplo, "js/dados.js", ['equipe: [{ nome: "Atendente 1" }, { nome: "Atendente 2" }]'], ['equipe: [{ nome: "Ana" }, { nome: "Beto" }]', 'planos: [{ nome: "Plano 1 mês" }, { nome: "Plano 2 meses" }]', 'nome: "Quarto 1"']);
-  CASO(dadoDeExemplo, "conteudo.md", ["Endereço: PREENCHER\nHorário: PREENCHER\nTelefone: PREENCHER"], ["Clique em preencher para continuar"]);
+  CASO(dadoDeExemplo, "conteudo.md", ["Endereço: PREENCHER\nHorário: PREENCHER\nTelefone: PREENCHER"], ["Clique em preencher para continuar", "VAGO = /(?:PREENCHER|PREENCHA|A PREENCHER|FILL_ME)/"]);
   CASO(dadoDeExemplo, "seeds/equipe.js", [], ['[{ nome: "Atendente 1" }, { nome: "Atendente 2" }]']);
 });
