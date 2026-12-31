@@ -1,5 +1,14 @@
 # Versões
 
+## 2.19.0
+
+**Dois defeitos que só aparecem fora do computador de quem programa.**
+
+- **A letra chega atrasada.** O `--tela` segura a letra por 0,7 s, como numa internet lenta, e mede o pulo que ela causa. No computador de quem faz o site a letra chega na hora, e esse pulo não aparece.
+- **Menu encavalado.** Um link ou botão com o texto escrito por cima do outro vira aviso, com a página, a largura e os dois nomes. Cartão empilhado de propósito e topo que acompanha a tela ficam de fora.
+- **Mais uma largura.** A página inicial passa a ser medida também em 1024 px, onde o menu do computador costuma entrar apertado.
+- **Menos alarme falso.** Foto com respiro interno (`padding`) não conta mais como foto espremida.
+
 ## 2.18.0
 
 **O script que a sua hospedagem põe na página.**
