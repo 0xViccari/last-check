@@ -6,6 +6,7 @@
 
 - **Pede a página como um navegador.** Algumas hospedagens só acrescentam o script delas quando o pedido vem de um navegador. O teste agora se apresenta assim e enxerga o que a pessoa recebe.
 - **Script barrado pela própria política.** Quando a página pede um script de fora que a CSP dela não autoriza, vira aviso com o endereço. Costuma ser o contador automático da hospedagem, ou um script seu que não roda para ninguém.
+- **Computador lento.** O `--tela` espera o navegador acordar antes de contar o prazo, e diz quando ele não respondeu.
 - **Menos alarme falso.** `GTM-XXXXXXX` de exemplo não conta como rastreador.
 
 ## 2.17.0
