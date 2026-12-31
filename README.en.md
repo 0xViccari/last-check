@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.21.0
+- uses: 0xViccari/last-check@v2.22.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -123,7 +123,9 @@ They know more keys and more code patterns. This one looks at what tends to fall
 
 ## Deep, with your own AI
 
-Rules alone find the mistake written on one line. The rest takes someone who understands the system: the invite that is never used up, the route left out of the staff area.
+**What has a known shape it looks for alone, with no AI:** an exposed key, a `.env` in git, a vulnerable package, an open table. In the latest blind test it found 43 of 50 keys and passwords left in code, with none of the 50 correct projects accused.
+
+**A logic mistake has no shape:** the invite that is never used up, the route left out of the staff area. Only someone who understands the system finds it, so your AI reads and the tool checks.
 
 ```
 npx github:0xViccari/last-check --deep
@@ -131,7 +133,7 @@ npx github:0xViccari/last-check --deep
 
 It lists the files that receive visitors, money or passwords and writes a script with 20 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
 
-In 4 new systems with 20 hidden flaws, the rules alone found 1. With an AI following the script, 20, and none of the 20 spots that only looked wrong was flagged. [How I measured, and what this does not guarantee](docs/scorecard.md).
+I measured only that second kind in 4 new systems with 20 hidden logic mistakes: alone it found 1; with an AI following the script, all 20, and none of the 20 spots that only looked wrong was flagged. [How I measured, and what this does not guarantee](docs/scorecard.md).
 
 ## The map of ways in
 
@@ -173,7 +175,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.21.0
+  - uses: 0xViccari/last-check@v2.22.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -211,7 +213,7 @@ Another AI wrote 100 flaws to try to get past it, and I ran it on three well-kno
 **Blocks shipping**
 
 - **Customer data left open:** an address your page calls hands out ID numbers, e-mails or stored passwords to people who never signed in.
-- **Secrets:** 55 kinds of key in your files and in the whole git history, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
+- **Secrets:** 95 kinds of key in your files and in the whole git history, keys from unknown services by variable name or by use, any `.env` that ever reached git, secrets in public variables (`NEXT_PUBLIC_`, `VITE_`) or in Cloudflare `vars`.
 - **Database:** Supabase tables without RLS, policies that let everyone write, Firebase in test mode.
 - **Injection:** outside text written inside a database query, a command or an `eval`.
 - **Accounts and payments:** AI keys shipped to the browser, forgeable login tokens, passwords stored unprotected, sign-in secrets written in code, people refused who still get in.

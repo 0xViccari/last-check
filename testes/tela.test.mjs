@@ -48,6 +48,10 @@ test("site inteiro: lê o mapa, passa por cada pasta e fica no mesmo site", asyn
   assert.deepEqual(await doMapa("https://a.com.br/", { le: le({ "https://a.com.br/sitemap.xml": `<urlset>${loc("https://a.com.br/um?a=1&amp;b=2", "https://outro.com/x", "https://www.a.com.br/dois")}</urlset>` }) }), ["https://a.com.br/um?a=1&b=2", "https://www.a.com.br/dois"]);
   assert.deepEqual(await doMapa("https://a.com.br/", { le: le({ "https://a.com.br/sitemap.xml": `<sitemapindex>${loc("https://a.com.br/s1.xml", "https://a.com.br/sumiu.xml")}</sitemapindex>`, "https://a.com.br/s1.xml": loc("https://a.com.br/p") }) }), ["https://a.com.br/p"]);
   assert.deepEqual(await doMapa("http://localhost:3000/", { le: le({ "http://localhost:3000/sitemap.xml": loc("https://a.com.br/precos") }) }), ["http://localhost:3000/precos"], "no computador, o mapa fala do endereço publicado");
+  const casa = { "https://a.com.br/sitemap.xml": loc("https://a.com.br/raiz"), "https://a.com.br/loja/sitemap.xml": loc("https://a.com.br/loja/1") };
+  assert.deepEqual(await doMapa("https://a.com.br/loja", { le: le(casa) }), ["https://a.com.br/loja/1"], "site que mora numa pasta usa o mapa dela");
+  assert.deepEqual(await doMapa("https://a.com.br/blog/post", { le: le(casa) }), ["https://a.com.br/raiz"], "pasta sem mapa cai no da raiz");
+  assert.deepEqual(await doMapa("https://a.com.br/", { le: le({ ...casa, "https://a.com.br/robots.txt": "User-agent: *\nSitemap: https://a.com.br/wp-sitemap.xml\nsitemap: https://a.com.br/loja/sitemap.xml\nSitemap: https://outro.com/s.xml", "https://a.com.br/wp-sitemap.xml": loc("https://a.com.br/wp") }) }), ["https://a.com.br/wp", "https://a.com.br/loja/1"], "vale todo mapa que o robots.txt declara neste site");
   assert.deepEqual(await doMapa("https://a.com.br/", { le: le({}) }), []);
   const u = (p) => "https://a.com.br" + p; assert.deepEqual(deCadaPasta([u("/g/1"), u("/g/2"), u("/g/3"), u("/precos"), u("/q/1")]), [u("/g/1"), u("/precos"), u("/q/1"), u("/g/2"), u("/g/3")]);
 });
@@ -90,9 +94,24 @@ test("navegador que demora a acordar é esperado; o que fica mudo é fechado e d
   assert.match(s.itens[0].detalhe, /não conferi: o navegador não respondeu/); assert.equal(s.itens[0].duvida, true);
 });
 
-test("a letra chega atrasada, como em internet lenta: o pulo que ela causa aparece", { skip: !navegador() && "sem Chrome nesta máquina", timeout: 180_000 }, async () => {
-  const chegou = {}, srv = http.createServer((q, r) => { chegou[q.url] ??= performance.now(); if (q.url === "/f.woff2") return r.writeHead(404).end(); r.setHeader("content-type", "text/html; charset=utf-8").end(`<!doctype html><html lang="pt-BR"><style>@font-face{font-family:Longe;src:url(/f.woff2)}h1{font-family:Longe,serif}</style><h1>Pão da casa</h1>`); });
+test("toda página abre como primeira visita: a letra tarda, uma de cada vez, e o dado vem depois dela", { skip: !navegador() && "sem Chrome nesta máquina", timeout: 180_000 }, async () => {
+  const chegou = [], srv = http.createServer((q, r) => {
+    chegou.push([q.url, performance.now()]); r.setHeader("cache-control", "max-age=3600");
+    if (q.url.endsWith(".woff2")) return r.setHeader("content-type", "font/woff2").end("letra");
+    if (q.url === "/dado") return r.setHeader("content-type", "application/json").end("{}");
+    r.setHeader("content-type", "text/html; charset=utf-8").end(`<!doctype html><html lang="pt-BR"><style>@font-face{font-family:Um;src:url(/um.woff2)}@font-face{font-family:Dois;src:url(/dois.woff2)}h1{font-family:Um,serif}p{font-family:Dois,serif}</style><h1>Pão da casa</h1><p>Quentinho</p><a href="/b">Outra</a><script>fetch("/dado")</script>`);
+  });
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
   const nav = await abre();
-  try { await tela(`http://127.0.0.1:${srv.address().port}/`, {}, new Relatorio(), { nav }); assert.ok(chegou["/f.woff2"] - chegou["/"] >= LETRA_TARDE - 20, "o pedido da letra espera"); } finally { await nav.fecha(); srv.close(); }
+  try {
+    await tela(`http://127.0.0.1:${srv.address().port}/`, {}, new Relatorio(), { nav });
+    const abriu = chegou.map(([u], i) => (u === "/" || u === "/b" ? i : -1)).filter((i) => i >= 0); assert.equal(abriu.length, 8, "seis larguras da inicial e duas da outra");
+    const entre = [];
+    for (const [n, i] of abriu.entries()) {
+      const t0 = chegou[i][1], desta = chegou.slice(i, abriu[n + 1] ?? chegou.length), quando = (u) => (desta.find(([x]) => x === u)?.[1] ?? NaN) - t0;
+      const letras = [quando("/um.woff2"), quando("/dois.woff2")].sort((a, b) => a - b);
+      assert.ok(letras[0] >= LETRA_TARDE - 20, `a letra espera na abertura ${n + 1}, e não vem da memória`); entre.push(letras[1] - letras[0]); assert.ok(quando("/dado") > letras[1], "o dado chega depois da letra");
+    }
+    assert.ok(entre.sort((a, b) => a - b)[4] >= 100, "uma letra de cada vez; vale a mediana, porque computador ocupado atrasa um relógio ou outro");
+  } finally { await nav.fecha(); srv.close(); }
 });
