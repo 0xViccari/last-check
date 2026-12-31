@@ -28,6 +28,7 @@ Se você tem navegador, abra as telas principais em 320 e 390 pixels e confira: 
 ### A fundo, quando mexer em login, dinheiro ou permissão
 
 Rode com `--a-fundo`, leia `security-test-roteiro.md`, responda em `security-test-revisao.json` e rode de novo sem a opção: a ferramenta confere cada trecho que você citou.
+Quem não está numa conversa com IA usa `--com-ia`, que chama o Claude Code deste computador só para ler e faz tudo num comando. Você, que já é a IA, use `--a-fundo`.
 Leia os arquivos de verdade. Achado sem passo a passo não entra, e arquivo certo leva a linha que o protege. Os dois arquivos contam onde estão as falhas: fora do Git.
 
 ### Antes e depois de criar rota ou ação

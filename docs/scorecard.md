@@ -37,7 +37,25 @@ Between tests I wrote rules for what got through, so the fourth one is the one t
 
 ## With your own AI reading along
 
-Rules find what is written on one line. They do not find that an invite is never used up, or that a route was left out of the staff group: only someone who understands the system sees that. Since 1.16.0, `--deep` writes the script for the AI you already use, then checks its answer against the code itself.
+A logic mistake only shows to someone who understands the system: the invite that is never used up, the route outside the staff group. `--deep` writes the script for the AI you already use and checks its answer against the code. `--with-ai`, from 2.23.0, does it all in one command with Claude Code.
+
+### Logic mistakes, measured on 31 December 2026
+
+For each test another AI wrote 6 small systems with 30 hidden logic mistakes and 30 places that look wrong and are right, without knowing what the tool looks for.
+
+| Test | Rules alone, before seeing the cases | With `--with-ai` | Correct code accused by the AI |
+|---|---|---|---|
+| First | 2 of 30 | **30 of 30** | 0 of 30 |
+| Second | 2 of 30 | **29 of 30** | 0 of 30 |
+| Third | 5 of 30 | **30 of 30** | 0 of 30 |
+
+**The same AI without the tool also found 30 of 30 in the third**, with a plain request and the same reading limits. In a small system, for logic mistakes, the tool does not find more than it does. What changes is the rest of the check and the list of files read, which the AI alone does not give. I have not compared on a large project yet.
+
+**Read the middle column with care.** After each test I wrote rules for what got through, and there are 64 today. They catch a known mistake again, but one nobody has written about still gets through. Without a reader who understands the system, "nothing to fix" does not mean the logic is right.
+
+In the third, the rules accused 1 of the 30 correct places. In 15 projects, 8 of mine and 7 large public ones, 45 thousand files, they gave 25 warnings, all in the public ones. One reading took about 1 minute per system, each with 8 to 14 files. The AI also pointed at three things that were not on the list, such as a login with no limit on attempts.
+
+### The earlier tests
 
 Both tests below were new: the script was ready before they existed. One model wrote the cases, another read them without seeing the answers, and I checked that each flaw found was the planted one.
 

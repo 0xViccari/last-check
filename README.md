@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.22.0
+- uses: 0xViccari/last-check@v2.23.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -137,15 +137,22 @@ Eles conhecem mais chaves e mais padrões de código. Este olha o que costuma fi
 
 **O que tem forma conhecida ele procura sozinho, sem IA:** chave exposta, `.env` no git, pacote com falha, tabela aberta. Na última prova às cegas, achou 43 de 50 chaves e senhas esquecidas no código, sem acusar nenhum dos 50 projetos certos.
 
-**Erro de lógica não tem forma:** o convite que nunca é gasto, a rota que ficou fora da área da equipe. Só acha quem entende o sistema, e aí a sua IA lê e ele confere.
+**Erro de lógica quase sempre pede quem entende o sistema:** o convite que nunca é gasto, o estorno que devolve o dinheiro e deixa o acesso. Ele procura 64 desses sozinho, mas erro novo passa. Por isso a sua IA lê junto, num comando:
 
 ```
-npx github:0xViccari/last-check --a-fundo
+npx github:0xViccari/last-check --com-ia
 ```
 
-Ele lista os arquivos que recebem visita, dinheiro ou senha e escreve um roteiro com 20 perguntas. Diga à sua IA: **"Leia security-test-roteiro.md e faça o que ele pede"**. Rode de novo e ele confere: arquivo sem ler aparece, achado com código inventado é descartado, arquivo que mudou volta para a fila.
+Ele chama o Claude Code que você já tem, na sua conta, e confere cada resposta no código: achado com trecho inventado sai, arquivo sem ler aparece. A IA só lê, e só a pasta do projeto: não roda comando, não grava e não abre o `.env`. O que ela lê vai para a IA, como numa conversa sua.
 
-Medi só esse segundo tipo em 4 sistemas inéditos, com 20 erros de lógica escondidos: sozinho ele achou 1; com uma IA seguindo o roteiro, os 20, sem acusar nenhum dos 20 lugares que só pareciam errados. [Como medi, e o que isso não garante](docs/placar.md).
+| Erros de lógica inéditos, em 18 sistemas | Achou |
+|---|---|
+| Só o teste | 9 de 90 |
+| Com a sua IA lendo | **89 de 90** |
+
+A mesma IA sem ele também achou 30 de 30 na prova em que comparei. Em lógica, quem acha é ela. Ele soma o que ela não abre: chave no histórico do Git, pacote com falha, site no ar, tela medida em seis larguras e a prova de que cada arquivo foi lido. [Como medi, e o que isso não garante](docs/placar.md).
+
+Usa outra IA? `--a-fundo` escreve o roteiro com 20 perguntas. Diga a ela: **"Leia security-test-roteiro.md e faça o que ele pede"**, e rode de novo para ele conferir.
 
 ## O mapa das entradas
 
@@ -187,7 +194,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.22.0
+  - uses: 0xViccari/last-check@v2.23.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

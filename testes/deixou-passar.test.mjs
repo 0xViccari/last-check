@@ -160,7 +160,7 @@ test("rota de admin que não pergunta nada a ninguém", async () => {
 
 test("arquivo feito para travar não prende as regras novas", async () => {
   const pedacos = ["if (a) { res.status(401)", "if (sig ? ", "const { a", "const { userId } = await req.json(); ", "create policy a on b ", "create function f(a int) as $$ security definer ", "@app.get('/')\ndef a(b", "x = f\"\"\"{nome}", "checkout.sessions.create({ metadata: {", ".update({ a: b, ", "data: { ...", "\"use server\"\n/*"];
-  pedacos.push("cors({ origin: (o", "`https://${host}/a?token=", "if (a.credits < ", "const a = req.query.get('", "bcrypt.compare(", "spawn('a', [b, ", "PutObjectCommand({ a: ", "x = {k: v for k in request.GET");
+  pedacos.push("cors({ origin: (o", "`https://${host}/a?token=", "if (a.credits < ", "const a = req.query.get('", "bcrypt.compare(", "spawn('a', [b, ", "PutObjectCommand({ a: ", "x = {k: v for k in request.GET", "create table a (b int, ", "function a(b) { ");
   for (const p of pedacos) for (const arq of ["app/api/a.ts", "a.py", "supabase/migrations/a.sql"]) {
     const s = `${arq.endsWith(".py") ? "nome = request.args.get('n')\nrender_template_string(x)\n" : "const { userId, b } = await req.json(); new URL(x); fetch(y);\n"}${p.repeat(Math.ceil(200_000 / p.length))}`;
     await rapido(3000, `${p.slice(0, 24)} (${arq})`, () => acha({ [arq]: s }, "x"));

@@ -1,5 +1,14 @@
 # Versões
 
+## 2.23.0
+
+**Erro de lógica: a sua IA lê junto, num comando só.**
+
+- **`--com-ia`.** Chama o Claude Code deste computador, com a sua conta, e confere no código o que ele responder. Em três provas inéditas achou 89 de 90 erros de lógica e não acusou nenhum dos 90 lugares certos. A mesma IA sem a ferramenta empatou na prova em que comparei. Ele só lê, só a pasta do projeto, e não abre `.env`. Projeto com ordem escondida para a IA: ela não é chamada.
+- **64 erros de lógica que ele procura sozinho.** Comparam uma parte do sistema com a outra: cupom que nunca esgota, convite que dá cargo de dono, estorno que deixa o acesso, saque sem trava, prazo que recomeça, limite que só existe na tela. Todos avisam, nenhum trava.
+- **O limite disso está no placar.** Sozinhas, as regras acharam 9 de 90 erros inéditos. Erro que ninguém escreveu ainda pede leitura.
+- **Tablet em toda página.** Com `--tela` e `--paginas`, cada página é medida em celular, tablet e notebook; antes, tablet era só na inicial.
+
 ## 2.22.0
 
 **O pulo de tela aparece em toda página, não só na primeira.**
