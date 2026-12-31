@@ -1,5 +1,13 @@
 # Versões
 
+## 2.21.0
+
+**O site inteiro, e não só a página inicial.**
+
+- **`--paginas=30`.** O `--tela` abria a inicial e mais quatro páginas. Agora lê o `sitemap.xml` e mede quantas você pedir, uma de cada pasta por vez, para passar por todo tipo de página. `--paginas=todas` abre todas, até 300. No fim, diz quantas páginas e telas mediu.
+- **Site aberto no seu computador.** Em `localhost`, os endereços do mapa são abertos na cópia local, antes de publicar.
+- **Menos alarme falso.** Termos de uso que abrem na própria página (`/#termos`) contam como termos.
+
 ## 2.20.0
 
 **Preço, hora e código inteiros no celular.**

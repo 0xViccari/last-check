@@ -30,6 +30,7 @@ test("opção com espaço, sem nome de arquivo ou com erro de digitação", () =
   assert.deepEqual(argumentos(["--html", "r.html", "https://a.com"]).args, ["--html=r.html", "https://a.com"]);
   assert.deepEqual(argumentos(["--html", "https://a.com/x.html"]).args, ["--html=security-test.html", "https://a.com/x.html"]);
   assert.deepEqual(argumentos(["--ofline"]).estranha, { nome: "--ofline", perto: "offline" });
+  assert.deepEqual(argumentos(["--paginas", "30", "--pages=all"]).args, ["--paginas=30", "--pages=all"]);
   assert.equal(argumentos(["--zzzzzzzzzz"]).estranha.perto, "");
   const r = roda("--ofline"); assert.equal(r.codigo, 2); assert.match(r.texto, /--offline\?/);
 });

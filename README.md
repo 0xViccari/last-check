@@ -89,7 +89,7 @@ Para ele fazer isso sempre, sem você pedir: `npx skills add 0xViccari/last-chec
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.20.0
+- uses: 0xViccari/last-check@v2.21.0
   with: { so: seguranca } # tire esta linha para conferir também lei, busca e celular
 ```
 
@@ -185,7 +185,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.20.0
+  - uses: 0xViccari/last-check@v2.21.0
     with: { sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
@@ -272,6 +272,7 @@ O que só você sabe responder está em [perguntas ao dono](docs/perguntas-ao-do
 | `--abrir` | abre o relatório interativo no navegador assim que termina |
 | `--html=arquivo` | relatório interativo, num arquivo só, que abre no celular |
 | `--tela` | abre o site no Chrome em seis larguras, com a letra chegando atrasada, e mede: rolagem para o lado, texto cortado, menu encavalado, preço ou código partido no meio, botão pequeno, foto espremida, tela que pula e rastreador antes do sim. `--tela=pasta` guarda as fotos |
+| `--paginas=30` | o `--tela` no site inteiro: além da inicial, abre as páginas do `sitemap.xml`, uma de cada pasta por vez. `--paginas=todas` abre todas (até 300) |
 | `--limpar` | mostra o que a IA esqueceu no código e dá para tirar sem risco; com `--aplicar`, tira |
 | `--pdf=arquivo` | o relatório para entregar: capa, resumo, situação por área, risco e correção. No fim vai o pedido pronto para colar na sua IA. Com `--por="Seu nome" --cliente="Nome do cliente"` os dois vão na capa e sai a versão do cliente: só as falhas e o que elas causam. `--com-conserto` devolve a correção; `--so-falhas` tira em qualquer caso. Usa o Chrome, o Edge ou o Brave que você já tem |
 | `--cartao=arquivo.png`, `--selo` | a imagem para postar e o selo do README e do site: [só quando nada trava](#passou-mostre) |
