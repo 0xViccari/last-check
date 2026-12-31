@@ -14,7 +14,7 @@
  *
  *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
- *   npx github:0xViccari/last-check https://seusite.com --tela   abre no Chrome em cinco larguras: rolagem, corte, botão pequeno, pulo e rastreador antes do sim
+ *   npx github:0xViccari/last-check https://seusite.com --tela   abre no Chrome em seis larguras: rolagem, corte, menu encavalado, botão pequeno, pulo e rastreador antes do sim
  *   npx github:0xViccari/last-check --limpar         mostra o que dá para tirar sem risco (recado da IA, console, comentário que repete); com --aplicar, tira; com --provar junto, roda os seus testes e desfaz se quebrar
  *
  *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
