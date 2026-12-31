@@ -1,5 +1,11 @@
 # Versões
 
+## 2.26.0
+
+- **O site com www e sem www.** Quem é o dono digita sempre do mesmo jeito e nunca vê o outro quebrado. Ele abre os dois e diz se um não abre, dá erro, leva para outro lugar ou serve uma cópia que o Google pode contar como outro site. Nasceu de dois casos em nove sites nossos.
+- **`http` que não vira `https`.** Agora ele também confere quando você passa o endereço já com cadeado.
+- As duas valem no comando, na skill e na Action. Pela página, não: o servidor de lá às vezes recebe erro de site que está bom.
+
 ## 2.25.0
 
 - **Comando mais novo que o Node prometido.** O código funciona no seu computador e quebra no servidor, ou no de quem instala. Ele lê o `engines`, o `.nvmrc` e o `Dockerfile` e mostra a linha. Nasceu de um erro nosso, que o teste no Node 20 pegou antes de sair.
