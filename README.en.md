@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.22.0
+- uses: 0xViccari/last-check@v2.23.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -125,15 +125,22 @@ They know more keys and more code patterns. This one looks at what tends to fall
 
 **What has a known shape it looks for alone, with no AI:** an exposed key, a `.env` in git, a vulnerable package, an open table. In the latest blind test it found 43 of 50 keys and passwords left in code, with none of the 50 correct projects accused.
 
-**A logic mistake has no shape:** the invite that is never used up, the route left out of the staff area. Only someone who understands the system finds it, so your AI reads and the tool checks.
+**A logic mistake almost always needs someone who understands the system:** the invite that is never used up, the refund that returns the money and leaves the access. It looks for 64 of those alone, but a new kind gets through. So your AI reads along, in one command:
 
 ```
-npx github:0xViccari/last-check --deep
+npx github:0xViccari/last-check --with-ai
 ```
 
-It lists the files that receive visitors, money or passwords and writes a script with 20 questions. Tell your AI: **"Read security-test-roteiro.md and do what it asks"**. Run it again and it checks: unread files show up, findings with made-up code are dropped, files that changed go back in the queue.
+It calls the Claude Code you already have, on your account, and checks every answer against the code: findings with made-up code are dropped, unread files show up. The AI only reads, and only the project folder: it runs no command, writes nothing and does not open `.env`. What it reads goes to the AI, like any chat of yours.
 
-I measured only that second kind in 4 new systems with 20 hidden logic mistakes: alone it found 1; with an AI following the script, all 20, and none of the 20 spots that only looked wrong was flagged. [How I measured, and what this does not guarantee](docs/scorecard.md).
+| New logic mistakes, in 18 systems | Found |
+|---|---|
+| The check alone | 9 of 90 |
+| With your AI reading | **89 of 90** |
+
+The same AI without it also found 30 of 30 in the test where I compared. For logic, the AI does the finding. The check adds what the AI does not open: keys in Git history, vulnerable packages, the live site, the screen measured at six widths and proof that every file was read. [How I measured, and what this does not guarantee](docs/scorecard.md).
+
+Using another AI? `--deep` writes a script with 20 questions. Tell it: **"Read security-test-roteiro.md and do what it asks"**, then run again so the tool can check.
 
 ## The map of ways in
 
@@ -175,7 +182,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.22.0
+  - uses: 0xViccari/last-check@v2.23.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()

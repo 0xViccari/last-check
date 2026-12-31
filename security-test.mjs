@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 0xViccari Last Check: a última conferência antes de publicar. Sem dependência, sem conta, sem IA, e o seu código não sai daqui.
+ * 0xViccari Last Check: a última conferência antes de publicar. Sem dependência, sem conta e sem IA: o seu código só sai daqui se você pedir --com-ia.
  *
  *   npx github:0xViccari/last-check                     confere o projeto desta pasta
  *   npx github:0xViccari/last-check https://seusite.com  confere um site no ar
@@ -10,6 +10,7 @@
  *   npx github:0xViccari/last-check exemplo              mostra numa loja com defeitos de propósito, sem precisar de projeto
  *   npx github:0xViccari/last-check iniciar              cria o security-test.json com as regras do seu tipo de projeto
  *
+ *   npx github:0xViccari/last-check --com-ia         a mesma segunda leitura num comando só: chama o Claude Code deste computador, com a sua conta, só para ler
  *   npx github:0xViccari/last-check --a-fundo        prepara a segunda leitura: a sua IA lê porta por porta e a ferramenta confere o que ela disser
  *
  *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
@@ -50,6 +51,7 @@ import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
 import { tela, TETO_PAGINAS } from "./lib/tela.mjs";
 import { limpeza } from "./lib/limpeza.mjs";
+import { leTudo, PORQUE } from "./lib/comia.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
 const lingua = valor("lang", "idioma") ?? process.env.SECURITY_TEST_LANG ?? Intl.DateTimeFormat().resolvedOptions().locale;
@@ -83,7 +85,9 @@ if (repo) {
   process.on("exit", baixado.apaga);
   for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => process.exit(130));
 }
-const aFundo = tem("a-fundo", "deep");
+const aFundo = tem("a-fundo", "deep"), comIa = tem("com-ia", "with-ai") || !!valor("com-ia", "with-ai");
+if (comIa && (enderecos.length || ordem)) fim(t("--com-ia roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--with-ai runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
+if (comIa && (aFundo || tem("offline", "sem-rede"))) fim(t("--com-ia chama a sua IA pela internet: não vale junto de --offline nem de --a-fundo.", "--with-ai calls your AI over the internet: it does not work with --offline or --deep."), 2);
 if (aFundo && (enderecos.length || ordem)) fim(t("--a-fundo roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--deep runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
 const soMapa = tem("mapa", "map");
 if (soMapa && (enderecos.length || ordem)) fim(t("--mapa roda dentro da pasta do projeto, sem endereço junto. Se for de outra pessoa, clone antes.", "--map runs inside the project folder, with no address. If it is someone else's, clone it first."), 2);
@@ -173,9 +177,20 @@ if (!soSite) {
   }
   doCodigo = [...rel.itens];
 }
-let deixou = 0;
+let deixou = 0, naoLeu = false;
 if (!soSite && !repo && !exemplo) {
-  const p = new Projeto(raiz), lida = p.texto(RESPOSTA);
+  const p = new Projeto(raiz); let lida = p.texto(RESPOSTA);
+  if (comIa) {
+    const q = pendentes(p, lida);
+    const paro = (porque) => { naoLeu = true; rel.nota(t("Revisão a fundo", "Deep review"), "leitura:parou", t("A leitura com a sua IA não terminou", "The reading with your AI did not finish"), "avisa", porque, t("Rode `--com-ia` de novo depois de resolver.", "Run `--with-ai` again once it is solved."), true); };
+    if (golpe(rel.itens)) paro(t("há ordem escondida no projeto", "the project hides an order")), diz(tinta("31", t("\nEste projeto tem ordem escondida para a sua IA. Não chamei nenhuma.", "\nThis project hides an order for your AI. I did not call one.")));
+    else if (q.lista.length) {
+      diz(t(`\nO Claude Code deste computador vai ler ${q.lista.length} arquivos, com a sua conta. Ele só lê, e só esta pasta. O que ele ler vai para a IA, como numa conversa sua. Leva alguns minutos.`, `\nClaude Code on this computer will read ${q.lista.length} files, with your account. It only reads, and only this folder. What it reads goes to the AI, like any chat of yours. It takes a few minutes.`));
+      const r = leTudo(raiz, q.lista, (l) => roteiro(nome, { lista: l, fora: 0 }), { modelo: valor("com-ia", "with-ai"), conta: (n, de, k) => de > 1 && diz(tinta("2", t(`  parte ${n} de ${de}: ${k} arquivos`, `  part ${n} of ${de}: ${k} files`))) });
+      if (r.erro) { diz(tinta("33", PORQUE(r))); paro(PORQUE(r)); }
+    }
+    lida = new Projeto(raiz).texto(RESPOSTA);
+  }
   if (lida !== null) cobra(p, lida, rel);
   const mapa = p.texto(MAPA);
   if (mapa !== null) confereMapa(p, cfg, rel, mapa);
@@ -280,4 +295,4 @@ if (valor("resumo", "summary")) fs.appendFileSync(path.resolve(valor("resumo", "
 const rumo = path.relative(process.cwd(), raiz), daqui = repo || rumo.startsWith("..") || path.isAbsolute(rumo) ? "" : rumo;
 if (valor("sarif") && projeto) { const arq = path.resolve(valor("sarif")); fs.writeFileSync(arq, sarif({ itens: doCodigo, proj: projeto, versao: VERSAO, pasta: daqui })); diz(tinta("2", t(`Resultado para a aba Security do GitHub em ${arq}.`, `GitHub Security tab results at ${arq}.`))); }
 if (tem("anotar", "annotate")) for (const a of anotacoes(rel.itens, arquivos, daqui)) diz(a);
-process.exitCode = trava || (entrega && impede(rel.itens).length) ? 1 : 0;
+process.exitCode = trava || naoLeu || (entrega && impede(rel.itens).length) ? 1 : 0;

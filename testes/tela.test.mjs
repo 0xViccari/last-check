@@ -105,7 +105,7 @@ test("toda página abre como primeira visita: a letra tarda, uma de cada vez, e 
   const nav = await abre();
   try {
     await tela(`http://127.0.0.1:${srv.address().port}/`, {}, new Relatorio(), { nav });
-    const abriu = chegou.map(([u], i) => (u === "/" || u === "/b" ? i : -1)).filter((i) => i >= 0); assert.equal(abriu.length, 8, "seis larguras da inicial e duas da outra");
+    const abriu = chegou.map(([u], i) => (u === "/" || u === "/b" ? i : -1)).filter((i) => i >= 0); assert.equal(abriu.length, 9, "seis larguras da inicial e três da outra");
     const entre = [];
     for (const [n, i] of abriu.entries()) {
       const t0 = chegou[i][1], desta = chegou.slice(i, abriu[n + 1] ?? chegou.length), quando = (u) => (desta.find(([x]) => x === u)?.[1] ?? NaN) - t0;

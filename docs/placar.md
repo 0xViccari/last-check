@@ -37,7 +37,25 @@ Entre uma prova e outra escrevi regras para o que passou, por isso a que vale é
 
 ## Com a sua IA lendo junto
 
-Regra acha o que está escrito numa linha. Não acha que o convite nunca é gasto, nem que a rota ficou fora do grupo da equipe: isso só aparece para quem entende o sistema. Desde a 1.16.0, `--a-fundo` escreve o roteiro para a IA que você já usa e depois confere a resposta dela no próprio código.
+Erro de lógica é o que só aparece para quem entende o sistema: o convite que nunca é gasto, a rota fora do grupo da equipe. O `--a-fundo` escreve o roteiro para a IA que você já usa e confere a resposta dela no próprio código. O `--com-ia`, da 2.23.0, faz tudo num comando com o Claude Code.
+
+### Erro de lógica, medido em 31/12/2026
+
+Outra IA escreveu, em cada prova, 6 sistemas pequenos com 30 erros de lógica escondidos e 30 lugares que parecem errados e estão certos, sem saber o que a ferramenta procura.
+
+| Prova | Só as regras, antes de ver os casos | Com `--com-ia` | Certos acusados pela IA |
+|---|---|---|---|
+| Primeira | 2 de 30 | **30 de 30** | 0 de 30 |
+| Segunda | 2 de 30 | **29 de 30** | 0 de 30 |
+| Terceira | 5 de 30 | **30 de 30** | 0 de 30 |
+
+**A mesma IA, sem a ferramenta, também achou 30 de 30 na terceira**, com um pedido simples e as mesmas travas de leitura. Em sistema pequeno, para erro de lógica, a ferramenta não acha mais que ela. O que muda é o resto da conferência e a lista de arquivos lidos, que ela sozinha não entrega. Em projeto grande ainda não comparei.
+
+**Leia a coluna do meio com calma.** Depois de cada prova escrevi regras para o que passou, e hoje são 64. Elas pegam o erro conhecido de novo, mas o erro que ninguém escreveu ainda continua passando. Sem a leitura de quem entende o sistema, "nada a corrigir" não quer dizer que a lógica está certa.
+
+Na terceira, as regras acusaram 1 dos 30 lugares certos. Em 15 projetos, 8 deles meus e 7 públicos grandes, com 45 mil arquivos, elas deram 25 avisos, todos nos públicos. Uma leitura levou cerca de 1 minuto por sistema, que tinha entre 8 e 14 arquivos. A IA também apontou três coisas que não estavam na lista, como login sem limite de tentativas.
+
+### As provas de antes
 
 As duas provas abaixo são inéditas: o roteiro estava pronto antes de elas existirem. Um modelo escreveu os casos, outro leu, sem ver o gabarito, e eu conferi se cada falha achada era a plantada.
 
