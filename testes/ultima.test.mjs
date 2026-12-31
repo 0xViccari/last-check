@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { paginasDoSite } from "../lib/achavel.mjs";
+import { achavel, paginasDoSite } from "../lib/achavel.mjs";
 import { opcoes, Relatorio } from "../lib/base.mjs";
 import { FALHA } from "../lib/falhas.mjs";
 import { injecoes, parametroDaRota } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { defeitos, defeitosTela } from "../lib/pagina.mjs";
 import { risco } from "../lib/riscos.mjs";
-import { ultima } from "../lib/ultima.mjs";
+import { pareceInterno, ultima } from "../lib/ultima.mjs";
 import { rapido } from "./ajuda.mjs";
 
 opcoes.en = false;
@@ -67,4 +67,16 @@ test("arquivo feito para travar não prende a última olhada", async () => {
   for (const p of ["INSERT INTO a (cpf, ", "<a href=\"x.html\"", "[colocar ", "res.cookie('sessao', ", "@a.get('/')\ndef a(b", "a{font-size:", "<button><svg>", "FROM node\n"]) for (const f of ["a.sql", "index.html", "a.tsx", "api/a.js", "a.py", "a.css", "Dockerfile"]) {
     const s = `<html>${p.repeat(Math.ceil(150_000 / p.length))}`; await rapido(3000, `${p} em ${f}`, () => { roda({ [f]: s }); if (f === "a.tsx") defeitosTela(s); if (f === "index.html") defeitos(s); if (f === "a.py") parametroDaRota(s, f); });
   }
+});
+
+test("sistema só da equipe é perguntado, não cobrado como site", () => {
+  const conf = "export default { async headers() { return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }] } }", casa = "import { redirect } from 'next/navigation'\nexport default function P() { redirect('/agenda') }", ve = (x, login = true) => pareceInterno(new ProjetoMemoria(x), { login });
+  assert.ok(ve({ "next.config.ts": conf, "app/page.tsx": casa })); assert.ok(!ve({ "next.config.ts": conf, "app/page.tsx": casa }, false)); assert.ok(!ve({ "app/page.tsx": casa })); assert.ok(!ve({ "next.config.ts": conf, "app/page.tsx": "export default function P() { return <main><h1>Loja</h1></main> }" }));
+  assert.ok(acha("noindex-cabecalho", { "next.config.ts": conf })); assert.equal(acha("noindex-cabecalho", { "next.config.ts": conf.replace("/:path*", "/painel/:path*") }), undefined);
+});
+
+test("robots, mapa e resumo respondidos pelo servidor contam", () => {
+  const ve = (js) => { const r = new Relatorio(); achavel(new ProjetoMemoria({ "index.html": PAG("<h1>Loja</h1>"), "src/loja.js": js }), {}, r); return (id) => r.itens.find((i) => i.id === id)?.nivel; };
+  const com = ve("loja.get('/robots.txt', a);\nloja.get('/sitemap.xml', b);\nloja.get('/llms.txt', c);"), sem = ve("loja.get('/', a);");
+  for (const id of ["robots", "sitemap", "llms"]) { assert.equal(com(id), "ok", id); assert.equal(sem(id), "avisa", id); }
 });
