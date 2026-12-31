@@ -1,5 +1,14 @@
 # Versões
 
+## 2.22.0
+
+**O pulo de tela aparece em toda página, não só na primeira.**
+
+- **Toda página abre como primeira visita.** A letra ficava guardada no navegador depois da página inicial, chegava na hora nas seguintes, e o pulo que ela causa sumia da medida. Quem usou `--paginas` na 2.21.0 deve medir de novo.
+- **O que a página busca depois também chega tarde.** Preço, lista e álbum vêm 1,5 s depois, como em internet lenta: o que eles empurram conta.
+- **Uma letra de cada vez.** Duas letras que chegam juntas podem esconder o pulo uma da outra.
+- **Acha mais mapas.** Site que mora numa pasta usa o mapa dela, e vale todo mapa que o `robots.txt` declara.
+
 ## 2.21.0
 
 **O site inteiro, e não só a página inicial.**

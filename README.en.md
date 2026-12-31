@@ -77,7 +77,7 @@ To make it a habit: `npx skills add 0xViccari/last-check`
 ```yaml
 - uses: actions/checkout@v7
   with: { fetch-depth: 0 }
-- uses: 0xViccari/last-check@v2.21.0
+- uses: 0xViccari/last-check@v2.22.0
   with: { lang: en, so: security } # drop "so" to also check legal, search and mobile
 ```
 
@@ -173,7 +173,7 @@ permissions:
 steps:
   - uses: actions/checkout@v7
     with: { fetch-depth: 0 }
-  - uses: 0xViccari/last-check@v2.21.0
+  - uses: 0xViccari/last-check@v2.22.0
     with: { lang: en, sarif: security-test.sarif }
   - uses: github/codeql-action/upload-sarif@v4
     if: always()
