@@ -1,5 +1,9 @@
 # Versões
 
+## 2.25.0
+
+- **Comando mais novo que o Node prometido.** O código funciona no seu computador e quebra no servidor, ou no de quem instala. Ele lê o `engines`, o `.nvmrc` e o `Dockerfile` e mostra a linha. Nasceu de um erro nosso, que o teste no Node 20 pegou antes de sair.
+
 ## 2.24.0
 
 **O defeito aparece marcado na foto da tela, e a última olhada pega o que a IA esquece na entrega.**
