@@ -15,6 +15,7 @@
  *   npx github:0xViccari/last-check --mapa           lista cada endereço e ação do sistema e guarda; depois, a rodada comum avisa o que abriu
  *
  *   npx github:0xViccari/last-check https://seusite.com --tela   abre no Chrome em seis larguras: rolagem, corte, menu encavalado, preço partido, botão pequeno, pulo e rastreador antes do sim
+ *   npx github:0xViccari/last-check https://seusite.com --paginas=30   o mesmo em 30 páginas do sitemap, uma de cada pasta por vez; --paginas=todas abre todas
  *   npx github:0xViccari/last-check --limpar         mostra o que dá para tirar sem risco (recado da IA, console, comentário que repete); com --aplicar, tira; com --provar junto, roda os seus testes e desfaz se quebrar
  *
  *   npx github:0xViccari/last-check --linha-de-base   projeto que já tem falhas: guarda as de hoje e passa a travar só no que é novo
@@ -47,7 +48,7 @@ import { doProprioProjeto, lembraMotivo } from "./lib/perdao.mjs";
 import { mudou, resumo } from "./lib/resumo.mjs";
 import { sarif } from "./lib/sarif.mjs";
 import { site } from "./lib/site.mjs";
-import { tela } from "./lib/tela.mjs";
+import { tela, TETO_PAGINAS } from "./lib/tela.mjs";
 import { limpeza } from "./lib/limpeza.mjs";
 
 const { args, estranha } = argumentos(process.argv.slice(2)), tem = (...n) => n.some((x) => args.includes(`--${x}`)), valor = (...n) => { for (const x of n) { const a = args.find((y) => y.startsWith(`--${x}=`)); if (a) return a.slice(x.length + 3); } };
@@ -182,14 +183,19 @@ if (!soSite && !repo && !exemplo) {
 }
 const locais = repo || exemplo ? [] : enderecos.length ? enderecos : tem("so=projeto", "only=project", "offline", "sem-rede") ? [] : [cfg.site ?? []].flat().filter(Boolean);
 const daPasta = rel.itens.length;
-const cfgDoSite = enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, querTela = tem("tela", "screen") || valor("tela", "screen");
+const cfgDoSite = enderecos.length ? { ...cfg, site: undefined, privadas: [], publicas: [] } : cfg, quantasPaginas = valor("paginas", "pages"), paginas = /^(?:todas|all)$/i.test(quantasPaginas ?? "") ? TETO_PAGINAS : Number(quantasPaginas ?? 0), querTela = tem("tela", "screen") || valor("tela", "screen") || quantasPaginas !== undefined;
+if (quantasPaginas !== undefined && !(Number.isInteger(paginas) && paginas > 0)) fim(t("--paginas precisa de um número ou de \"todas\". Ex.: --paginas=30", "--pages needs a number or \"all\". E.g.: --pages=30"), 2);
 if (querTela && !locais.length) fim(t("--tela precisa de um endereço no ar (ou http://localhost). Ex.: --tela https://seu-site.com.br", "--screen needs a live address (or http://localhost). E.g.: --screen https://your-site.com"), 2);
+const medi = [];
 for (const s of locais) {
   await site(s, cfgDoSite, rel);
-  if (querTela) await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen") });
+  if (!querTela) continue;
+  const medidas = await tela(s, cfgDoSite, rel, { fotos: valor("tela", "screen"), paginas, conta: paginas && process.stderr.isTTY ? (i, n, p) => process.stderr.write(`\r\x1b[K${i}/${n} ${p.slice(0, 60)}${i === n ? "\r\x1b[K" : ""}`) : undefined });
+  if (paginas && medidas) medi.push([new Set(medidas.map((m) => m.pagina)).size, medidas.length]);
 }
 if (daPasta && rel.itens.length > daPasta) { const noAr = new Set(rel.itens.slice(daPasta).map((i) => i.id)); rel.itens = rel.itens.filter((i, n) => n >= daPasta || !/^(?:legal:id|legal:termos|lgpd:politica|lgpd:cookie)$/.test(i.id) || !noAr.has(i.id)); }
 
+for (const [n, telas] of medi) diz(t(`\nMedi ${n} ${n === 1 ? "página" : "páginas"} em ${telas} telas.`, `\nMeasured ${n} ${n === 1 ? "page" : "pages"} on ${telas} screens.`));
 const marca = { ok: tinta("32", "✓"), avisa: tinta("33", "!"), trava: tinta("31", "✕"), antiga: tinta("2", "·") }, grupos = [...new Set(rel.itens.map((i) => i.grupo))];
 for (const g of grupos) {
   if (!tem("tudo", "all") && rel.itens.every((x) => x.grupo !== g || x.nivel === "antiga")) continue;

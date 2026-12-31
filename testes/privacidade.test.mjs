@@ -70,6 +70,12 @@ test("site com CNPJ, endereço, contato, política e termos: legal ok", () => {
   assert.equal(r.nivel("lgpd:politica"), "ok");
 });
 
+test("termos que abrem na própria página contam; termo de busca não", () => {
+  const de = (a) => roda({ "loja.html": `<html><body><button>adicionar ao carrinho</button>${a}</body></html>` }, { pagamento: true }).nivel("legal:termos");
+  assert.equal(de('<a href="/#termos">Termos</a>'), "ok"); assert.equal(de('<a href="#terms">Terms</a>'), "ok");
+  assert.equal(de("<p>Veja os termos mais buscados #termos</p>"), "avisa");
+});
+
 test("e-mail sozinho na URL não é cobrado (comum e legítimo)", () => {
   const r = roda({
     "pagina.html": "<html><body><form><input name=x></form></body></html>",

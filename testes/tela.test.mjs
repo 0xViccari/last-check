@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Relatorio } from "../lib/base.mjs";
 import { navegador } from "../lib/papel.mjs";
 import { rastreadoresPedidos } from "../lib/rastreio.mjs";
-import { abre, julga, LETRA_TARDE, outrasPaginas, pulo, tela } from "../lib/tela.mjs";
+import { abre, deCadaPasta, doMapa, julga, LETRA_TARDE, outrasPaginas, pulo, tela } from "../lib/tela.mjs";
 
 const boa = { pagina: "/", largura: 360, status: 200, sobra: 0, fora: [], cortados: [], nCortados: 0, pequenos: [], nPequenos: 0, encavalados: [], partidas: [], tortas: [], pulo: { valor: 0.02, de: [] }, maior: { nome: "h1", foto: false, ms: 300 }, rastreadores: [] };
 const nota = (medidas, cfg = {}) => { const r = new Relatorio(); julga(medidas, cfg, r); return (id) => r.itens.find((i) => i.id === id); };
@@ -41,6 +41,15 @@ test("rastreador pelo pedido: Google esperando o sim não conta; com cookie grav
 test("outras páginas: só do mesmo site, sem repetir e sem abrir link que muda alguma coisa", () => {
   const b = "https://a.com.br/";
   assert.deepEqual(outrasPaginas([b, "https://a.com.br/precos", "https://a.com.br/precos/?x=1", "https://b.com/z", "https://a.com.br/logout", "https://a.com.br/carrinho?add=3", "https://a.com.br/guia.pdf", "https://a.com.br/painel.webp", "mailto:x@y.z", "https://a.com.br/sobre"], b), ["https://a.com.br/precos", "https://a.com.br/sobre"]);
+});
+
+test("site inteiro: lê o mapa, passa por cada pasta e fica no mesmo site", async () => {
+  const loc = (...u) => u.map((x) => `<url><loc>${x}</loc></url>`).join(""), le = (m) => async (u) => { if (!(u in m)) throw new Error("fora"); return m[u]; };
+  assert.deepEqual(await doMapa("https://a.com.br/", { le: le({ "https://a.com.br/sitemap.xml": `<urlset>${loc("https://a.com.br/um?a=1&amp;b=2", "https://outro.com/x", "https://www.a.com.br/dois")}</urlset>` }) }), ["https://a.com.br/um?a=1&b=2", "https://www.a.com.br/dois"]);
+  assert.deepEqual(await doMapa("https://a.com.br/", { le: le({ "https://a.com.br/sitemap.xml": `<sitemapindex>${loc("https://a.com.br/s1.xml", "https://a.com.br/sumiu.xml")}</sitemapindex>`, "https://a.com.br/s1.xml": loc("https://a.com.br/p") }) }), ["https://a.com.br/p"]);
+  assert.deepEqual(await doMapa("http://localhost:3000/", { le: le({ "http://localhost:3000/sitemap.xml": loc("https://a.com.br/precos") }) }), ["http://localhost:3000/precos"], "no computador, o mapa fala do endereço publicado");
+  assert.deepEqual(await doMapa("https://a.com.br/", { le: le({}) }), []);
+  const u = (p) => "https://a.com.br" + p; assert.deepEqual(deCadaPasta([u("/g/1"), u("/g/2"), u("/g/3"), u("/precos"), u("/q/1")]), [u("/g/1"), u("/precos"), u("/q/1"), u("/g/2"), u("/g/3")]);
 });
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8B8ABv8C/3QKcQsAAAAASUVORK5CYII=", "base64");
