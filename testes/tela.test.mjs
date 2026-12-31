@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import http from "node:http";
 import { test } from "node:test";
 import { Relatorio } from "../lib/base.mjs";
@@ -63,4 +64,14 @@ test("no Chrome de verdade: a página ruim acusa, a boa passa", { skip: !navegad
     for (const id of ["tela-rola", "tela-corta", "tela-toque", "tela-torta", "tela-pula", "tela-principal", "tela-rastreio"]) assert.equal(certa(id)?.nivel, "ok", `${id}: ${certa(id)?.detalhe}`);
     assert.equal(certa("tela-aberta"), undefined);
   } finally { await nav.fecha(); srv.close(); }
+});
+
+/** Um navegador de mentira: responde a tudo, depois da espera; sem espera, fica mudo. */
+const falso = (espera) => (_, __, o) => spawn(process.execPath, ["-e", `const fs=require("fs"),v=fs.createReadStream(null,{fd:3}),e=fs.createWriteStream(null,{fd:4});let r="";v.on("data",(b)=>{r+=b;for(let i;(i=r.indexOf(String.fromCharCode(0)))>=0;r=r.slice(i+1)){const m=JSON.parse(r.slice(0,i));if(${espera}>=0)setTimeout(()=>{e.write(JSON.stringify({id:m.id,result:{}})+String.fromCharCode(0));if(m.method==="Browser.close")setTimeout(()=>process.exit(),50)},${espera})}})`], o);
+test("navegador que demora a acordar é esperado; o que fica mudo é fechado e dito", async () => {
+  const antes = performance.now(), nav = await abre("x", { ligar: falso(400) });
+  assert.ok(performance.now() - antes >= 400); await nav.fecha();
+  await assert.rejects(abre("x", { ligar: falso(-1), acordar: 300 }), /demorou demais/);
+  const s = new Relatorio(); await tela("https://a.com.br/", {}, s, { ligar: () => abre("x", { ligar: falso(-1), acordar: 300 }) });
+  assert.match(s.itens[0].detalhe, /não conferi: o navegador não respondeu/); assert.equal(s.itens[0].duvida, true);
 });

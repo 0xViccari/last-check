@@ -12,7 +12,7 @@ const pasta = (arqs, cfg = {}) => { const r = new Relatorio(); privacidade(new P
 
 test("cada rastreador é reconhecido pelo nome; medidor sem cookie e texto que só cita o nome, não", () => {
   for (const [s, n] of [[GA, "Google Analytics"], ["https://www.googletagmanager.com/gtm.js?id=GTM-ABCD12", "Google Tag Manager"], ["gtag('config', 'AW-123456789')", "Google Ads"], ["fbq('init','1')", "Meta Pixel"], ["https://www.clarity.ms/tag/x", "Microsoft Clarity"], ["https://static.hotjar.com/c/x.js", "Hotjar"], ["https://analytics.tiktok.com/i18n/pixel/events.js", "TikTok Pixel"], ["https://snap.licdn.com/li.lms-analytics/insight.min.js", "LinkedIn"], ["posthog.init('phc_x')", "PostHog"], ["mixpanel.init('x')", "Mixpanel"]]) assert.ok(quais(s).includes(n), n);
-  for (const s of ["https://plausible.io/js/script.js", "https://cloud.umami.is/script.js", "Este site não usa Google Analytics nem Meta Pixel.", "import posthog from 'posthog-js'"]) assert.deepEqual(quais(s), [], s);
+  for (const s of ["https://plausible.io/js/script.js", "https://cloud.umami.is/script.js", "Este site não usa Google Analytics nem Meta Pixel.", "import posthog from 'posthog-js'", 'placeholder="GTM-XXXXXXX"']) assert.deepEqual(quais(s), [], s);
 });
 
 test("TikTok e PostHog também pedem aviso; endereço só liberado na CSP não é rastreador", () => {
