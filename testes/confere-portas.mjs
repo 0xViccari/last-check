@@ -8,7 +8,7 @@ export const SO_ALI = {
   terminalSemGit: ["sem-git"],
 };
 export const SO_NO_AR = ["https", "certificado", "hsts", "nosniff", "moldura", "referencia", "csp", "cors", "cookie", "navegador", "og-imagem", "email-falso", "script-sem-dono", "erro-404", "erro-404-saida", "js-pesado", "resposta-lenta", "fone-solto", "dado-aberto", "vazia", "link-quebrado"];
-export const SO_NOS_ARQUIVOS = ["segredo-arquivos", "env-no-git", "gitignore", "nome-publico", "arquivo-de-chave", "tls", "codigo", "injecao", "imagem-pesada", "aparencia:fontes", "lgpd:dado", "sobra-caminho", "sobra-pessoal", "sobra-diario", "sobra-sessao"];
+export const SO_NOS_ARQUIVOS = ["segredo-arquivos", "env-no-git", "gitignore", "nome-publico", "arquivo-de-chave", "tls", "codigo", "injecao", "imagem-pesada", "aparencia:fontes", "lgpd:dado", "sobra-caminho", "sobra-pessoal", "sobra-diario", "sobra-sessao", "dado-de-gente", "arquivo-que-falta", "mapa-e-noindex"];
 export const TOTAL = CODIGO.length * 2 + SITES.length + 1;
 
 const casa = (id, q) => (q instanceof RegExp ? q.test(id) : id === q), resumo = (itens, fora = []) => itens.filter((i) => !fora.includes(i.id)).map((i) => `${i.nivel} ${i.id} ${i.detalhe}`).sort();
