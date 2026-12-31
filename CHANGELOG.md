@@ -1,5 +1,9 @@
 # Versões
 
+## 2.27.0
+
+- **O texto do Google cortado no meio da frase.** O site fatia a descrição ou o título para caber e o resultado sai "preço de hoje e alerta de…". Ele avisa quando termina em reticências e quando várias páginas param no mesmo tamanho exato, e diz quais são. Reticências de propósito, como "e muito mais…", não contam. Nasceu de quatro sites nossos com o mesmo defeito no mesmo dia.
+
 ## 2.26.0
 
 - **O site com www e sem www.** Quem é o dono digita sempre do mesmo jeito e nunca vê o outro quebrado. Ele abre os dois e diz se um não abre, dá erro, leva para outro lugar ou serve uma cópia que o Google pode contar como outro site. Nasceu de dois casos em nove sites nossos.
