@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paginasDoSite } from "../lib/achavel.mjs";
 import { opcoes, Relatorio } from "../lib/base.mjs";
-import { arquivoDeFora, botaoBaixo, comandoComApelido, corsQueAceita, ordemSolta, pessoaNoRegistro, saidaCrua, textoComQuebra, zoomTravado } from "../lib/de-perto.mjs";
+import { arquivoDeFora, botaoBaixo, comandoComApelido, corsQueAceita, ordemSolta, pessoaNoRegistro, prazoVencido, saidaCrua, textoComQuebra, zoomTravado } from "../lib/de-perto.mjs";
 import { emailSemConfirmar, firebaseAberto, firebaseSoLogado } from "../lib/firebase.mjs";
 import { injecoes } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
@@ -38,6 +38,12 @@ test("comando com apelido, CORS que aceita todos e ambiente na resposta", () => 
   CASO(comandoComApelido, "a.js", [`${exec}app.get('/x', async (req) => { await roda(\`x "\${req.query.t}"\`) })`], [`${exec}app.get('/x', async (req) => { await roda(\`x \${PASTA}\`) })`, "const roda = promisify(execFile)\napp.get('/x', async (req) => { await roda('x', [req.query.t]) })"]);
   CASO(corsQueAceita, "a.js", ["app.register(cors, { origin: (o, cb) => cb(null, o ?? false), credentials: true })", "app.use(cors({ origin: (o, cb) => cb(null, true), credentials: true }))", "app.use(cors({ origin: (o) => o, credentials: true }))"], ["app.use(cors({ origin: (o, cb) => cb(null, LISTA.includes(o)), credentials: true }))", "app.use(cors({ origin: (o, cb) => cb(null, true) }))", "app.use(cors({ origin: 'https://a.com.br', credentials: true }))"]);
   CASO(ambienteNaResposta, "src/a.js", ["app.get('/s', async () => {\n  return {\n    m: process.memoryUsage().rss,\n    ambiente: process.env,\n  }\n})"], ["app.get('/s', async () => {\n  return { v: process.env.VERSAO }\n})"]);
+});
+
+test("o que marcou data para sair e ficou", () => {
+  const h = new Date(2027, 0, 5), tem = (s, f = "a.html") => prazoVencido(s, f, h);
+  for (const s of ["<!-- faixa de Natal: tirar em 25/12 -->", "<!-- remover depois de 2026-12-26 -->", "// apagar em 01/01/2027"]) assert.ok(tem(s, s.startsWith("//") ? "a.js" : "a.html"), s);
+  for (const s of ["<!-- tirar em 25/12/2027 -->", "<!-- tirar em 20/03 -->", "<p>Vale até 25/12</p>", "<!-- decidido em 25/12 -->", "<!-- aviso 7 dias antes de apagar (pedido de 25/12) -->", "<!-- remover 10/20 da margem -->"]) assert.equal(tem(s), null, s);
 });
 
 test("ficha no registro, cookie, zoom e botão baixo", () => {
