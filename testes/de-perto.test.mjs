@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paginasDoSite } from "../lib/achavel.mjs";
 import { opcoes, Relatorio } from "../lib/base.mjs";
-import { arquivoDeFora, botaoBaixo, comandoComApelido, corsQueAceita, ordemSolta, pessoaNoRegistro, prazoVencido, saidaCrua, textoComQuebra, zoomTravado } from "../lib/de-perto.mjs";
+import { arquivoDeFora, botaoBaixo, comandoComApelido, corsQueAceita, dadoDeExemplo, ordemSolta, pessoaNoRegistro, prazoVencido, saidaCrua, textoComQuebra, zoomTravado } from "../lib/de-perto.mjs";
 import { emailSemConfirmar, firebaseAberto, firebaseSoLogado } from "../lib/firebase.mjs";
 import { injecoes } from "../lib/injecoes.mjs";
 import { ProjetoMemoria } from "../lib/memoria.mjs";
 import { defeitosTela } from "../lib/pagina.mjs";
+import { politicaNaPagina } from "../lib/privacidade.mjs";
 import { segredosEm } from "../lib/segredos.mjs";
 import { julga } from "../lib/tela.mjs";
 import { ambienteNaResposta, cookieAoAlcance, gente, ultima } from "../lib/ultima.mjs";
@@ -90,4 +91,15 @@ test("Firebase: público de propósito não é porta aberta", () => {
   for (const x of ["match /mensagens/{id} { allow read, write: if logado(); }", "match /pedidos/{id} { allow list: if request.auth != null; }", "match /salas/{s} { match /mensagens/{m} { allow read: if logado(); } }"]) assert.ok(tem(firebaseSoLogado, x), x);
   for (const x of ["match /produtos/{id} { allow read: if logado(); }", "match /pedidos/{id} { allow read: if logado() && resource.data.dono == request.auth.uid; }", "match /pedidos/{id} { allow create: if logado(); }"]) assert.ok(!tem(firebaseSoLogado, x), x);
   assert.ok(tem(emailSemConfirmar, "match /x/{id} { allow read: if request.auth.token.email == 'a@b.co'; }")); assert.ok(!tem(emailSemConfirmar, "match /x/{id} { allow create: if request.resource.data.email == request.auth.token.email; }"));
+});
+
+test("a política numa janela da própria página conta; o título sozinho, não", () => {
+  const texto = "<p>Usamos o seu nome e o seu telefone para confirmar o horário e nada mais.</p>".repeat(10);
+  assert.ok(politicaNaPagina(`<div role="dialog"><h3 id="t">Política de Privacidade</h3>${texto}</div>`)); assert.ok(!politicaNaPagina("<h3>Política de Privacidade</h3><p>Em breve.</p></body>")); assert.ok(!politicaNaPagina(`<p>Leia a política de privacidade</p>${texto}`));
+});
+
+test("dado de exemplo que ficou no lugar do verdadeiro", () => {
+  CASO(dadoDeExemplo, "js/dados.js", ['equipe: [{ nome: "Atendente 1" }, { nome: "Atendente 2" }]'], ['equipe: [{ nome: "Ana" }, { nome: "Beto" }]', 'planos: [{ nome: "Plano 1 mês" }, { nome: "Plano 2 meses" }]', 'nome: "Quarto 1"']);
+  CASO(dadoDeExemplo, "conteudo.md", ["Endereço: PREENCHER\nHorário: PREENCHER\nTelefone: PREENCHER"], ["Clique em preencher para continuar"]);
+  CASO(dadoDeExemplo, "seeds/equipe.js", [], ['[{ nome: "Atendente 1" }, { nome: "Atendente 2" }]']);
 });
